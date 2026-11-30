@@ -383,7 +383,7 @@ export interface AccessibilityOptions {
 export interface CalculatorService<TInput, TResult extends BaseCalculationResult> {
   calculate(input: TInput): TResult | Promise<TResult>;
   validate(input: Partial<TInput>): ValidationResult;
-  getSteps?(input: TInput): CalculationStep[];
+  getSteps?(input: TInput, result?: TResult): CalculationStep[];
   exportResult?(result: TResult, options: ExportOptions): ExportResult;
 }
 
