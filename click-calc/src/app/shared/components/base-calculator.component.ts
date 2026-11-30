@@ -3,17 +3,18 @@ import { Subject, BehaviorSubject, Observable } from 'rxjs';
 import { takeUntil, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
-import { ValidationService, ValidationResult } from '../services/validation.service';
+import { ValidationService } from '../services/validation.service';
 import { ThemeService } from '../../services/theme.service';
-import { 
-  BaseCalculationResult, 
-  CalculationStep, 
-  CalculatorUIState, 
+import {
+  BaseCalculationResult,
+  CalculationStep,
+  CalculatorUIState,
   AccessibilityOptions,
   CalculatorConfig,
   CalculationHistory,
   ExportOptions,
-  ExportResult
+  ExportResult,
+  ValidationResult,
 } from '../interfaces/calculator-interfaces';
 
 /**

@@ -49,6 +49,7 @@ import { TableGeneratorComponent } from './table-generator/table-generator.compo
 import { IdealWeightCalculatorComponent } from './health/ideal-weight-calculator/ideal-weight-calculator.component';
 import { PolygonComponent } from './geometry/polygon/polygon.component';
 import { MatricesCalcComponent } from './matrices-calc/matrices-calc.component';
+import { SharedModule } from './shared/shared.module';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { SipCalcComponent } from './financial/sip-calc/sip-calc.component';
 import { InterestCalculatorComponent } from './financial/interest-calculator/interest-calculator.component';
@@ -132,6 +133,7 @@ import { ArmstrongNumberCheckerComponent } from './numbers/armstrong-number-chec
     MatButtonToggleModule,
     MatProgressSpinnerModule,
     MatTooltipModule,
+    SharedModule,
     MatChipsModule
   ],
   providers: [
