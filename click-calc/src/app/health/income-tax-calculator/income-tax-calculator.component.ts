@@ -121,6 +121,8 @@ export class IncomeTaxCalculatorComponent implements OnInit {
     this.recommended = comparison.recommended;
     this.savings = Math.abs(this.oldTax - this.newTax);
 
+    this.hasResult = true;
+
     this.substitutedTex = `\\text{Gross Income: } ₹${this.numberFormatter.formatLargeNumber(this.grossIncome, 0)} \\quad
        \\text{Old Regime: } ₹${this.numberFormatter.formatLargeNumber(this.oldTax, 0)} \\quad
        \\text{New Regime: } ₹${this.numberFormatter.formatLargeNumber(this.newTax, 0)}`;

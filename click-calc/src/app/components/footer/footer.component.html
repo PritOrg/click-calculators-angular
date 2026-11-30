@@ -3,13 +3,10 @@
   <div class="footer-content">
     <div class="footer-section company-info">
       <div class="logo-section">
-        <img src="assets/logo.png" alt="Developer's Paradise Logo" class="footer-logo" />
-        <h3>Developer's Paradise</h3>
+        <img src="assets/logo.png" alt="{{ companyName }} Logo" class="footer-logo" />
+        <h3>{{ companyName }}</h3>
       </div>
-      <p class="company-description">
-        Masters in Flutter App & Web Development, ASP.NET Technology, MEAN & MERN Stack Development. Your one-stop
-        solution for all development needs.
-      </p>
+      <p class="company-description">{{ expertise }}</p>
     </div>
 
     <div class="footer-section services">
@@ -41,31 +38,35 @@
     </div>
 
     <div class="footer-section tools">
-      <h4>Our Tools</h4>
-      <div class="calculator-info">
+      <h4>Developed By</h4>
+      <div class="developer-info">
         <h5>Click Calculator</h5>
         <p>Developed by:</p>
-        <strong>PRIT VASANI & Team</strong>
-        <p>from Developer's Paradise</p>
+        <strong>{{ developerName }}</strong>
+        <p>from {{ companyName }}</p>
+        <a [href]="repoUrl" target="_blank" rel="noopener noreferrer" class="repo-link">
+          <mat-icon>code</mat-icon>
+          View on GitHub
+        </a>
       </div>
     </div>
   </div>
 
   <div class="footer-bottom">
     <div class="social-links">
+      <a [href]="githubUrl" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+        <mat-icon>code</mat-icon>
+      </a>
       <a href="#" target="_blank" aria-label="LinkedIn">
         <mat-icon>linkedin</mat-icon>
       </a>
-      <a href="#" target="_blank" aria-label="GitHub">
-        <mat-icon>code</mat-icon>
-      </a>
-      <a href="#" target="_blank" aria-label="Email">
+      <a href="mailto:contact@developersparadise.dev" aria-label="Email">
         <mat-icon>email</mat-icon>
       </a>
     </div>
 
     <div class="copyright">
-      <p>&copy; {{ currentYear }} Developer's Paradise. All rights reserved.</p>
+      <p>&copy; {{ currentYear }} {{ companyName }}. All rights reserved.</p>
     </div>
 
     <div class="contact-us">

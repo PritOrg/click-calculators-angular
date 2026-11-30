@@ -77,16 +77,17 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
    * Check single Armstrong number
    */
   checkArmstrong(): void {
-    if (!this.checkInput || this.checkInput < 0) {
+    const num = this.inputNumber ? parseInt(this.inputNumber) : null;
+    if (!num || num < 0) {
       this.error = 'Please enter a valid positive number';
+      this.result = null;
       return;
     }
 
-    const num = this.checkInput;
     const isArmstrong = this.isArmstrongNumber(num);
     const calculation = this.getArmstrongCalculation(num);
 
-    this.checkResult = {
+    this.result = {
       isValid: true,
       hasError: false,
       timestamp: new Date(),
@@ -94,25 +95,15 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
       number: num,
       isArmstrong,
       digitCount: num.toString().length,
-      digits: num
-        .toString()
-        .split('')
-        .map((d) => parseInt(d)),
+      digits: num.toString().split('').map((d) => parseInt(d)),
       powers: [],
-      sum: 0,
-      calculation: {
-        digits: num
-          .toString()
-          .split('')
-          .map((d) => parseInt(d)),
-        digitCount: num.toString().length,
-        formula: calculation.formula,
-        sum: calculation.sum,
-      },
+      sum: calculation.sum,
+      calculation: calculation,
       executionTime: 0,
     };
 
     this.error = null;
+    this.generateStepsForSingle(num);
   }
 
   /**
