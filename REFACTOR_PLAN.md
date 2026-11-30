@@ -98,13 +98,16 @@ Non-standalone components, eager routes, `strict: true` + `strictTemplates: true
 - `getAll()`, `getByCategory()`, `getCategories()`, `getByRoute()`, `search()`
 - `AppComponent` now uses `registry.getAll()` instead of hardcoded `allCalculators` array
 
-### 3. Not-found route ⏳ PENDING
-- No `PageNotFoundComponent` or wildcard `**` route yet
+### 3. Not-found route ✅ COMPLETE
+- `PageNotFoundComponent` created with back-to-home button
+- Wildcard route `**` added in `app-routing.module.ts`
+- `AppComponent` scrolls to top on route change (`window.scrollTo(0,0)`)
+- Removed redundant `@HostListener('window:scroll')` from `IndexComponent`
 
-### 4. Scroll-to-top ⏳ PENDING
-- `IndexComponent` still has manual `@HostListener('window:scroll')` hack
+### 4. Scroll-to-top ✅ COMPLETE
+- Handled globally in `AppComponent` route subscription
 
-### 5. Emoji icons ⏳ PENDING
+### 5. Emoji icons ⏳ IN PROGRESS
 - AppComponent sidebar still uses emoji icons (🔢, 📈, etc.) — should use `mat-icon`
 
 ---

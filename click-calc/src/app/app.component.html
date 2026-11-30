@@ -11,18 +11,18 @@
     <nav *ngIf="showSidebar" class="custom-sidebar" [class.open]="sidenavOpen">
     <div class="sidebar-header">
       <div class="sidebar-logo">
-        <span class="sidebar-logo-icon">🧮</span>
+        <mat-icon class="sidebar-logo-icon">calculate</mat-icon>
         <span class="sidebar-logo-text">Click Calc</span>
       </div>
       <button class="sidebar-close-btn" (click)="toggleSidenav()">
-        <span class="close-icon">✕</span>
+        <mat-icon class="close-icon">close</mat-icon>
       </button>
     </div>
 
     <!-- Search Box -->
     <div class="sidebar-search">
       <div class="search-input-wrapper">
-        <span class="search-icon">🔍</span>
+        <mat-icon class="search-icon">search</mat-icon>
         <input 
           type="text" 
           class="search-input" 
@@ -54,7 +54,7 @@
                [routerLink]="calc.route" 
                (click)="toggleSidenav()"
                [class.active]="isActiveRoute(calc.route)">
-              <span class="item-icon">{{calc.icon}}</span>
+              <mat-icon class="item-icon">{{calc.icon}}</mat-icon>
               <span class="item-label">{{calc.name}}</span>
               <span class="item-tag">{{calc.category}}</span>
             </a>
@@ -69,15 +69,15 @@
           <h3 class="sidebar-section-title">Quick Access</h3>
           <div class="sidebar-items">
             <a class="sidebar-item popular" routerLink="/" (click)="toggleSidenav()" [class.active]="isActiveRoute('/')">
-              <span class="item-icon">🏠</span>
+              <mat-icon class="item-icon">home</mat-icon>
               <span class="item-label">Home</span>
             </a>
             <a class="sidebar-item popular" routerLink="/number/prime-number-generator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/prime-number-generator')">
-              <span class="item-icon">🔢</span>
+              <mat-icon class="item-icon">functions</mat-icon>
               <span class="item-label">Prime Generator</span>
             </a>
             <a class="sidebar-item popular" routerLink="/financial/sip-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/financial/sip-calculator')">
-              <span class="item-icon">📈</span>
+              <mat-icon class="item-icon">trending_up</mat-icon>
               <span class="item-label">SIP Calculator</span>
             </a>
           </div>
@@ -88,59 +88,59 @@
           <h3 class="sidebar-section-title">Math & Numbers</h3>
           <div class="sidebar-items">
             <a class="sidebar-item" routerLink="/number/prime-number-generator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/prime-number-generator')">
-              <span class="item-icon">🔢</span>
+              <mat-icon class="item-icon">functions</mat-icon>
               <span class="item-label">Prime Generator</span>
             </a>
             <a class="sidebar-item" routerLink="/number/fibonacci-series-generator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/fibonacci-series-generator')">
-              <span class="item-icon">🌀</span>
+              <mat-icon class="item-icon">refresh</mat-icon>
               <span class="item-label">Fibonacci Generator</span>
             </a>
             <a class="sidebar-item" routerLink="/number/palindrome-checker" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/palindrome-checker')">
-              <span class="item-icon">🔄</span>
+              <mat-icon class="item-icon">sync</mat-icon>
               <span class="item-label">Palindrome Checker</span>
             </a>
             <a class="sidebar-item" routerLink="/number/armstrong-number-checker" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/armstrong-number-checker')">
-              <span class="item-icon">💎</span>
+              <mat-icon class="item-icon">diamond</mat-icon>
               <span class="item-label">Armstrong Checker</span>
             </a>
             <a class="sidebar-item" routerLink="/number/factorial-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/factorial-calculator')">
-              <span class="item-icon">❗</span>
+              <mat-icon class="item-icon">priority_high</mat-icon>
               <span class="item-label">Factorial</span>
             </a>
             <a class="sidebar-item" routerLink="/number/lcm-gcd-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/lcm-gcd-calculator')">
-              <span class="item-icon">🔢</span>
+              <mat-icon class="item-icon">functions</mat-icon>
               <span class="item-label">LCM & GCD</span>
             </a>
             <a class="sidebar-item" routerLink="/number/permutation-combination-calc" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/permutation-combination-calc')">
-              <span class="item-icon">🔀</span>
+              <mat-icon class="item-icon">swap_horiz</mat-icon>
               <span class="item-label">Permutation & Combination</span>
             </a>
             <a class="sidebar-item" routerLink="/number/prime-factorization" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/prime-factorization')">
-              <span class="item-icon">🎯</span>
+              <mat-icon class="item-icon">target</mat-icon>
               <span class="item-label">Prime Factorization</span>
             </a>
             <a class="sidebar-item" routerLink="/number/number-system-convertor" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/number-system-convertor')">
-              <span class="item-icon">🔄</span>
+              <mat-icon class="item-icon">sync</mat-icon>
               <span class="item-label">Number System Converter</span>
             </a>
             <a class="sidebar-item" routerLink="/number/number-system-operations" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/number-system-operations')">
-              <span class="item-icon">➕</span>
+              <mat-icon class="item-icon">add</mat-icon>
               <span class="item-label">Number System Operations</span>
             </a>
             <a class="sidebar-item" routerLink="/number/large-number-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/large-number-calculator')">
-              <span class="item-icon">🔢</span>
+              <mat-icon class="item-icon">functions</mat-icon>
               <span class="item-label">Large Number Calculator</span>
             </a>
             <a class="sidebar-item" routerLink="/number/scientific-notation-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/scientific-notation-calculator')">
-              <span class="item-icon">🔬</span>
+              <mat-icon class="item-icon">science</mat-icon>
               <span class="item-label">Scientific Notation</span>
             </a>
             <a class="sidebar-item" routerLink="/number/long-number-division-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/long-number-division-calculator')">
-              <span class="item-icon">➗</span>
+              <mat-icon class="item-icon">remove</mat-icon>
               <span class="item-label">Long Division</span>
             </a>
             <a class="sidebar-item" routerLink="/number/ratio-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/ratio-calculator')">
-              <span class="item-icon">⚖️</span>
+              <mat-icon class="item-icon">balance</mat-icon>
               <span class="item-label">Decimal to Ratio</span>
             </a>
           </div>
@@ -151,23 +151,23 @@
           <h3 class="sidebar-section-title">Finance</h3>
           <div class="sidebar-items">
             <a class="sidebar-item" routerLink="/financial/sip-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/financial/sip-calculator')">
-              <span class="item-icon">📈</span>
+              <mat-icon class="item-icon">trending_up</mat-icon>
               <span class="item-label">SIP Calculator</span>
             </a>
             <a class="sidebar-item" routerLink="/financial/emi-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/financial/emi-calculator')">
-              <span class="item-icon">🏦</span>
+              <mat-icon class="item-icon">account_balance</mat-icon>
               <span class="item-label">EMI Calculator</span>
             </a>
             <a class="sidebar-item" routerLink="/financial/interest-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/financial/interest-calculator')">
-              <span class="item-icon">💰</span>
+              <mat-icon class="item-icon">monetization_on</mat-icon>
               <span class="item-label">Interest Calculator</span>
             </a>
             <a class="sidebar-item" routerLink="/financial/tax-gst-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/financial/tax-gst-calculator')">
-              <span class="item-icon">🧾</span>
+              <mat-icon class="item-icon">receipt</mat-icon>
               <span class="item-label">Tax & GST Calculator</span>
             </a>
             <a class="sidebar-item" routerLink="/salary-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/salary-calculator')">
-              <span class="item-icon">💵</span>
+              <mat-icon class="item-icon">attach_money</mat-icon>
               <span class="item-label">Salary Calculator</span>
             </a>
           </div>
@@ -178,11 +178,11 @@
           <h3 class="sidebar-section-title">Percentage</h3>
           <div class="sidebar-items">
             <a class="sidebar-item" routerLink="/percentage/add" (click)="toggleSidenav()" [class.active]="isActiveRoute('/percentage/add')">
-              <span class="item-icon">➕</span>
+              <mat-icon class="item-icon">add</mat-icon>
               <span class="item-label">Add Percentage</span>
             </a>
             <a class="sidebar-item" routerLink="/percentage/discount-calc" (click)="toggleSidenav()" [class.active]="isActiveRoute('/percentage/discount-calc')">
-              <span class="item-icon">🏷️</span>
+              <mat-icon class="item-icon">label</mat-icon>
               <span class="item-label">Discount Calculator</span>
             </a>
           </div>
@@ -193,15 +193,15 @@
           <h3 class="sidebar-section-title">Geometry & Conversions</h3>
           <div class="sidebar-items">
             <a class="sidebar-item" routerLink="/geometry/polygon-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/geometry/polygon-calculator')">
-              <span class="item-icon">🔷</span>
+              <mat-icon class="item-icon">square</mat-icon>
               <span class="item-label">Polygon Calculator</span>
             </a>
             <a class="sidebar-item" routerLink="/geometry/length-converter" (click)="toggleSidenav()" [class.active]="isActiveRoute('/geometry/length-converter')">
-              <span class="item-icon">📏</span>
+              <mat-icon class="item-icon">straighten</mat-icon>
               <span class="item-label">Length Converter</span>
             </a>
             <a class="sidebar-item" routerLink="/geometry/weight-converter" (click)="toggleSidenav()" [class.active]="isActiveRoute('/geometry/weight-converter')">
-              <span class="item-icon">⚖️</span>
+              <mat-icon class="item-icon">balance</mat-icon>
               <span class="item-label">Weight Converter</span>
             </a>
           </div>
@@ -212,27 +212,27 @@
           <h3 class="sidebar-section-title">Trigonometry</h3>
           <div class="sidebar-items">
             <a class="sidebar-item" routerLink="/trigo/calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/trigo/calculator')">
-              <span class="item-icon">📐</span>
+              <mat-icon class="item-icon">triangle</mat-icon>
               <span class="item-label">Trig Calculator</span>
             </a>
             <a class="sidebar-item" routerLink="/trigo/convertor" (click)="toggleSidenav()" [class.active]="isActiveRoute('/trigo/convertor')">
-              <span class="item-icon">🔄</span>
+              <mat-icon class="item-icon">sync</mat-icon>
               <span class="item-label">Trig Converter</span>
             </a>
             <a class="sidebar-item" routerLink="/trigo/right-triangle" (click)="toggleSidenav()" [class.active]="isActiveRoute('/trigo/right-triangle')">
-              <span class="item-icon">📐</span>
+              <mat-icon class="item-icon">triangle</mat-icon>
               <span class="item-label">Right Triangle</span>
             </a>
             <a class="sidebar-item" routerLink="/trigo/complementary-angle" (click)="toggleSidenav()" [class.active]="isActiveRoute('/trigo/complementary-angle')">
-              <span class="item-icon">🔄</span>
+              <mat-icon class="item-icon">sync</mat-icon>
               <span class="item-label">Complementary Angle</span>
             </a>
             <a class="sidebar-item" routerLink="/trigo/degrees-to-radians" (click)="toggleSidenav()" [class.active]="isActiveRoute('/trigo/degrees-to-radians')">
-              <span class="item-icon">🔄</span>
+              <mat-icon class="item-icon">sync</mat-icon>
               <span class="item-label">Degrees to Radians</span>
             </a>
             <a class="sidebar-item" routerLink="/trigo/radians-to-degrees" (click)="toggleSidenav()" [class.active]="isActiveRoute('/trigo/radians-to-degrees')">
-              <span class="item-icon">🔄</span>
+              <mat-icon class="item-icon">sync</mat-icon>
               <span class="item-label">Radians to Degrees</span>
             </a>
           </div>
@@ -243,19 +243,19 @@
           <h3 class="sidebar-section-title">Health & Utilities</h3>
           <div class="sidebar-items">
             <a class="sidebar-item" routerLink="/health/ideal-weight-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/health/ideal-weight-calculator')">
-              <span class="item-icon">🏃</span>
+              <mat-icon class="item-icon">fitness_center</mat-icon>
               <span class="item-label">BMI Calculator</span>
             </a>
             <a class="sidebar-item" routerLink="/health/over-weight-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/health/over-weight-calculator')">
-              <span class="item-icon">⚖️</span>
+              <mat-icon class="item-icon">balance</mat-icon>
               <span class="item-label">Overweight Calculator</span>
             </a>
             <a class="sidebar-item" routerLink="/matrices-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/matrices-calculator')">
-              <span class="item-icon">🔢</span>
+              <mat-icon class="item-icon">functions</mat-icon>
               <span class="item-label">Matrix Calculator</span>
             </a>
             <a class="sidebar-item" routerLink="/table-generator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/table-generator')">
-              <span class="item-icon">📊</span>
+              <mat-icon class="item-icon">insert_chart</mat-icon>
               <span class="item-label">Table Generator</span>
             </a>
           </div>
