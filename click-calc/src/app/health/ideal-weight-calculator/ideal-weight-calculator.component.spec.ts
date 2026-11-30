@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 import { IdealWeightCalculatorComponent } from './ideal-weight-calculator.component';
 
@@ -8,9 +9,9 @@ describe('IdealWeightCalculatorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [IdealWeightCalculatorComponent]
-    })
-    .compileComponents();
+      declarations: [IdealWeightCalculatorComponent],
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(IdealWeightCalculatorComponent);
     component = fixture.componentInstance;

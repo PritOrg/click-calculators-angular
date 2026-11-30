@@ -4,10 +4,10 @@ import { Component } from '@angular/core';
   selector: 'app-add',
   templateUrl: './add.component.html',
   styleUrl: './add.component.css',
-  standalone:false
-
+  standalone: false,
 })
 export class AddComponent {
+  readonly Math = Math;
   initialValue: number = 100;
   percentage: number = 10;
   operation: string = 'add';

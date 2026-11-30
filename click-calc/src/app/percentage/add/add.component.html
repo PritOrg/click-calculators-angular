@@ -1,117 +1,87 @@
-<div class="converter-container fade-in">
-  <div class="calculator-header">
-    <h1>Add a Percentage Calculator</h1>
-    <div class="description">
-      <mat-icon>info</mat-icon>
-      <span>Calculate the final value after adding or subtracting a percentage from an initial value.</span>
-    </div>
-  </div>
+<calc-shell
+  title="Add / Subtract Percentage"
+  subtitle="Scale any value up or down by a percentage with instant delta preview"
+  icon="add_circle_outline"
+  category="Percentage"
+  methodName="Proportional Scaling"
+  methodComplexity="O(1)"
+  formulaTex="V_{\\text{final}} = V_{\\text{initial}} \\times \\left(1 \\pm \\frac{p}{100}\\right)"
+  methodExplanation="Adding p% multiplies the base by (1 + p/100); subtracting p% multiplies by (1 - p/100). Note that adding 20% and then subtracting 20% does not return to the original value."
+  commonMistake="Assuming +20% followed by -20% cancels out (100 → 120 → 96, not 100)."
+  realWorldExample="Adding 18% GST to ₹1,000 gives 1000 × 1.18 = ₹1,180."
+  [hasResult]="true"
+  [showSteps]="true"
+  (onCalculate)="calculateFinalValue()"
+  (onReset)="initialValue = 100; percentage = 10; operation = 'add'; calculateFinalValue()"
+>
+  <ng-template #shellInput>
+    <div class="space-y-4">
+      <mat-button-toggle-group [(ngModel)]="operation" (change)="calculateFinalValue()" class="w-full">
+        <mat-button-toggle value="add" class="flex-1">Add (+%)</mat-button-toggle>
+        <mat-button-toggle value="subtract" class="flex-1">Subtract (-%)</mat-button-toggle>
+      </mat-button-toggle-group>
 
-  <div class="input-section">
-    <mat-form-field appearance="outline">
-      <mat-label>Initial Value</mat-label>
-      <input 
-        matInput 
-        type="number" 
-        [(ngModel)]="initialValue" 
-        id="initialValue" 
-        (input)="calculateFinalValue()"
-        placeholder="Enter initial value"
-      />
-      <mat-icon matSuffix class="suffix-icon">attach_money</mat-icon>
-    </mat-form-field>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Initial Value</mat-label>
+        <input matInput type="number" [(ngModel)]="initialValue" (input)="calculateFinalValue()" />
+      </mat-form-field>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Operation</mat-label>
-      <mat-select [(ngModel)]="operation" (selectionChange)="calculateFinalValue()">
-        <mat-option value="add">Add (+)</mat-option>
-        <mat-option value="subtract">Subtract (-)</mat-option>
-      </mat-select>
-      <mat-icon matSuffix class="suffix-icon">calculate</mat-icon>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline">
-      <mat-label>Percentage</mat-label>
-      <input 
-        matInput 
-        type="number" 
-        [(ngModel)]="percentage" 
-        id="percentage" 
-        (input)="calculateFinalValue()"
-        placeholder="Enter percentage"
-      />
-      <mat-icon matSuffix class="suffix-icon">percent</mat-icon>
-    </mat-form-field>
-
-    <button mat-raised-button color="primary" (click)="calculateFinalValue()">
-      <mat-icon>calculate</mat-icon>
-      Calculate
-    </button>
-  </div>
-
-  <div class="result-section" *ngIf="finalValue !== null">
-    <mat-card class="result-card">
-      <mat-card-header>
-        <mat-icon>check_circle</mat-icon>
-        <mat-card-title>Result</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="result-formula">
-          <span>{{ initialValue | number:'1.0-2' }} {{ operation === 'add' ? '+' : '-' }} {{ percentage | number:'1.0-2' }}% = </span>
-          <span class="final-value">{{ finalValue | number:'1.0-2' }}</span>
+      <div>
+        <div class="mb-1 flex justify-between text-xs font-medium">
+          <span>Percentage</span>
+          <span class="mono-num text-sky-600 dark:text-sky-400">{{ percentage }}%</span>
         </div>
-      </mat-card-content>
-    </mat-card>
-  </div>
-
-  <mat-expansion-panel class="steps-panel">
-    <mat-expansion-panel-header>
-      <mat-panel-title>
-        <mat-icon>lightbulb</mat-icon>
-        View Step-by-Step Solution
-      </mat-panel-title>
-    </mat-expansion-panel-header>
-
-    <div class="solution-content">
-      <h2>Formula and Steps for Calculation</h2>
-      
-      <div class="formula-card">
-        <p>Formula Used: Final Value = Initial Value × (1 ± Percentage/100)</p>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          [(ngModel)]="percentage"
+          (input)="calculateFinalValue()"
+          class="w-full accent-sky-500"
+          aria-label="Percentage slider"
+        />
+        <mat-form-field appearance="outline" class="mt-2 w-full">
+          <mat-label>Percentage (%)</mat-label>
+          <input matInput type="number" [(ngModel)]="percentage" (input)="calculateFinalValue()" />
+        </mat-form-field>
       </div>
-
-      <mat-vertical-stepper>
-        <mat-step>
-          <ng-template matStepLabel>Step 1: Determine the Operation</ng-template>
-          <div class="calculation-box">
-            <p>Identify if you need to add or subtract the percentage from the initial value based on the selected operation.</p>
-            <p>Operation selected: {{ operation === 'add' ? 'Addition (+)' : 'Subtraction (-)' }}</p>
-          </div>
-        </mat-step>
-
-        <mat-step>
-          <ng-template matStepLabel>Step 2: Convert Percentage to Decimal</ng-template>
-          <div class="calculation-box">
-            <p>Convert the given percentage ({{ percentage }}%) to decimal form by dividing it by 100.</p>
-            <p>{{ percentage }}% ÷ 100 = {{ percentage / 100 | number:'1.0-4' }}</p>
-          </div>
-        </mat-step>
-
-        <mat-step>
-          <ng-template matStepLabel>Step 3: Calculate the Percentage Amount</ng-template>
-          <div class="calculation-box">
-            <p>Multiply the initial value ({{ initialValue | number:'1.0-2' }}) by the decimal form of the percentage to find the amount to add or subtract.</p>
-            <p>{{ initialValue | number:'1.0-2' }} × {{ percentage / 100 | number:'1.0-4' }} = {{ initialValue * (percentage / 100) | number:'1.0-2' }}</p>
-          </div>
-        </mat-step>
-
-        <mat-step>
-          <ng-template matStepLabel>Step 4: Calculate Final Result</ng-template>
-          <div class="formula-box">
-            <p>Finally, apply the calculated amount by either adding or subtracting it from the initial value to get the final result.</p>
-            <p>{{ initialValue | number:'1.0-2' }} {{ operation === 'add' ? '+' : '-' }} {{ initialValue * (percentage / 100) | number:'1.0-2' }} = <strong>{{ finalValue | number:'1.0-2' }}</strong></p>
-          </div>
-        </mat-step>
-      </mat-vertical-stepper>
     </div>
-  </mat-expansion-panel>
-</div>
+  </ng-template>
+
+  <ng-template #shellResult>
+    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Final Value</div>
+    <div class="mt-1 text-3xl font-extrabold text-sky-600 dark:text-sky-400">
+      <app-number-ticker [value]="finalValue" [decimals]="2"></app-number-ticker>
+    </div>
+    <div class="mt-2 text-xs text-slate-500">
+      Delta:
+      <span class="mono-num font-semibold"
+        >{{ operation === 'add' ? '+' : '-' }}{{ (initialValue * percentage) / 100 | number: '1.2-2' }}</span
+      >
+    </div>
+  </ng-template>
+
+  <ng-template #shellVisual>
+    <h3 class="mb-2 text-sm font-semibold">Base vs. Delta Proportion</h3>
+    <div class="flex h-5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+      <div
+        class="bg-sky-500 transition-all"
+        [style.width.%]="operation === 'add' ? 100 / (1 + percentage / 100) : Math.max(0, 100 - percentage)"
+      ></div>
+      <div
+        [class]="operation === 'add' ? 'bg-emerald-500' : 'bg-rose-400'"
+        [style.width.%]="operation === 'add' ? 100 - 100 / (1 + percentage / 100) : Math.min(100, percentage)"
+      ></div>
+    </div>
+  </ng-template>
+
+  <ng-template #shellSteps>
+    <p class="text-sm text-slate-600 dark:text-slate-300">
+      <span class="mono-num"
+        >{{ initialValue }} × (1 {{ operation === 'add' ? '+' : '-' }} {{ percentage / 100 }}) =
+        {{ finalValue | number: '1.2-2' }}</span
+      >
+    </p>
+  </ng-template>
+</calc-shell>

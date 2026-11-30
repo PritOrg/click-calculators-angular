@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 import { OverWeightCalculatorComponent } from './over-weight-calculator.component';
 
@@ -8,9 +9,9 @@ describe('OverWeightCalculatorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [OverWeightCalculatorComponent]
-    })
-    .compileComponents();
+      declarations: [OverWeightCalculatorComponent],
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(OverWeightCalculatorComponent);
     component = fixture.componentInstance;

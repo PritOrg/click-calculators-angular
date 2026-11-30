@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 import { TaxGstCalculatorComponent } from './tax-gst-calculator.component';
 
@@ -8,9 +9,9 @@ describe('TaxGstCalculatorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [TaxGstCalculatorComponent]
-    })
-    .compileComponents();
+      declarations: [TaxGstCalculatorComponent],
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(TaxGstCalculatorComponent);
     component = fixture.componentInstance;

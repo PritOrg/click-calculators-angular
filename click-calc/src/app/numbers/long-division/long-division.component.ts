@@ -1,15 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 
 @Component({
   selector: 'app-long-division',
   templateUrl: './long-division.component.html',
   styleUrls: ['./long-division.component.css'],
-  standalone:false
-
+  standalone: false,
 })
-export class LongDivisionComponent {
-  dividend: number | null = 752834242; // Default example dividend
-  divisor: number | null = 39; // Default example divisor
+export class LongDivisionComponent implements OnInit {
+  dividend: number | null = 752834242;
+  divisor: number | null = 39;
   steps: {
     partialDividend: number;
     divisor: number;
@@ -19,58 +18,66 @@ export class LongDivisionComponent {
   }[] = [];
   finalQuotient: number | null = null;
   finalRemainder: number | null = null;
+  decimalResult = '';
+  errorMessage?: string;
 
-  ngOnInit() {
-    this.calculateDivision(); // Automatically calculate for default values
+  ngOnInit(): void {
+    this.calculateDivision();
   }
 
-  calculateDivision() {
-    if (this.dividend === null || this.divisor === null || this.divisor === 0) {
-      alert('Please provide valid inputs! Divisor cannot be zero.');
+  /**
+   * True left-to-right digit-by-digit long division where every
+   * quotient digit is guaranteed to be in 0..9.
+   */
+  calculateDivision(): void {
+    this.errorMessage = undefined;
+    this.steps = [];
+
+    if (
+      this.dividend === null ||
+      this.divisor === null ||
+      !Number.isFinite(this.dividend) ||
+      !Number.isFinite(this.divisor)
+    ) {
+      this.errorMessage = 'Please enter valid finite numbers.';
+      this.finalQuotient = null;
+      this.finalRemainder = null;
       return;
     }
 
-    // Initialize variables
-    let currentDividend = this.dividend;
-    const divisor = this.divisor;
-    this.steps = [];
-    let quotientDigit = 0;
-    let placeValue = Math.pow(10, Math.floor(Math.log10(currentDividend)) - Math.floor(Math.log10(divisor)));
-
-    while (currentDividend >= divisor || placeValue >= 1) {
-      const partialDividend = Math.floor(currentDividend / placeValue) || 0;
-
-      if (partialDividend >= divisor) {
-        quotientDigit = Math.floor(partialDividend / divisor);
-        const partialProduct = quotientDigit * divisor;
-        const remainder = partialDividend - partialProduct;
-
-        // Push current step to steps array
-        this.steps.push({
-          partialDividend,
-          divisor,
-          quotient: quotientDigit,
-          partialProduct,
-          remainder,
-        });
-
-        // Update the current dividend
-        currentDividend = remainder * placeValue + (currentDividend % placeValue);
-      } else {
-        this.steps.push({
-          partialDividend,
-          divisor,
-          quotient: 0,
-          partialProduct: 0,
-          remainder: partialDividend,
-        });
-      }
-
-      placeValue = Math.floor(placeValue / 10);
+    if (this.divisor === 0) {
+      this.errorMessage = 'Divisor cannot be zero.';
+      this.finalQuotient = null;
+      this.finalRemainder = null;
+      return;
     }
 
-    // Calculate final values
-    this.finalQuotient = Math.floor(this.dividend / divisor);
-    this.finalRemainder = currentDividend;
+    const absDividend = Math.abs(Math.trunc(this.dividend));
+    const absDivisor = Math.abs(Math.trunc(this.divisor));
+    const digits = absDividend.toString().split('').map(Number);
+
+    let remainder = 0;
+    let quotientStr = '';
+
+    for (const digit of digits) {
+      const partialDividend = remainder * 10 + digit;
+      const quotientDigit = Math.floor(partialDividend / absDivisor);
+      const partialProduct = quotientDigit * absDivisor;
+      remainder = partialDividend - partialProduct;
+
+      quotientStr += quotientDigit.toString();
+      this.steps.push({
+        partialDividend,
+        divisor: absDivisor,
+        quotient: quotientDigit,
+        partialProduct,
+        remainder,
+      });
+    }
+
+    const sign = this.dividend < 0 !== this.divisor < 0 ? -1 : 1;
+    this.finalQuotient = sign * parseInt(quotientStr || '0', 10);
+    this.finalRemainder = remainder;
+    this.decimalResult = (this.dividend / this.divisor).toFixed(6).replace(/\.?0+$/, '');
   }
 }

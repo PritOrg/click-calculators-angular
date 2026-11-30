@@ -1,0 +1,155 @@
+<calc-shell
+  title="BMI Calculator"
+  subtitle="Body Mass Index with WHO & Asian-Indian cutoffs"
+  icon="monitor_weight"
+  category="Health"
+  [methodName]="methodName"
+  [methodComplexity]="methodComplexity"
+  [formulaTex]="formulaTex"
+  [substitutedTex]="substitutedTex"
+  [methodExplanation]="methodExplanation"
+  [commonMistake]="commonMistake"
+  [realWorldExample]="realWorldExample"
+  [copyText]="copyText"
+  [shareUrl]="shareUrl"
+  [hasResult]="hasResult"
+  [errorMessage]="errorMessage"
+  (onCalculate)="calculate()"
+  (onReset)="reset()"
+>
+  <ng-template #input>
+    <div class="mb-4">
+      <div class="space-y-4">
+        <!-- Height -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Height</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ height }} {{ heightUnit }}</span>
+          </div>
+          <input
+            type="range"
+            min="60"
+            max="250"
+            step="1"
+            [(ngModel)]="height"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Height slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Height</mat-label>
+            <input matInput type="number" [(ngModel)]="height" (input)="onInputChange()" />
+            <mat-select [(ngModel)]="heightUnit" (selectionChange)="onInputChange()">
+              <mat-option value="cm">Centimeters</mat-option>
+              <mat-option value="feet-inches">Feet & Inches</mat-option>
+              <mat-option value="inches">Inches</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Weight -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Weight</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ weight }} {{ weightUnit }}</span>
+          </div>
+          <input
+            type="range"
+            min="20"
+            max="300"
+            step="1"
+            [(ngModel)]="weight"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Weight slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Weight</mat-label>
+            <input matInput type="number" [(ngModel)]="weight" (input)="onInputChange()" />
+            <mat-select [(ngModel)]="weightUnit" (selectionChange)="onInputChange()">
+              <mat-option value="kg">Kilograms</mat-option>
+              <mat-option value="lbs">Pounds</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- BMI Standard -->
+        <div class="flex items-center gap-2">
+          <label class="flex items-center gap-2 cursor-pointer text-sm text-slate-600 dark:text-slate-300">
+            <input
+              type="checkbox"
+              [checked]="bmiStandard === 'asian-indian'"
+              (change)="bmiStandard = bmiStandard === 'asian-indian' ? 'who' : 'asian-indian'; calculate()"
+            />
+            <span>Use Asian-Indian cutoffs</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #resultTpl>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">BMI</div>
+        <div class="mt-1 text-3xl font-extrabold [class]:[font-variant-numeric:tabular-nums]">
+          <span [class]="getBMICategoryColor()">{{ bmi.toFixed(1) }}</span>
+        </div>
+        <div class="mt-1 text-xs font-semibold [class]:[class]">
+          <span [class]="getBMICategoryColor()">{{ bmiCategory }}</span>
+        </div>
+      </div>
+      <div class="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30">
+        <div class="text-xs text-emerald-700 dark:text-emerald-300">Healthy Weight Range</div>
+        <div class="mt-1 text-base font-bold text-emerald-700 dark:text-emerald-300">
+          {{ formatNumber(healthyMin, 1) }} - {{ formatNumber(healthyMax, 1) }} {{ weightUnit }}
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 mt-4">
+      <div *ngIf="weightToGain > 0" class="rounded-xl bg-blue-50 p-3 dark:bg-blue-950/20">
+        <div class="text-xs text-blue-700 dark:text-blue-300">Weight to Gain</div>
+        <div class="mt-1 text-base font-bold text-blue-600 dark:text-blue-400">
+          {{ formatNumber(weightToGain, 1) }} {{ weightUnit }}
+        </div>
+      </div>
+      <div *ngIf="weightToLose > 0" class="rounded-xl bg-rose-50 p-3 dark:bg-rose-950/20">
+        <div class="text-xs text-rose-700 dark:text-rose-300">Weight to Lose</div>
+        <div class="mt-1 text-base font-bold text-rose-600 dark:text-rose-400">
+          {{ formatNumber(weightToLose, 1) }} {{ weightUnit }}
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
+      <div class="text-xs text-slate-500 mb-1">Standard Used</div>
+      <div class="text-sm font-semibold text-slate-600 dark:text-slate-300">
+        {{ getBMIStandardLabel() }} ({{ bmiStandard === 'asian-indian' ? 'Normal: 18.5–22.9' : 'Normal: 18.5–24.9' }})
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #steps>
+    <ol class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+      <li>
+        <strong>1. Convert height to meters:</strong>
+        {{ height }}{{ heightUnit }}
+      </li>
+      <li>
+        <strong>2. Convert weight to kg:</strong>
+        {{ weight }}{{ weightUnit }}
+      </li>
+      <li>
+        <strong>3. Calculate BMI:</strong>
+        <span class="mono-num">{{ weight }}</span> ÷ (<span class="mono-num">{{ (height / 100).toFixed(2) }}</span
+        >)² =
+        <span class="mono-num">{{ bmi.toFixed(1) }}</span>
+      </li>
+      <li>
+        <strong>4. Category ({{ getBMIStandardLabel() }}):</strong>
+        <span [class]="getBMICategoryColor()">{{ bmiCategory }}</span>
+      </li>
+    </ol>
+  </ng-template>
+</calc-shell>

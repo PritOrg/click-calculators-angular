@@ -1,151 +1,238 @@
-<div class="converter-container fade-in">
-    <div class="calculator-header">
-        <h1>EMI Loan Calculator</h1>
-        <div class="description">
-            <mat-icon>info</mat-icon>
-            <span>
-                Calculate your monthly EMI based on loan amount, interest rate, and tenure.
-            </span>
+<calc-shell
+  title="EMI Loan Calculator"
+  subtitle="Monthly installments, interest burden & principal split with amortization"
+  icon="account_balance"
+  category="Finance"
+  [methodName]="methodName"
+  [methodComplexity]="methodComplexity"
+  [formulaTex]="formulaTex"
+  [substitutedTex]="substitutedTex"
+  [methodExplanation]="methodExplanation"
+  [commonMistake]="commonMistake"
+  [realWorldExample]="realWorldExample"
+  [copyText]="copyText"
+  [shareUrl]="shareUrl"
+  [hasResult]="hasResult"
+  [errorMessage]="errorMessage"
+  [warningMessage]="warningMessage"
+  [showSteps]="hasResult"
+  (onCalculate)="calculateEMI()"
+  (onReset)="reset()"
+>
+  <!-- Preset chips -->
+  <ng-template #input>
+    <div class="mb-4">
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button
+          *ngFor="let preset of presets"
+          type="button"
+          (click)="applyPreset(preset)"
+          class="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium hover:bg-sky-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700"
+        >
+          {{ preset.label }}
+        </button>
+      </div>
+
+      <!-- PMAY toggle (India only) -->
+      <div *ngIf="locale.code === 'en-IN'" class="mb-4 flex items-center gap-2">
+        <label class="flex items-center gap-2 cursor-pointer text-sm text-slate-600 dark:text-slate-300">
+          <input type="checkbox" [(ngModel)]="pmaySubsidy" class="accent-sky-500" />
+          <span>Apply PMAY subsidy (up to ₹2.67L interest subsidy)</span>
+        </label>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Loan Amount -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Loan Amount</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ formatLargeNumber(loanAmount, 0) }}</span>
+          </div>
+          <input
+            type="range"
+            min="10000"
+            max="50000000"
+            step="10000"
+            [(ngModel)]="loanAmount"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Loan amount slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Loan Amount</mat-label>
+            <input matInput type="number" [(ngModel)]="loanAmount" (input)="onInputChange()" />
+            <mat-hint>{{ currency.symbol }} {{ numberSystemHint() }}</mat-hint>
+          </mat-form-field>
         </div>
-    </div>
 
-    <!-- Input Section -->
-    <div class="input-section row">
-        <mat-form-field appearance="outline" class="input-field">
-            <mat-label>Loan Amount (₹)</mat-label>
-            <input matInput type="number" [(ngModel)]="loanAmount" (input)="calculateEMI()"
-                placeholder="Enter Loan Amount" />
-                <mat-icon matSuffix class="suffix-icon">attach_money</mat-icon>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="input-field">
+        <!-- Interest Rate -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Annual Interest Rate</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ annualInterestRate }}%</span>
+            <span *ngIf="effectiveAnnualRate > 0" class="text-xs text-slate-400"
+              >(EAR: {{ effectiveAnnualRate.toFixed(2) }}%)</span
+            >
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="25"
+            step="0.1"
+            [(ngModel)]="annualInterestRate"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Interest rate slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
             <mat-label>Annual Interest Rate (%)</mat-label>
-            <input matInput type="number" [(ngModel)]="annualInterestRate" (input)="calculateEMI()"
-                placeholder="Enter Interest Rate" />
-                <mat-icon matSuffix class="suffix-icon">percentage</mat-icon>
-
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="input-field">
-            <mat-label>Loan Tenure (Years)</mat-label>
-            <input matInput type="number" [(ngModel)]="loanTenure" (input)="calculateEMI()"
-                placeholder="Enter Loan Tenure" />
-                <mat-icon matSuffix class="suffix-icon">calendar_today</mat-icon>
-
-        </mat-form-field>
-    </div>
-
-    <!-- Calculate Button -->
-    <button mat-raised-button color="primary" (click)="calculateEMI()">Calculate EMI</button>
-
-    <!-- Result Section -->
-    <div *ngIf="emi > 0" class="result-section">
-        <mat-card class="result-card">
-            <mat-card-header>
-                <mat-icon>check_circle</mat-icon>
-                <mat-card-title>EMI Details</mat-card-title>
-            </mat-card-header>
-            <mat-card-content>
-                <div class="result-formula">
-                    <p><strong>Monthly EMI:</strong> ₹<span class="final-value">{{ emi | number:'1.2-2' }}</span></p>
-                    <p><strong>Total Payment:</strong> ₹<span class="final-value">{{ totalPayment | number:'1.2-2'
-                            }}</span></p>
-                    <p><strong>Total Interest Payable:</strong> ₹<span class="final-value">{{ totalInterest |
-                            number:'1.2-2' }}</span></p>
-                </div>
-            </mat-card-content>
-        </mat-card>
-    </div>
-
-
-    <section class=" steps-panel">
-        <!-- Step-by-Step Calculation -->
-        <mat-expansion-panel class="steps-panel fade-in mb-4">
-            <mat-expansion-panel-header>
-                <mat-panel-title>
-                    <mat-icon>lightbulb</mat-icon>
-                    View Step-by-Step Calculation
-                </mat-panel-title>
-            </mat-expansion-panel-header>
-
-            <div class="solution-content">
-                <h2>Steps to Calculate EMI</h2>
-                <mat-vertical-stepper>
-                    <!-- Step 1 -->
-                    <mat-step>
-                        <ng-template matStepLabel>Step 1: Convert the annual interest rate to a monthly
-                            rate</ng-template>
-                        <div class="calculation-box">
-                            <p><strong>Formula:</strong> R = {{ annualInterestRate }} / 12 / 100</p>
-                            <p><strong>Monthly Interest Rate:</strong> {{ monthlyInterestRate.toFixed(6) }}</p>
-                        </div>
-                    </mat-step>
-
-                    <!-- Step 2 -->
-                    <mat-step>
-                        <ng-template matStepLabel>Step 2: Convert loan tenure from years to months</ng-template>
-                        <div class="calculation-box">
-                            <p><strong>Formula:</strong> N = {{ loanTenure }} × 12</p>
-                            <p><strong>Total Months:</strong> {{ totalMonths }}</p>
-                        </div>
-                    </mat-step>
-
-                    <!-- Step 3 -->
-                    <mat-step>
-                        <ng-template matStepLabel>Step 3: Apply EMI formula</ng-template>
-                        <div class="calculation-box">
-                            <p><strong>Formula:</strong></p>
-                            <p>EMI = ({{ loanAmount }} × {{ monthlyInterestRate.toFixed(6) }} × (1 + {{
-                                monthlyInterestRate.toFixed(6) }})^{{ totalMonths }}) / ((1 + {{
-                                monthlyInterestRate.toFixed(6) }})^{{ totalMonths }} - 1)</p>
-                        </div>
-                    </mat-step>
-
-                    <!-- Final Step -->
-                    <mat-step>
-                        <ng-template matStepLabel>Final EMI Calculation</ng-template>
-                        <div class="formula-box">
-                            <p><strong>Final EMI:</strong> ₹{{ emi.toFixed(2) }}</p>
-                        </div>
-                    </mat-step>
-                </mat-vertical-stepper>
-            </div>
-        </mat-expansion-panel>
-    </section>
-    <section class=" steps-panel">
-
-        <mat-expansion-panel class="steps-panel fade-in mb-4">
-            <mat-expansion-panel-header>
-                <mat-panel-title>
-                    <mat-icon>lightbulb</mat-icon>
-                    Example EMI Calculation </mat-panel-title>
-            </mat-expansion-panel-header>
-            <div class="calculation-box">
-                <p>
-                    Suppose you take a loan of ₹5,00,000 at an interest rate of 7.5% per year for 5 years.
-                    <br />The EMI will be calculated as follows:
-                </p>
-                <p class="example">EMI = ₹10,139 per month</p>
-                <p>Total Payment: ₹6,08,340</p>
-                <p>Total Interest Payable: ₹1,08,340</p>
-            </div>
-        </mat-expansion-panel>
-    </section>
-    <!-- Information Section -->
-    <section class="information-section fade-in mt-3">
-        <h2>📘 How EMI Calculation Works?</h2>
-        <div class="formula-box">
-            <p>
-                EMI (Equated Monthly Installment) is calculated using the following formula:
-            </p>
-            <p class="formula">EMI = [P × R × (1+R)^N] / [(1+R)^N - 1]</p>
-            <p>Where:</p>
-            <ul>
-                <li><strong>P</strong> = Loan Amount</li>
-                <li><strong>R</strong> = Monthly Interest Rate (Annual Rate / 12 / 100)</li>
-                <li><strong>N</strong> = Loan Tenure in Months</li>
-            </ul>
+            <input matInput type="number" step="0.1" [(ngModel)]="annualInterestRate" (input)="onInputChange()" />
+          </mat-form-field>
         </div>
-    </section>
 
-</div>
+        <!-- Tenure -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Loan Tenure</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ loanTenure }} yrs ({{ totalMonths }} mo)</span>
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="30"
+            step="1"
+            [(ngModel)]="loanTenure"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Loan tenure slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Loan Tenure (Years)</mat-label>
+            <input matInput type="number" [(ngModel)]="loanTenure" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+
+        <!-- Extra Payment -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Extra Monthly Payment</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ formatCurrency(extraPayment) }}</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="50000"
+            step="1000"
+            [(ngModel)]="extraPayment"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Extra payment slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Extra Monthly Payment</mat-label>
+            <input matInput type="number" step="1000" [(ngModel)]="extraPayment" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- Result templates -->
+  <ng-template #result>
+    <div class="mb-4">
+      <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Monthly EMI</div>
+      <div class="mt-1 text-3xl font-extrabold text-sky-600 sm:text-4xl dark:text-slate-400">
+        <app-number-ticker [value]="emi" [prefix]="currency.symbol" [decimals]="2"></app-number-ticker>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Principal</div>
+        <div class="mt-1 text-base font-bold">
+          <app-number-ticker [value]="loanAmount" [prefix]="currency.symbol" [decimals]="0"></app-number-ticker>
+        </div>
+      </div>
+      <div class="rounded-xl bg-amber-50 p-3 dark:bg-amber-950/30">
+        <div class="text-xs text-amber-700 dark:text-amber-300">Total Interest</div>
+        <div class="mt-1 text-base font-bold text-amber-700 dark:text-amber-300">
+          <app-number-ticker [value]="totalInterest" [prefix]="currency.symbol" [decimals]="0"></app-number-ticker>
+        </div>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Total Payable</div>
+        <div class="mt-1 text-base font-bold">
+          <app-number-ticker [value]="totalPayment" [prefix]="currency.symbol" [decimals]="0"></app-number-ticker>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- Amortization Chart -->
+  <ng-template #visual>
+    <h3 class="mb-3 text-sm font-semibold">Principal vs. Interest Breakdown</h3>
+    <app-chart-canvas [config]="chartConfig" [height]="240"></app-chart-canvas>
+
+    <div class="mt-4 overflow-x-auto">
+      <table class="w-full text-sm text-slate-600 dark:text-slate-300">
+        <thead>
+          <tr class="text-xs text-slate-400 border-b border-slate-200 dark:border-slate-700">
+            <th class="pb-2 text-left">Month</th>
+            <th class="pb-2 text-left">EMI</th>
+            <th class="pb-2 text-left">Principal</th>
+            <th class="pb-2 text-left">Interest</th>
+            <th class="pb-2 text-left">Balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            *ngFor="let entry of amortizationSchedule"
+            class="border-b border-slate-100 dark:border-slate-800/50 hover:bg-slate-50 dark:hover:bg-slate-800/30"
+          >
+            <td class="py-1">{{ entry.month === -1 ? '…' : entry.month }}</td>
+            <td class="py-1 mono-num">{{ entry.month === -1 ? '–' : formatCurrency(entry.emi) }}</td>
+            <td class="py-1 mono-num">{{ entry.month === -1 ? '–' : formatCurrency(entry.principal) }}</td>
+            <td class="py-1 mono-num">{{ entry.month === -1 ? '–' : formatCurrency(entry.interest) }}</td>
+            <td class="py-1 mono-num">{{ entry.month === -1 ? '–' : formatCurrency(Math.max(0, entry.balance)) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-template>
+
+  <!-- Step-by-step -->
+  <ng-template #steps>
+    <ol class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+      <li>
+        <strong>1. Monthly rate (r):</strong> {{ annualInterestRate }}% ÷ 12 ÷ 100 =
+        <span class="mono-num">{{ monthlyInterestRate.toFixed(6) }}</span>
+      </li>
+      <li>
+        <strong>2. Total months (n):</strong> {{ loanTenure }} years × 12 =
+        <span class="mono-num">{{ totalMonths }}</span> months
+      </li>
+      <li *ngIf="monthlyInterestRate > 0">
+        <strong>3. EMI factor:</strong> (1 + {{ monthlyInterestRate.toFixed(5) }})^{{ totalMonths }}
+      </li>
+      <li>
+        <strong>4. Monthly EMI:</strong>
+        <span class="mono-num">{{ formatCurrency(emi) }}</span> × {{ totalMonths }} =
+        <span class="mono-num">{{ formatCurrency(totalPayment) }}</span>
+      </li>
+      <li>
+        <strong>5. Total Interest:</strong>
+        <span class="mono-num">{{ formatCurrency(totalPayment) }}</span> −
+        <span class="mono-num">{{ formatCurrency(loanAmount) }}</span> =
+        <span class="mono-num">{{ formatCurrency(totalInterest) }}</span>
+      </li>
+      <li *ngIf="effectiveAnnualRate > 0">
+        <strong>6. Effective Annual Rate:</strong>
+        <span class="mono-num">{{ effectiveAnnualRate.toFixed(2) }}%</span>
+        (compounding effect of monthly EMI)
+      </li>
+      <li *ngIf="pmaySubsidy && locale.code === 'en-IN'">
+        <strong>7. PMAY Subsidy:</strong> Up to ₹2.67L interest subsidy applied (EWS/LIG/MIG)
+      </li>
+    </ol>
+  </ng-template>
+</calc-shell>

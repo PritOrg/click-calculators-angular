@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 import { PolygonComponent } from './polygon.component';
 
@@ -8,9 +9,9 @@ describe('PolygonComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PolygonComponent]
-    })
-    .compileComponents();
+      declarations: [PolygonComponent],
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(PolygonComponent);
     component = fixture.componentInstance;

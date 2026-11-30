@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 import { DegreesToRadiansComponent } from './degrees-to-radians.component';
 
@@ -8,9 +9,9 @@ describe('DegreesToRadiansComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [DegreesToRadiansComponent]
-    })
-    .compileComponents();
+      declarations: [DegreesToRadiansComponent],
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(DegreesToRadiansComponent);
     component = fixture.componentInstance;

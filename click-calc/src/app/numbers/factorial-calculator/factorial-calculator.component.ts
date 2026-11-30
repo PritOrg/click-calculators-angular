@@ -3,32 +3,41 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'app-factorial-calculator',
   standalone: false,
-  
   templateUrl: './factorial-calculator.component.html',
-  styleUrl: './factorial-calculator.component.css'
+  styleUrl: './factorial-calculator.component.css',
 })
 export class FactorialCalculatorComponent {
   n: number | null = 5;
   factorial: string | null = null;
-  formattedFactorial: string = '';
+  formattedFactorial = '';
   steps: string[] = [];
+  errorMessage?: string;
 
-  constructor(){
+  constructor() {
     this.calculateFactorial();
   }
+
   calculateFactorial(): void {
-    if (this.n === null || this.n < 0) {
+    this.errorMessage = undefined;
+    if (this.n === null || this.n < 0 || !Number.isInteger(this.n)) {
       this.factorial = null;
       this.formattedFactorial = '';
       this.steps = [];
       return;
     }
 
-    let result = BigInt(1);
+    if (this.n > 5000) {
+      this.errorMessage = 'Please enter n ≤ 5000 for responsive calculation.';
+      return;
+    }
+
+    let result = 1n;
     this.steps = [];
     for (let i = 1; i <= this.n; i++) {
       result *= BigInt(i);
-      this.steps.push(`${i}! = ${result.toString()}`);
+      if (i <= 50) {
+        this.steps.push(`${i}! = ${result.toString()}`);
+      }
     }
 
     this.factorial = result.toString();
@@ -36,13 +45,13 @@ export class FactorialCalculatorComponent {
   }
 
   formatLargeNumber(num: bigint): string {
-    const numStr = num.toString();
-    return numStr.length > 12 ? Number(num).toExponential(6) : numStr;
+    const s = num.toString();
+    if (s.length <= 12) return s;
+    return `${s[0]}.${s.slice(1, 7)} × 10^${s.length - 1} (approx)`;
   }
 
   copyToClipboard(): void {
-    navigator.clipboard.writeText(this.factorial ?? '').then(() => {
-      alert('Factorial copied to clipboard!');
-    });
+    if (!this.factorial || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    void navigator.clipboard.writeText(this.factorial);
   }
 }

@@ -1,85 +1,57 @@
-<div class="converter-container fade-in">
-    <div class="calculator-header">
-      <h1>Factorial Calculator</h1>
-      <div class="description">
-        <mat-icon>info</mat-icon>
-        <span>Calculate the factorial of a number (n!) with a step-by-step breakdown.</span>
-      </div>
-    </div>
-  
-    <div class="input-section">
-      <mat-form-field appearance="outline">
-        <mat-label>Enter Number (n)</mat-label>
-        <input 
-          matInput 
-          type="number" 
-          [(ngModel)]="n" 
-          min="0" 
-          (input)="calculateFactorial()"
-          placeholder="Enter a non-negative integer"
-        />
-        <mat-icon matSuffix class="suffix-icon">calculate</mat-icon>
-      </mat-form-field>
-  
-      <button mat-raised-button color="primary" (click)="calculateFactorial()">
-        <mat-icon>calculate</mat-icon>
-        Calculate
+<calc-shell
+  title="Factorial Studio"
+  subtitle="Compute exact BigInt factorials with step-by-step expansion"
+  icon="priority_high"
+  category="Math"
+  methodName="BigInt Product"
+  methodComplexity="O(n)"
+  formulaTex="n! = \\prod_{k=1}^{n} k = n \\times (n-1)!"
+  methodExplanation="Uses arbitrary-precision BigInt arithmetic so factorials like 50! or 100! are computed with 100% exact digits without floating-point rounding."
+  commonMistake="Thinking 0! = 0 — by convention and combinatorics, 0! = 1."
+  realWorldExample="5! = 120 represents the 120 ways to arrange 5 distinct books on a shelf."
+  [hasResult]="factorial !== null"
+  [errorMessage]="errorMessage"
+  [showSteps]="steps.length > 0"
+  (onCalculate)="calculateFactorial()"
+  (onReset)="n = 5; calculateFactorial()"
+>
+  <ng-template #shellInput>
+    <div class="mb-4 flex flex-wrap gap-2">
+      <button
+        *ngFor="let p of [5, 10, 20, 50, 100]"
+        type="button"
+        (click)="n = p; calculateFactorial()"
+        [class]="
+          n === p
+            ? 'rounded-full bg-sky-600 px-3 py-1 text-xs font-semibold text-white'
+            : 'rounded-full border border-slate-200 px-3 py-1 text-xs font-medium dark:border-slate-700'
+        "
+      >
+        {{ p }}!
       </button>
     </div>
-  
-    <div class="result-section" *ngIf="factorial !== null">
-      <mat-card class="result-card">
-        <mat-card-header>
-          <mat-icon>check_circle</mat-icon>
-          <mat-card-title>Result</mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
-          <div class="result-formula">
-            <span>{{ n }}! = </span>
-            <span class="final-value">{{ formattedFactorial }}</span>
-          </div>
-          <button mat-icon-button (click)="copyToClipboard()">
-            <mat-icon>content_copy</mat-icon>
-          </button>
-        </mat-card-content>
-      </mat-card>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Integer n (0 – 5000)</mat-label>
+      <input matInput type="number" [(ngModel)]="n" (input)="calculateFactorial()" min="0" max="5000" />
+    </mat-form-field>
+  </ng-template>
+
+  <ng-template #shellResult>
+    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Exact {{ n }}!</div>
+    <div
+      class="mono-num mt-2 max-h-40 overflow-y-auto break-all rounded-xl bg-slate-50 p-3 text-lg font-bold text-sky-600 dark:bg-slate-800/60 dark:text-sky-400"
+    >
+      {{ factorial }}
     </div>
-  
-    <mat-expansion-panel class="steps-panel" *ngIf="n !== null && n > 0">
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <mat-icon>lightbulb</mat-icon>
-          View Step-by-Step Solution
-        </mat-panel-title>
-      </mat-expansion-panel-header>
-  
-      <div class="solution-content">
-        <h2>Factorial Calculation Steps</h2>
-  
-        <mat-vertical-stepper>
-          <mat-step>
-            <ng-template matStepLabel>Step 1: Define Factorial</ng-template>
-            <div class="calculation-box">
-              <p>The factorial of a number (n!) is calculated as:</p>
-              <p><strong>n! = n × (n-1) × (n-2) × ... × 1</strong></p>
-            </div>
-          </mat-step>
-  
-          <mat-step *ngFor="let step of steps; let i = index">
-            <ng-template matStepLabel>Step {{ i + 2 }}: Multiply</ng-template>
-            <div class="calculation-box">
-              <p>{{ step }}</p>
-            </div>
-          </mat-step>
-  
-          <mat-step>
-            <ng-template matStepLabel>Final Step: Get the Result</ng-template>
-            <div class="formula-box">
-              <p><strong>{{ n }}! = {{ formattedFactorial }}</strong></p>
-            </div>
-          </mat-step>
-        </mat-vertical-stepper>
-      </div>
-    </mat-expansion-panel>
-  </div>
-  
+    <div *ngIf="formattedFactorial !== factorial" class="mono-num mt-2 text-xs text-slate-500">
+      Scientific: {{ formattedFactorial }} ({{ factorial?.length }} digits)
+    </div>
+  </ng-template>
+
+  <ng-template #shellSteps>
+    <ul class="space-y-1 text-xs text-slate-600 dark:text-slate-300">
+      <li *ngFor="let s of steps" class="mono-num">{{ s }}</li>
+    </ul>
+  </ng-template>
+</calc-shell>

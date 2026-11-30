@@ -4,8 +4,7 @@ import { Component } from '@angular/core';
   selector: 'app-radians-to-degrees',
   templateUrl: './radians-to-degrees.component.html',
   styleUrls: ['./radians-to-degrees.component.css'],
-  standalone:false
-  
+  standalone: false,
 })
 export class RadiansToDegreesComponent {
   angle: string = 'π';
@@ -15,7 +14,6 @@ export class RadiansToDegreesComponent {
     try {
       let angleValue = this.angle.replace(/\s+/g, ''); // Remove spaces
       let numerator: number;
-      let pi:number;
       // Check if the angle contains the symbol for pi or the word 'pi'
       if (angleValue.includes('π') || angleValue.toLowerCase().includes('pi')) {
         // Replace 'pi' with 'π' for consistent processing
@@ -43,7 +41,7 @@ export class RadiansToDegreesComponent {
       }
 
       this.degrees = `${numerator}°`;
-    } catch (error) {
+    } catch {
       this.degrees = 'Invalid input';
     }
   }

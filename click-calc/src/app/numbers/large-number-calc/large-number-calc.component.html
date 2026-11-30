@@ -1,84 +1,46 @@
-<div class="converter-container fade-in">
-    <div class="calculator-header">
-        <h1>Large Number Calculator</h1>
-        <div class="description">
-            <mat-icon>info</mat-icon>
-            <span>
-                Perform basic arithmetic operations on whole numbers larger than
-                <code>2<sup>53</sup> - 1</code> using this calculator.
-            </span>
-        </div>
+<calc-shell
+  title="Large Number BigInt Calculator"
+  subtitle="Arbitrary-precision integer arithmetic beyond 53-bit JavaScript limits"
+  icon="exposure"
+  category="Math"
+  methodName="BigInt Engine"
+  methodComplexity="Arbitrary Precision"
+  formulaTex="A \\circ B \\in \\mathbb{Z}, \\quad \\circ \\in \\{+, -, \\times, \\div, \\text{pow}\\}"
+  methodExplanation="Standard numbers lose precision above 9,007,199,254,740,991 (2⁵³−1). BigInt preserves every single digit for cryptographic and astronomical integers."
+  commonMistake="Using standard JS Number for 20+ digit IDs or powers, which silently rounds trailing digits."
+  realWorldExample="2^128 = 340,282,366,920,938,463,463,374,607,431,768,211,456."
+  [hasResult]="!!result"
+  (onCalculate)="calculate()"
+  (onReset)="firstNumber = '12345678901234567890'; secondNumber = '98765432109876543210'; operation = '+'; calculate()"
+>
+  <ng-template #shellInput>
+    <div class="space-y-4">
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>First Integer</mat-label>
+        <input matInput type="text" [(ngModel)]="firstNumber" (input)="calculate()" />
+      </mat-form-field>
+
+      <mat-button-toggle-group [(ngModel)]="operation" (change)="calculate()" class="w-full">
+        <mat-button-toggle value="+" class="flex-1">+</mat-button-toggle>
+        <mat-button-toggle value="-" class="flex-1">−</mat-button-toggle>
+        <mat-button-toggle value="*" class="flex-1">×</mat-button-toggle>
+        <mat-button-toggle value="/" class="flex-1">÷</mat-button-toggle>
+        <mat-button-toggle value="^" class="flex-1">^</mat-button-toggle>
+      </mat-button-toggle-group>
+
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Second Integer</mat-label>
+        <input matInput type="text" [(ngModel)]="secondNumber" (input)="calculate()" />
+      </mat-form-field>
     </div>
+  </ng-template>
 
-    <!-- Input Section -->
-    <div class="input-section row">
-        <mat-form-field appearance="outline" class="input-field">
-            <mat-label>First Number (a)</mat-label>
-            <input matInput type="number" [(ngModel)]="firstNumber" (ngModelChange)="calculate()"
-                placeholder="Enter first large number" />
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="input-field">
-            <mat-label>Second Number (b)</mat-label>
-            <input matInput type="number" [(ngModel)]="secondNumber" (ngModelChange)="calculate()"
-                placeholder="Enter second large number" />
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="input-field">
-            <mat-label>Select Operation</mat-label>
-            <mat-select [(ngModel)]="operation" (selectionChange)="calculate()">
-                <mat-option value="+">Addition (a + b)</mat-option>
-                <mat-option value="-">Subtraction (a - b)</mat-option>
-                <mat-option value="*">Multiplication (a * b)</mat-option>
-                <mat-option value="/">Division (a / b)</mat-option>
-                <mat-option value="^">Exponentiation (a ^ b)</mat-option>
-                <mat-option value="%">Modulus (a % b)</mat-option>
-            </mat-select>
-        </mat-form-field>
+  <ng-template #shellResult>
+    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Exact Result</div>
+    <div
+      class="mono-num mt-2 max-h-48 overflow-y-auto break-all rounded-xl bg-slate-50 p-3 text-lg font-bold text-sky-600 dark:bg-slate-800/60 dark:text-sky-400"
+    >
+      {{ result }}
     </div>
-
-    <!-- Result Section -->
-    <div class="result-section" >
-        <mat-card class="result-card">
-            <mat-card-header>
-                <mat-icon>check_circle</mat-icon>
-                <mat-card-title>Result</mat-card-title>
-            </mat-card-header>
-            <mat-card-content class="result-formula">
-                <p>
-                    <strong>Calculation:</strong> {{ firstNumber }} {{ operation }} {{ secondNumber }}
-                </p>
-                <p>
-                    <strong>Result:</strong>
-                    <span class="final-value" [class.collapsed]="isCollapsed" (click)="toggleCollapse()" class="final-value">
-                        {{result!.length > 30 && isCollapsed ? result!.slice(0, 30) + '...' : result }}
-                    </span>
-                </p>
-                <p *ngIf="isCollapsed">(Click to expand)</p>
-            </mat-card-content>
-        </mat-card>
-    </div>
-    <!-- Help Section -->
-    <mat-expansion-panel class="help-panel">
-        <mat-expansion-panel-header>
-            <mat-panel-title>
-                <mat-icon>help</mat-icon>
-                Help and Supported Operations
-            </mat-panel-title>
-        </mat-expansion-panel-header>
-
-        <div class="help-content">
-            <h2>Supported Operations</h2>
-            <ul>
-                <li><code>a + b</code>: Performs addition.</li>
-                <li><code>a - b</code>: Performs subtraction.</li>
-                <li><code>a * b</code>: Performs multiplication.</li>
-                <li><code>a / b</code>: Performs division.</li>
-                <li><code>a ^ b</code>: Performs exponentiation. Returns 0 if <code>b</code> is less than 0.</li>
-                <li><code>a % b</code>: Returns the remainder of division.</li>
-                <li><code>√a</code>: Calculates the square root of <code>a</code>.</li>
-                <li><code>a!</code>: Calculates the factorial of <code>a</code>.</li>
-            </ul>
-        </div>
-    </mat-expansion-panel>
-</div>
+  </ng-template>
+</calc-shell>

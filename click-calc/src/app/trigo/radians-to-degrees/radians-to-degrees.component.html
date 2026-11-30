@@ -1,95 +1,44 @@
-<div class="converter-container fade-in">
-  <div class="calculator-header">
-    <h1>Radians to Degrees Converter</h1>
-    <div class="description">
-      <mat-icon>info</mat-icon>
-      <span>Convert an angle in radians to degrees using the formula where π radians equals 180°.</span>
+<calc-shell
+  title="Radians to Degrees"
+  subtitle="Convert π-expressions or decimal radians into degrees"
+  icon="rotate_left"
+  category="Trigonometry"
+  methodName="180 / π Scaling"
+  methodComplexity="O(1)"
+  formulaTex="\\theta^\\circ = \\theta_{\\text{rad}} \\times \\frac{180}{\\pi}"
+  methodExplanation="Multiply any radian measure by 180/π to convert to degrees. Supports symbolic π expressions like π/2, 3pi/4, or raw decimals like 1.57."
+  commonMistake="Omitting π when entering radian values (e.g. entering 0.5 when you meant 0.5π = 90°)."
+  realWorldExample="π/3 rad = 60°, and 1 rad ≈ 57.2958°."
+  [hasResult]="!!degrees && degrees !== 'Invalid input'"
+  [showSteps]="true"
+  (onCalculate)="calculateDegrees()"
+  (onReset)="angle = 'π'; calculateDegrees()"
+>
+  <ng-template #shellInput>
+    <div class="mb-4 flex flex-wrap gap-2">
+      <button
+        *ngFor="let p of ['π/6', 'π/4', 'π/3', 'π/2', 'π', '2π']"
+        type="button"
+        (click)="angle = p; calculateDegrees()"
+        class="mono-num rounded-full border border-slate-200 px-3 py-1 text-xs font-medium hover:border-sky-400 dark:border-slate-700"
+      >
+        {{ p }}
+      </button>
     </div>
-  </div>
-
-  <div class="input-section">
-    <mat-form-field appearance="outline">
-      <mat-label>Angle in Radians</mat-label>
-      <input matInput [(ngModel)]="angle" (input)="calculateDegrees()" placeholder="Enter angle in radians"
-        id="angle" />
-      <mat-icon matSuffix class="suffix-icon">straighten</mat-icon>
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Radians (e.g. π/2, 3pi/4, 1.5)</mat-label>
+      <input matInput type="text" [(ngModel)]="angle" (input)="calculateDegrees()" />
     </mat-form-field>
-    <button mat-raised-button color="primary" (click)="calculateDegrees()">
-      <mat-icon>calculate</mat-icon>
-      Convert
-    </button>
-  </div>
+  </ng-template>
 
-  <div class="result-section" *ngIf="degrees !== null">
-    <mat-card class="result-card">
-      <mat-card-header>
-        <mat-icon>check_circle</mat-icon>
-        <mat-card-title>Answer</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="result-formula">
-          <p>{{ angle }} rad =
-            <span class="final-value">
-              {{ degrees }}
-            </span>
-          </p>
-        </div>
-      </mat-card-content>
-    </mat-card>
-  </div>
-  <section class="result-section">
-    <mat-expansion-panel class="steps-panel">
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <mat-icon>school</mat-icon>
-          Step-by-Step Solution
-        </mat-panel-title>
-      </mat-expansion-panel-header>
+  <ng-template #shellResult>
+    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Degrees</div>
+    <div class="mono-num mt-1 text-3xl font-extrabold text-sky-600 dark:text-sky-400">{{ degrees }}</div>
+  </ng-template>
 
-      <div class="solution-content">
-        <h2>Radians to Degrees Conversion Formula</h2>
-        <p>To convert radians to degrees, we use the following formula:</p>
-        <div class="formula-card">
-          <p>Degrees = Radians × (180 / π)</p>
-        </div>
-
-        <mat-vertical-stepper>
-          <mat-step>
-            <ng-template matStepLabel>Apply the Conversion Formula</ng-template>
-            <div class="calculation-box">
-              <p>Degrees = ({{ angle }} × 180/π)</p>
-            </div>
-          </mat-step>
-
-          <mat-step>
-            <ng-template matStepLabel>Calculate the Result</ng-template>
-            <div class="formula-box">
-              <p>{{ angle }} × (180 / π) = {{ degrees }}</p>
-            </div>
-          </mat-step>
-        </mat-vertical-stepper>
-      </div>
-    </mat-expansion-panel>
-  </section>
-  <section class="result-section">
-    <mat-expansion-panel class="examples-panel">
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <mat-icon>tips_and_updates</mat-icon>
-          Additional Information
-        </mat-panel-title>
-      </mat-expansion-panel-header>
-
-      <div class="solution-content">
-        <h2>Common Angle Conversions</h2>
-        <div class="formula-box">
-          <p>π radians = 180° </p>
-          <p>π/2 radians = 90° </p>
-          <p>π/3 radians = 60° </p>
-          <p>π/4 radians = 45° </p>
-          <p>π/6 radians = 30° </p>
-        </div>
-      </div>
-    </mat-expansion-panel>
-  </section>
-</div>
+  <ng-template #shellSteps>
+    <p class="text-sm text-slate-600 dark:text-slate-300">
+      <span class="mono-num">{{ angle }} rad × (180 / π) = {{ degrees }}</span>
+    </p>
+  </ng-template>
+</calc-shell>

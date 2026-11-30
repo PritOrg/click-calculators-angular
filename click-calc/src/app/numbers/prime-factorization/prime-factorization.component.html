@@ -1,152 +1,85 @@
-<div class="converter-container">
-    <!-- Header Section -->
-    <header class="calculator-header">
-      <h1>Prime Factorization Calculator</h1>
-      <p class="description">
-        Find the <strong>Prime Factors</strong>, <strong>Exponential Decomposition</strong>, and <strong>Factorization Tree</strong> for any number up to 10 trillion.
-      </p>
-    </header>
-  
-    <!-- Calculator Section -->
-    <section class="input-section">
-        <mat-form-field appearance="outline">
-            <mat-label>Enter a Number (1 to 10 trillion)</mat-label>
-            <input
-              matInput
-              [(ngModel)]="inputNumber"
-              placeholder="Example: 100" 
-              type="number"
-              min="1"
-              max="10000000000000"
-              (input)="validateInput()"
-              (keyup.enter)="calculatePrimeFactors()"
-            />
-            <mat-hint *ngIf="inputError" class="error-message">{{ inputError }}</mat-hint>
-          </mat-form-field>
-  
-      <button mat-raised-button color="primary" (click)="calculatePrimeFactors()">
-        Calculate
+<calc-shell
+  title="Prime Factorization"
+  subtitle="Decompose integers into prime power factors via trial division"
+  icon="account_tree"
+  category="Math"
+  methodName="Fundamental Theorem of Arithmetic"
+  methodComplexity="O(√n)"
+  [formulaTex]="formulaTex"
+  [substitutedTex]="substitutedTex"
+  methodExplanation="Every integer greater than 1 has a unique factorization into prime numbers (up to order). Dividing out the smallest prime factor repeatedly builds the factor ladder down to 1."
+  [copyText]="copyText"
+  [hasResult]="primeFactors.length > 0 && !inputError"
+  [errorMessage]="inputError"
+  [showSteps]="primeTree.length > 0"
+  (onCalculate)="calculatePrimeFactors()"
+  (onReset)="reset()"
+>
+  <ng-template #input>
+    <div class="mb-4 flex flex-wrap gap-2">
+      <button
+        *ngFor="let p of [60, 360, 1024, 2310, 99991]"
+        type="button"
+        (click)="applyPreset(p)"
+        [class]="
+          inputNumber === p
+            ? 'rounded-full bg-sky-600 px-3 py-1 text-xs font-semibold text-white'
+            : 'rounded-full border border-slate-200 px-3 py-1 text-xs font-medium dark:border-slate-700'
+        "
+      >
+        {{ p | number }}
       </button>
-    </section>
-  
-    <!-- Result Section -->
-    <section class="result-section fade-in">
-      <mat-card class="result-card" *ngIf="primeFactors.length > 0">
-        <mat-card-header>
-          <mat-card-title>Results</mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
-          <p class="result-formula">
-            <strong>Prime Factors:</strong> <span class="final-value">{{ primeFactors.join(', ') }}</span>
-          </p>
-          <p class="result-formula">
-            <strong>Exponential Form:</strong> <span class="final-value">{{ exponentialForm }}</span>
-          </p>
-          <p class="result-formula">
-            <strong>CSV:</strong> <span class="final-value">{{ primeFactors.join(', ') }}</span>
-          </p>
-        </mat-card-content>
-      </mat-card>
-    </section>
-  
-    <!-- Prime Factorization Tree Section -->
-    <section class="tree-section result-section fade-in">
-        <mat-card class="result-card" *ngIf="primeTree.length > 0">
-          <mat-card-header>
-            <mat-card-title>Prime Factorization Tree</mat-card-title>
-          </mat-card-header>
-          <mat-card-content>
-            <div class="tree-visualization result-formula">
-              <div class="tree-node" *ngFor="let node of primeTree">
-                <span class="node-value">{{ node.value }}</span>
-                <span *ngIf="node.divisor" class="node-divisor">÷ {{ node.divisor }}</span>
-              </div>
-            </div>
-          </mat-card-content>
-        </mat-card>
-      </section>
-  
-    <!-- Steps Section with Expansion Panel -->
-    <mat-expansion-panel class="steps-panel fade-in mb-4">
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <mat-icon>lightbulb</mat-icon>
-          View Step-by-Step Solution
-        </mat-panel-title>
-      </mat-expansion-panel-header>
-  
-      <div class="solution-content">
-        <h2>Steps to Factorize</h2>
-        <mat-vertical-stepper>
-          <!-- Step 1 -->
-          <mat-step>
-            <ng-template matStepLabel>Step 1: Start with the Smallest Prime</ng-template>
-            <div class="calculation-box">
-              <p>Divide the input number <strong>{{ inputNumber }}</strong> by 2 (the smallest prime number) repeatedly until it is no longer divisible.</p>
-            </div>
-          </mat-step>
-  
-          <!-- Step 2 -->
-          <mat-step>
-            <ng-template matStepLabel>Step 2: Proceed to the Next Prime</ng-template>
-            <div class="calculation-box">
-              <p>
-                Once 2 is exhausted, proceed to the next prime numbers (3, 5, 7, etc.), dividing the remaining quotient until the number becomes 1.
-              </p>
-            </div>
-          </mat-step>
-  
-          <!-- Step 3 -->
-          <mat-step>
-            <ng-template matStepLabel>Step 3: Generate Exponential Form</ng-template>
-            <div class="calculation-box">
-              <p>
-                Group identical prime factors and write them in exponential form (e.g., \(100 = 2^2 \times 5^2\)).
-              </p>
-            </div>
-          </mat-step>
-  
-          <!-- Final Step -->
-          <mat-step>
-            <ng-template matStepLabel>Final Factorization</ng-template>
-            <div class="formula-box">
-              <p><strong>Final Prime Factorization:</strong> {{ exponentialForm }}</p>
-            </div>
-          </mat-step>
-        </mat-vertical-stepper>
+    </div>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Integer to Factorize</mat-label>
+      <input matInput type="number" [(ngModel)]="inputNumber" (input)="calculatePrimeFactors()" min="2" />
+    </mat-form-field>
+  </ng-template>
+
+  <ng-template #result>
+    <div class="mb-4">
+      <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Prime Power Factorization</div>
+      <div class="mt-2 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
+        <app-math-formula [tex]="substitutedTex" [displayMode]="true"></app-math-formula>
       </div>
-    </mat-expansion-panel>
-  
-    <!-- Information Section -->
-    <section class="information-section fade-in mt-3">
-      <h2 style="margin-top: 2%;">How the Calculator Works</h2>
-      <div class="formula-box">
-        <p>
-          The Prime Factorization Calculator uses the **trial division method** to factorize the input number into its prime factors. Here's how it works:
-        </p>
-        <ol>
-          <li>Start by dividing the number by the smallest prime (2).</li>
-          <li>Continue dividing by the same prime until it no longer divides evenly.</li>
-          <li>Move to the next prime number and repeat the process.</li>
-          <li>Stop when the quotient becomes 1.</li>
-        </ol>
-        <p>
-          This process ensures that only prime numbers are used in the factorization. The final result includes:
-        </p>
-        <ul>
-          <li>A list of all prime factors.</li>
-          <li>Prime decomposition in exponential form.</li>
-          <li>A visualization of the prime factorization tree.</li>
-          <li>The ability to export the prime factors as a CSV file.</li>
-        </ul>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <span
+        *ngFor="let f of primeFactors"
+        class="mono-num rounded-lg bg-sky-500/10 px-3 py-1.5 text-sm font-bold text-sky-700 dark:text-sky-300"
+      >
+        {{ f }}
+      </span>
+    </div>
+  </ng-template>
+
+  <ng-template #visual>
+    <h3 class="mb-3 text-sm font-semibold">Division Factor Ladder</h3>
+    <div class="space-y-1.5">
+      <div
+        *ngFor="let node of primeTree"
+        class="flex items-center justify-between rounded-lg border border-slate-200 px-4 py-2 text-sm dark:border-slate-700"
+      >
+        <span class="mono-num font-bold">{{ node.value | number }}</span>
+        <span
+          *ngIf="node.divisor"
+          class="mono-num rounded bg-sky-500/10 px-2 py-0.5 text-xs font-semibold text-sky-600 dark:text-sky-400"
+        >
+          ÷ {{ node.divisor }}
+        </span>
+        <span *ngIf="!node.divisor" class="text-xs font-medium text-emerald-600 dark:text-emerald-400"> Complete </span>
       </div>
-  
-      <h2>Examples</h2>
-      <div class="calculation-box">
-        <p><strong>Example 1:</strong> Input <em>100</em> → Prime Factors: <em>2, 2, 5, 5</em> → Exponential Form: <em>2² × 5²</em></p>
-        <p><strong>Example 2:</strong> Input <em>144</em> → Prime Factors: <em>2, 2, 2, 2, 3, 3</em> → Exponential Form: <em>2⁴ × 3²</em></p>
-        <p><strong>Example 3:</strong> Input <em>997</em> → Prime Factors: <em>997</em> (a prime number)</p>
-      </div>
-    </section>
-  </div>
-  
+    </div>
+  </ng-template>
+
+  <ng-template #steps>
+    <p class="text-sm text-slate-600 dark:text-slate-300">
+      Total prime factors (with multiplicity): <strong class="mono-num">{{ primeFactors.length }}</strong>.
+      <span *ngIf="showPrimeIndex"
+        >The {{ primeIndex }}th prime number is <strong class="mono-num">{{ primeValue | number }}</strong>.</span
+      >
+    </p>
+  </ng-template>
+</calc-shell>

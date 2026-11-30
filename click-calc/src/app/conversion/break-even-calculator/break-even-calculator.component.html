@@ -1,0 +1,180 @@
+<calc-shell
+  title="Break-Even Analysis Calculator"
+  subtitle="Break-even point, margin of safety & contribution margin analysis"
+  icon="balance"
+  category="Business"
+  [methodName]="methodName"
+  [methodComplexity]="methodComplexity"
+  [formulaTex]="formulaTex"
+  [substitutedTex]="substitutedTex"
+  [methodExplanation]="methodExplanation"
+  [commonMistake]="commonMistake"
+  [realWorldExample]="realWorldExample"
+  [copyText]="copyText"
+  [shareUrl]="shareUrl"
+  [hasResult]="hasResult"
+  [errorMessage]="errorMessage"
+  (onCalculate)="calculate()"
+  (onReset)="reset()"
+>
+  <ng-template #input>
+    <div class="mb-4">
+      <div class="space-y-4">
+        <!-- Fixed Costs -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Fixed Costs</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ formatCurrency(fixedCosts) }}</span>
+          </div>
+          <input
+            type="range"
+            min="1000"
+            max="10000000"
+            step="1000"
+            [(ngModel)]="fixedCosts"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Fixed costs slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Fixed Costs (₹)</mat-label>
+            <input matInput type="number" [(ngModel)]="fixedCosts" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+
+        <!-- Variable Cost Per Unit -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Variable Cost Per Unit</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ formatCurrency(variableCostPerUnit) }}</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="100000"
+            step="100"
+            [(ngModel)]="variableCostPerUnit"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Variable cost slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Variable Cost Per Unit (₹)</mat-label>
+            <input matInput type="number" [(ngModel)]="variableCostPerUnit" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+
+        <!-- Price Per Unit -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Price Per Unit</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ formatCurrency(pricePerUnit) }}</span>
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="1000000"
+            step="100"
+            [(ngModel)]="pricePerUnit"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Price slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Price Per Unit (₹)</mat-label>
+            <input matInput type="number" [(ngModel)]="pricePerUnit" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+
+        <!-- Expected Monthly Sales -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Expected Monthly Sales</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ expectedMonthlySales }}</span>
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="100000"
+            step="100"
+            [(ngModel)]="expectedMonthlySales"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Expected monthly sales slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Expected Monthly Sales (units)</mat-label>
+            <input matInput type="number" [(ngModel)]="expectedMonthlySales" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #resultTpl>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Break-Even Units</div>
+        <div class="mt-1 text-base font-bold text-slate-600 dark:text-slate-300">
+          {{ formatNumber(breakEvenUnits) }} units
+        </div>
+      </div>
+      <div class="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30">
+        <div class="text-xs text-emerald-700 dark:text-emerald-300">Break-Even Revenue</div>
+        <div class="mt-1 text-base font-bold text-emerald-700 dark:text-emerald-400">
+          {{ formatCurrency(breakEvenRevenue) }}
+        </div>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Contribution Margin</div>
+        <div class="mt-1 text-base font-bold text-slate-600 dark:text-slate-300">
+          {{ formatCurrency(contributionMargin) }} per unit
+        </div>
+      </div>
+      <div class="rounded-xl bg-amber-50 p-3 dark:bg-amber-950/30">
+        <div class="text-xs text-amber-700 dark:text-amber-300">Margin of Safety</div>
+        <div class="mt-1 text-base font-bold text-amber-700 dark:text-amber-300">
+          {{ marginOfSafetyPercent.toFixed(1) }}%
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
+      <div class="text-xs text-slate-500 mb-1">Months to Break-Even</div>
+      <div class="text-sm font-semibold text-slate-600 dark:text-slate-300">
+        {{ monthsToBreakEven.toFixed(1) }} months
+      </div>
+      <div class="text-xs text-slate-500 mt-2">
+        Profit at Expected Sales: {{ formatCurrency(profitAtExpectedSales) }}
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #steps>
+    <ol class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+      <li>
+        <strong>1. Contribution Margin per Unit:</strong>
+        <span class="mono-num">{{ formatCurrency(pricePerUnit) }}</span> −
+        <span class="mono-num">{{ formatCurrency(variableCostPerUnit) }}</span> =
+        <span class="mono-num">{{ formatCurrency(contributionMargin) }}</span>
+      </li>
+      <li>
+        <strong>2. Break-Even Units:</strong>
+        <span class="mono-num">{{ formatCurrency(fixedCosts) }}</span> ÷
+        <span class="mono-num">{{ formatCurrency(contributionMargin) }}</span> =
+        <span class="mono-num">{{ breakEvenUnits }}</span> units
+      </li>
+      <li>
+        <strong>3. Break-Even Revenue:</strong>
+        <span class="mono-num">{{ breakEvenUnits }}</span> ×
+        <span class="mono-num">{{ formatCurrency(pricePerUnit) }}</span> =
+        <span class="mono-num">{{ formatCurrency(breakEvenRevenue) }}</span>
+      </li>
+      <li>
+        <strong>4. Margin of Safety:</strong>
+        <span class="mono-num">{{ expectedMonthlySales }}</span> − <span class="mono-num">{{ breakEvenUnits }}</span> =
+        <span class="mono-num">{{ marginOfSafety }}</span> units ({{ marginOfSafetyPercent.toFixed(1) }}%)
+      </li>
+    </ol>
+  </ng-template>
+</calc-shell>

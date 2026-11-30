@@ -1,0 +1,135 @@
+<calc-shell
+  title="Fibonacci & Golden Ratio Studio"
+  subtitle="Generate Fibonacci sequences and explore Golden Angle phyllotaxis"
+  icon="all_inclusive"
+  category="Math"
+  methodName="Recurrence + Phi Convergence"
+  methodComplexity="O(n)"
+  [formulaTex]="fibFormulaTex"
+  methodExplanation="Each Fibonacci term is the sum of the two preceding terms. As n grows, the ratio of consecutive terms converges to the Golden Ratio φ ≈ 1.6180339887, which governs spiral phyllotaxis in nature."
+  [hasResult]="!!result"
+  [errorMessage]="error ?? undefined"
+  [showSteps]="steps.length > 0"
+  (onCalculate)="generateFibonacci()"
+  (onReset)="reset()"
+>
+  <ng-template #shellInput>
+    <div class="mb-4 flex flex-wrap gap-2">
+      <button
+        type="button"
+        (click)="setPreset('quick')"
+        class="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium hover:border-sky-400 dark:border-slate-700"
+      >
+        5 Terms
+      </button>
+      <button
+        type="button"
+        (click)="setPreset('basic')"
+        class="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium hover:border-sky-400 dark:border-slate-700"
+      >
+        10 Terms
+      </button>
+      <button
+        type="button"
+        (click)="setPreset('golden')"
+        class="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium hover:border-sky-400 dark:border-slate-700"
+      >
+        20 Terms
+      </button>
+    </div>
+
+    <div class="space-y-4">
+      <div>
+        <div class="mb-1 flex justify-between text-xs font-medium">
+          <span>Number of Terms</span>
+          <span class="mono-num text-sky-600 dark:text-sky-400">{{ numberOfTerms }}</span>
+        </div>
+        <input
+          type="range"
+          min="1"
+          max="50"
+          step="1"
+          [(ngModel)]="numberOfTerms"
+          (input)="onInputChange()"
+          class="w-full accent-sky-500"
+          aria-label="Number of terms slider"
+        />
+        <mat-form-field appearance="outline" class="mt-2 w-full">
+          <mat-label>Terms (n)</mat-label>
+          <input matInput type="number" [(ngModel)]="numberOfTerms" (input)="onInputChange()" min="1" max="1000" />
+        </mat-form-field>
+      </div>
+
+      <mat-button-toggle-group [(ngModel)]="startOption" (change)="onInputChange()" class="w-full">
+        <mat-button-toggle value="standard" class="flex-1">Start (0, 1)</mat-button-toggle>
+        <mat-button-toggle value="alternative" class="flex-1">Start (1, 1)</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+  </ng-template>
+
+  <ng-template #shellResult>
+    <div *ngIf="result" class="space-y-4">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div class="rounded-xl bg-sky-50 p-3 dark:bg-sky-950/30">
+          <div class="text-xs text-sky-700 dark:text-sky-300">Last Term F(n)</div>
+          <div class="mt-1 text-2xl font-extrabold text-sky-600 dark:text-sky-400">
+            <app-number-ticker
+              [value]="result.series[result.series.length - 1] || 0"
+              [decimals]="0"
+            ></app-number-ticker>
+          </div>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+          <div class="text-xs text-slate-500">Series Sum</div>
+          <div class="mt-1 text-2xl font-bold">
+            <app-number-ticker [value]="result.sum" [decimals]="0"></app-number-ticker>
+          </div>
+        </div>
+        <div class="rounded-xl bg-indigo-50 p-3 dark:bg-indigo-950/30">
+          <div class="text-xs text-indigo-700 dark:text-indigo-300">Golden Ratio (φ)</div>
+          <div class="mt-1 text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+            <app-number-ticker
+              [value]="result.ratios[result.ratios.length - 1] || goldenRatio"
+              [decimals]="5"
+            ></app-number-ticker>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-h-48 overflow-y-auto rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+        <div class="flex flex-wrap gap-1.5">
+          <span
+            *ngFor="let val of result.series.slice(0, 60)"
+            class="mono-num rounded bg-sky-500/10 px-2 py-0.5 text-xs font-semibold text-sky-700 dark:text-sky-300"
+          >
+            {{ val | number }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #shellVisual>
+    <h3 class="mb-2 text-sm font-semibold">Golden-Angle Phyllotaxis Spiral (137.508°)</h3>
+    <div class="flex justify-center rounded-xl bg-slate-50/70 p-4 dark:bg-slate-900/40">
+      <svg width="260" height="260" viewBox="0 0 260 260" aria-label="Golden angle phyllotaxis spiral">
+        <circle
+          *ngFor="let pt of phyllotaxisPoints"
+          [attr.cx]="pt.cx"
+          [attr.cy]="pt.cy"
+          [attr.r]="pt.r"
+          [attr.fill]="pt.fill"
+          opacity="0.85"
+        />
+      </svg>
+    </div>
+  </ng-template>
+
+  <ng-template #shellSteps>
+    <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+      <li *ngFor="let step of steps">
+        <strong>{{ step.title }}:</strong> <span class="mono-num">{{ step.result }}</span>
+      </li>
+    </ul>
+  </ng-template>
+</calc-shell>

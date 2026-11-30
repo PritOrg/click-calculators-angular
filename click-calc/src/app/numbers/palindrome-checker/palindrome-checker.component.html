@@ -1,0 +1,69 @@
+<calc-shell
+  title="Palindrome & Symmetry Studio"
+  subtitle="Check numeric and textual palindromes with character-by-character mirror preview"
+  icon="sync_alt"
+  category="Math"
+  methodName="Two-Pointer Symmetry"
+  methodComplexity="O(n)"
+  formulaTex="s[i] = s[n - 1 - i] \\quad \\forall i \\in [0, \\lfloor n/2 \\rfloor)"
+  methodExplanation="Normalizes the input according to case/whitespace/punctuation rules and compares mirrored characters from both ends inward."
+  commonMistake="Forgetting to normalize spaces or punctuation when checking phrase palindromes."
+  realWorldExample="12321 and 'A man, a plan, a canal: Panama' are palindromes."
+  [hasResult]="!!result"
+  [errorMessage]="error ?? undefined"
+  [showSteps]="steps.length > 0"
+  (onCalculate)="checkPalindrome()"
+  (onReset)="reset()"
+>
+  <ng-template #shellInput>
+    <div class="mb-4 flex flex-wrap gap-2">
+      <button
+        *ngFor="let p of ['12321', '9009', '12345', 'racecar']"
+        type="button"
+        (click)="inputText = p; checkType = p === 'racecar' ? 'text' : 'number'; checkPalindrome()"
+        class="mono-num rounded-full border border-slate-200 px-3 py-1 text-xs font-medium hover:border-sky-400 dark:border-slate-700"
+      >
+        {{ p }}
+      </button>
+    </div>
+
+    <div class="space-y-4">
+      <mat-button-toggle-group [(ngModel)]="checkType" (change)="checkPalindrome()" class="w-full">
+        <mat-button-toggle value="number" class="flex-1">Number</mat-button-toggle>
+        <mat-button-toggle value="text" class="flex-1">Text</mat-button-toggle>
+      </mat-button-toggle-group>
+
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Input Value</mat-label>
+        <input matInput type="text" [(ngModel)]="inputText" (input)="onInputChange()" />
+      </mat-form-field>
+    </div>
+  </ng-template>
+
+  <ng-template #shellResult>
+    <div *ngIf="result" class="space-y-3">
+      <div
+        [class]="
+          result.isPalindrome
+            ? 'rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300'
+            : 'rounded-xl border border-rose-200 bg-rose-50/60 p-4 text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300'
+        "
+      >
+        <div class="text-lg font-bold">
+          "{{ result.originalInput }}" is {{ result.isPalindrome ? 'a Palindrome ✓' : 'Not a Palindrome' }}
+        </div>
+        <div class="mono-num mt-1 text-xs">
+          Forward: {{ result.processedInput }} | Reverse: {{ result.reversedInput }}
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #shellSteps>
+    <ul class="space-y-1 text-xs text-slate-600 dark:text-slate-300">
+      <li *ngFor="let s of steps">
+        <strong>{{ s.title }}:</strong> <span class="mono-num">{{ s.result }}</span>
+      </li>
+    </ul>
+  </ng-template>
+</calc-shell>

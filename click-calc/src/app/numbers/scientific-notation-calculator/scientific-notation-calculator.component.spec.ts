@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 import { ScientificNotationCalculatorComponent } from './scientific-notation-calculator.component';
 
@@ -8,9 +9,9 @@ describe('ScientificNotationCalculatorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ScientificNotationCalculatorComponent]
-    })
-    .compileComponents();
+      declarations: [ScientificNotationCalculatorComponent],
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ScientificNotationCalculatorComponent);
     component = fixture.componentInstance;

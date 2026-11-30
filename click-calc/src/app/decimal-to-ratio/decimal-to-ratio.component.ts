@@ -4,14 +4,13 @@ import { Component } from '@angular/core';
   selector: 'app-decimal-to-ratio',
   templateUrl: './decimal-to-ratio.component.html',
   styleUrl: './decimal-to-ratio.component.css',
-  standalone:false
-
+  standalone: false,
 })
 export class DecimalToRatioComponent {
   inputValue: string = '0.3';
   ratio: string | null = null;
 
-  ngOnInit(){
+  ngOnInit() {
     this.calculateRatio();
   }
   calculateRatio() {
@@ -73,14 +72,29 @@ export class DecimalToRatioComponent {
   }
 
   private convertToRatio(value: number): [number, number] {
-    const precision = 1000000; // High precision for floating-point conversion
-    const numerator = Math.round(value * precision);
-    const denominator = precision;
-    const gcd = this.getGCD(numerator, denominator);
-    return [numerator / gcd, denominator / gcd];
+    if (!Number.isFinite(value)) return [0, 1];
+    if (value === 0) return [0, 1];
+    const sign = value < 0 ? -1 : 1;
+    const x = Math.abs(value);
+    const tolerance = 1e-6;
+    let h1 = 1;
+    let h2 = 0;
+    let k1 = 0;
+    let k2 = 1;
+    let b = x;
+    for (let iter = 0; iter < 30; iter++) {
+      const a = Math.floor(b);
+      const auxH = a * h1 + h2;
+      h2 = h1;
+      h1 = auxH;
+      const auxK = a * k1 + k2;
+      k2 = k1;
+      k1 = auxK;
+      if (Math.abs(x - h1 / k1) <= x * tolerance) break;
+      const frac = b - a;
+      if (frac < 1e-12) break;
+      b = 1 / frac;
+    }
+    return [sign * h1, k1];
   }
-
-  private getGCD(a: number, b: number): number {
-    return b === 0 ? a : this.getGCD(b, a % b);
-  }   
 }

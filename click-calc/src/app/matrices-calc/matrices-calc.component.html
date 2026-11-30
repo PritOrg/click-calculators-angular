@@ -1,152 +1,87 @@
-<!-- matrices-calc.component.html -->
-<div class="converter-container fade-in">
-    <div class="calculator-header">
-        <h1>Matrix Calculator</h1>
-        <div class="description">
-            <mat-icon>calculate</mat-icon>
-            <span>Advanced matrix operations with step-by-step solutions</span>
+<calc-shell
+  title="Matrix & 3D Linear Algebra Studio"
+  subtitle="Add, subtract, and multiply matrices with live 3D Three.js transformation"
+  icon="grid_on"
+  category="Utilities"
+  methodName="Linear Algebra"
+  methodComplexity="O(n³) Multiply"
+  formulaTex="(AB)_{ij} = \\sum_{k=1}^{m} A_{ik} B_{kj}"
+  methodExplanation="Matrix addition and subtraction operate element-wise, while matrix multiplication computes the dot product of each row in A with each column in B — geometrically warping 3D space."
+  commonMistake="Multiplying matrices in the wrong order: in general, A×B ≠ B×A."
+  realWorldExample="2×2 and 3×3 matrices power 3D rotations, scaling, and computer graphics shaders."
+  [isCalculating]="isCalculating"
+  [hasResult]="result.length > 0"
+  [errorMessage]="error ?? undefined"
+  [showSteps]="steps.length > 0"
+  (onCalculate)="calculateResult()"
+  (onReset)="reset()"
+>
+  <ng-template #shellInput>
+    <div class="space-y-4">
+      <mat-button-toggle-group [(ngModel)]="operation" (change)="calculateResult()" class="w-full">
+        <mat-button-toggle value="add" class="flex-1">A + B</mat-button-toggle>
+        <mat-button-toggle value="subtract" class="flex-1">A − B</mat-button-toggle>
+        <mat-button-toggle value="multiply" class="flex-1">A × B</mat-button-toggle>
+      </mat-button-toggle-group>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <div class="mb-2 text-xs font-semibold uppercase text-slate-500">Matrix A</div>
+          <div class="space-y-1.5">
+            <div *ngFor="let row of matrixA; let i = index" class="flex gap-1.5">
+              <input
+                *ngFor="let val of row; let j = index"
+                type="number"
+                [(ngModel)]="matrixA[i][j]"
+                (input)="calculateResult()"
+                class="mono-num w-full rounded-lg border border-slate-300 bg-transparent px-2 py-1.5 text-center text-sm dark:border-slate-600"
+                [attr.aria-label]="'Matrix A row ' + (i + 1) + ' col ' + (j + 1)"
+              />
+            </div>
+          </div>
         </div>
-    </div>
-
-    <!-- Operation Selection -->
-    <div class="operation-selector">
-        <mat-button-toggle-group [(ngModel)]="operation" (change)="calculateResult()">
-            <mat-button-toggle value="add">
-                <mat-icon>add</mat-icon> Addition
-            </mat-button-toggle>
-            <mat-button-toggle value="subtract">
-                <mat-icon>remove</mat-icon> Subtraction
-            </mat-button-toggle>
-            <mat-button-toggle value="multiply">
-                <mat-icon>close</mat-icon> Multiplication
-            </mat-button-toggle>
-        </mat-button-toggle-group>
-    </div>
-
-    <!-- Matrix Input Section -->
-    <div class="matrices-wrapper">
-        <!-- Matrix A -->
-        <div class="matrix-container">
-            <div class="matrix-label">Matrix A</div>
-            <div class="matrix-controls">
-                <div class="dimension-controls">
-                    <button mat-icon-button (click)="removeRow(matrixA, true)" [disabled]="matrixA.length <= minSize">
-                        <mat-icon>remove</mat-icon>
-                    </button>
-                    <span>Rows: {{matrixA.length}}</span>
-                    <button mat-icon-button (click)="addRow(matrixA, true)" [disabled]="matrixA.length >= maxSize">
-                        <mat-icon>add</mat-icon>
-                    </button>
-                </div>
-                <div class="dimension-controls">
-                    <button mat-icon-button (click)="removeColumn(matrixA, true)"
-                        [disabled]="matrixA[0].length <= minSize">
-                        <mat-icon>remove</mat-icon>
-                    </button>
-                    <span>Columns: {{matrixA[0].length}}</span>
-                    <button mat-icon-button (click)="addColumn(matrixA, true)"
-                        [disabled]="matrixA[0].length >= maxSize">
-                        <mat-icon>add</mat-icon>
-                    </button>
-                </div>
+        <div>
+          <div class="mb-2 text-xs font-semibold uppercase text-slate-500">Matrix B</div>
+          <div class="space-y-1.5">
+            <div *ngFor="let row of matrixB; let i = index" class="flex gap-1.5">
+              <input
+                *ngFor="let val of row; let j = index"
+                type="number"
+                [(ngModel)]="matrixB[i][j]"
+                (input)="calculateResult()"
+                class="mono-num w-full rounded-lg border border-slate-300 bg-transparent px-2 py-1.5 text-center text-sm dark:border-slate-600"
+                [attr.aria-label]="'Matrix B row ' + (i + 1) + ' col ' + (j + 1)"
+              />
             </div>
-            <div class="matrix-bracket-container">
-                <div class="matrix-left-bracket">[</div>
-                <div class="matrix-grid">
-                    <div *ngFor="let row of matrixA; let i = index" class="matrix-row">
-                        <input *ngFor="let cell of row; let j = index" type="number" [(ngModel)]="matrixA[i][j]"
-                            (ngModelChange)="calculateResult()" class="matrix-input">
-                    </div>
-                </div>
-                <div class="matrix-right-bracket">]</div>
-            </div>
+          </div>
         </div>
-
-       
-        <!-- Matrix B - Similar structure as Matrix A -->
-        <div class="matrix-container">
-            <div class="matrix-label">Matrix B</div>
-            <div class="matrix-controls">
-                <div class="dimension-controls">
-                    <button mat-icon-button (click)="removeRow(matrixB, false)" [disabled]="matrixB.length <= minSize">
-                        <mat-icon>remove</mat-icon>
-                    </button>
-                    <span>Rows: {{matrixB.length}}</span>
-                    <button mat-icon-button (click)="addRow(matrixB, false)" [disabled]="matrixB.length >= maxSize">
-                        <mat-icon>add</mat-icon>
-                    </button>
-                </div>
-                <div class="dimension-controls">
-                    <button mat-icon-button (click)="removeColumn(matrixB, false)"
-                        [disabled]="matrixB[0].length <= minSize">
-                        <mat-icon>remove</mat-icon>
-                    </button>
-                    <span>Columns: {{matrixB[0].length}}</span>
-                    <button mat-icon-button (click)="addColumn(matrixB, false)"
-                        [disabled]="matrixB[0].length >= maxSize">
-                        <mat-icon>add</mat-icon>
-                    </button>
-                </div>
-            </div>
-            <div class="matrix-bracket-container">
-                <div class="matrix-left-bracket">[</div>
-                <div class="matrix-grid">
-                    <div *ngFor="let row of matrixB; let i = index" class="matrix-row">
-                        <input *ngFor="let cell of row; let j = index" type="number" [(ngModel)]="matrixB[i][j]"
-                            (ngModelChange)="calculateResult()" class="matrix-input">
-                    </div>
-                </div>
-                <div class="matrix-right-bracket">]</div>
-            </div>
-        </div>
+      </div>
     </div>
+  </ng-template>
 
-    <!-- Calculate Button - Centered -->
-    <div class="action-buttons">
-        <button mat-raised-button color="primary" (click)="calculateResult()" [disabled]="isCalculating">
-            <mat-icon>calculate</mat-icon>
-            Calculate
-        </button>
+  <ng-template #shellResult>
+    <div class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Result Matrix</div>
+    <div
+      class="inline-block rounded-xl border border-sky-200 bg-sky-50/50 p-4 dark:border-sky-900/50 dark:bg-sky-950/30"
+    >
+      <div *ngFor="let row of result" class="flex gap-4">
+        <span
+          *ngFor="let val of row"
+          class="mono-num min-w-[3rem] py-1 text-center text-lg font-bold text-sky-700 dark:text-sky-300"
+        >
+          {{ val | number: '1.0-3' }}
+        </span>
+      </div>
     </div>
+  </ng-template>
 
+  <ng-template #shellVisual>
+    <app-three-matrix [matrix]="result"></app-three-matrix>
+  </ng-template>
 
-    <!-- Results Section -->
-    <div class="result-section" *ngIf="result.length > 0 || error">
-        <mat-card class="result-card">
-            <mat-card-header>
-                <mat-card-title>
-                    <mat-icon>{{ error ? 'error' : 'check_circle' }}</mat-icon>
-                    {{ error ? 'Error' : 'Result' }}
-                </mat-card-title>
-            </mat-card-header>
-
-            <mat-card-content>
-                <!-- Error Message -->
-                <div *ngIf="error" class="error-message">
-                    {{ error }}
-                </div>
-
-                <!-- Result Matrix -->
-                <div class="result-section" *ngIf="result.length > 0 || error">
-                     <!-- Operation Symbol -->
-        
-                    A<div class="operation-symbol">
-                        <mat-icon *ngIf="operation === 'add'">add</mat-icon>
-                        <mat-icon *ngIf="operation === 'subtract'">remove</mat-icon>
-                        <mat-icon *ngIf="operation === 'multiply'">close</mat-icon>
-                    </div>B
-               
-                    <div class="result-label">=</div>
-                    <div class="matrix-bracket-container result-matrix">
-                        <div class="matrix-left-bracket">[</div>
-                        <div class="matrix-grid">
-                            <div *ngFor="let row of result" class="matrix-row">
-                                <div *ngFor="let cell of row" class="result-cell">{{cell}}</div>
-                            </div>
-                        </div>
-                        <div class="matrix-right-bracket">]</div>
-                    </div>
-                </div>
-            </mat-card-content>
-        </mat-card>
-    </div>
+  <ng-template #shellSteps>
+    <ul class="space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+      <li *ngFor="let s of steps" class="mono-num">{{ s }}</li>
+    </ul>
+  </ng-template>
+</calc-shell>

@@ -1,61 +1,121 @@
 <div class="app-wrapper">
-  <mat-sidenav-container class="sidenav-container">
-      <mat-sidenav #sidenav mode="over" >
-        <!-- Mobile Menu Content -->
-        <mat-nav-list>
-          <div class="sidenav-header">
-            <span class="mobile-logo">Click Calc</span>
-            <button mat-icon-button (click)="sidenav.close()">
-              <mat-icon>close</mat-icon>
-            </button>
-          </div>
-    
-          <!-- Percentage -->
-          <mat-expansion-panel>
-            <mat-expansion-panel-header>
-              <mat-panel-title>
-                <mat-icon>percent</mat-icon>
-                <span>Percentage</span>
-              </mat-panel-title>
-            </mat-expansion-panel-header>
-            <mat-nav-list>
-              <a mat-list-item routerLink="/percentage/add" (click)="sidenav.close()">
-                Add a Percentage Calculator
-              </a>
-              <a mat-list-item routerLink="/percentage/discount-calc" (click)="sidenav.close()">
-                Discount Calculator
-              </a>
-              <a mat-list-item (click)="sidenav.close()">
-                Percentage Calculator With Steps
-              </a>
-              <a mat-list-item (click)="sidenav.close()">
-                Subtract a Percentage Calculator
-              </a>
-            </mat-nav-list>
-          </mat-expansion-panel>
-    
-          <!-- Repeat similar structure for other menu items -->
-          <mat-expansion-panel>
-            <mat-expansion-panel-header>
-              <mat-panel-title>
-                <mat-icon>functions</mat-icon>
-                <span>Fractions</span>
-              </mat-panel-title>
-            </mat-expansion-panel-header>
-            <mat-nav-list>
-              <a mat-list-item (click)="sidenav.close()">Decimal to Ratio Calculator</a>
-              <a mat-list-item (click)="sidenav.close()">Percentage to Ratio Calculator</a>
-            </mat-nav-list>
-          </mat-expansion-panel>
-        </mat-nav-list>
-      </mat-sidenav>
-    
-      <mat-sidenav-content class="main-content-container">
-        <app-header [sidenav]="sidenav"></app-header>
-        <div>
-          <router-outlet></router-outlet>
+  <app-header (menuToggle)="toggleSidenav()" (searchOpen)="openCommandPalette()"></app-header>
+
+  <div class="content-row">
+    <div *ngIf="showSidebar" class="sidebar-overlay" [class.active]="sidenavOpen" (click)="toggleSidenav()"></div>
+
+    <nav *ngIf="showSidebar" class="custom-sidebar" [class.open]="sidenavOpen" aria-label="Calculator navigation">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <mat-icon class="text-sky-500" aria-hidden="true">calculate</mat-icon>
+          <span class="sidebar-logo-text">Click Calc</span>
         </div>
-        <app-footer></app-footer>
-      </mat-sidenav-content>
-    </mat-sidenav-container>
+        <button class="sidebar-close-btn" (click)="toggleSidenav()" aria-label="Close navigation">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
+
+      <div class="sidebar-search">
+        <div class="search-input-wrapper">
+          <mat-icon class="search-icon text-slate-400" aria-hidden="true">search</mat-icon>
+          <input
+            type="text"
+            class="search-input"
+            placeholder="Filter tools..."
+            [(ngModel)]="searchQuery"
+            (input)="filterCalculators()"
+            aria-label="Search calculators"
+          />
+          <button *ngIf="searchQuery" class="search-clear" (click)="clearSearch()" aria-label="Clear search">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-content">
+        <div *ngIf="searchQuery && filteredCalculators.length === 0" class="no-results">
+          <mat-icon class="text-slate-400" aria-hidden="true">search_off</mat-icon>
+          <p>No calculators found</p>
+          <small>Try a different search term</small>
+        </div>
+
+        <div *ngIf="searchQuery && filteredCalculators.length > 0" class="sidebar-section">
+          <h3 class="sidebar-section-title">Search Results ({{ filteredCalculators.length }})</h3>
+          <div class="sidebar-items">
+            <a
+              *ngFor="let calc of filteredCalculators"
+              class="sidebar-item"
+              [routerLink]="calc.route"
+              (click)="closeSidenavOnMobile()"
+              [class.active]="isActiveRoute(calc.route)"
+            >
+              <mat-icon class="item-icon !text-[18px] !w-[18px] !h-[18px]" aria-hidden="true">{{ calc.icon }}</mat-icon>
+              <span class="item-label">{{ calc.name }}</span>
+              <span class="item-tag">{{ calc.category }}</span>
+            </a>
+          </div>
+        </div>
+
+        <ng-container *ngIf="!searchQuery">
+          <div class="sidebar-section">
+            <h3 class="sidebar-section-title">Quick Access</h3>
+            <div class="sidebar-items">
+              <a
+                class="sidebar-item popular"
+                routerLink="/"
+                (click)="closeSidenavOnMobile()"
+                [class.active]="isActiveRoute('/')"
+              >
+                <mat-icon class="item-icon !text-[18px] !w-[18px] !h-[18px]" aria-hidden="true">home</mat-icon>
+                <span class="item-label">Studio Home</span>
+              </a>
+              <a
+                *ngFor="let calc of featuredCalculators.slice(0, 3)"
+                class="sidebar-item popular"
+                [routerLink]="calc.route"
+                (click)="closeSidenavOnMobile()"
+                [class.active]="isActiveRoute(calc.route)"
+              >
+                <mat-icon class="item-icon !text-[18px] !w-[18px] !h-[18px]" aria-hidden="true">{{
+                  calc.icon
+                }}</mat-icon>
+                <span class="item-label">{{ calc.name }}</span>
+              </a>
+            </div>
+          </div>
+
+          <div *ngFor="let cat of categories" class="sidebar-section">
+            <h3 class="sidebar-section-title">{{ cat.title }}</h3>
+            <div class="sidebar-items">
+              <a
+                *ngFor="let calc of registry.getByCategory(cat.key)"
+                class="sidebar-item"
+                [routerLink]="calc.route"
+                (click)="closeSidenavOnMobile()"
+                [class.active]="isActiveRoute(calc.route)"
+              >
+                <mat-icon class="item-icon !text-[18px] !w-[18px] !h-[18px]" aria-hidden="true">{{
+                  calc.icon
+                }}</mat-icon>
+                <span class="item-label">{{ calc.name }}</span>
+              </a>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </nav>
+
+    <div
+      class="main-content-area"
+      [class.sidebar-open]="showSidebar && sidenavOpen && isMobile"
+      [class.no-sidebar]="!showSidebar"
+    >
+      <main id="main-content" class="page-content">
+        <router-outlet></router-outlet>
+      </main>
+    </div>
   </div>
+
+  <app-footer></app-footer>
+  <app-command-palette #cmdPalette></app-command-palette>
+</div>

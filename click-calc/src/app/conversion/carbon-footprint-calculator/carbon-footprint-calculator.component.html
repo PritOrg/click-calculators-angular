@@ -1,0 +1,194 @@
+<calc-shell
+  title="Carbon Footprint Calculator"
+  subtitle="CO₂e emissions from home, transport, travel & diet with country-specific factors"
+  icon="eco"
+  category="Environment"
+  [methodName]="methodName"
+  [methodComplexity]="methodComplexity"
+  [formulaTex]="formulaTex"
+  [substitutedTex]="substitutedTex"
+  [methodExplanation]="methodExplanation"
+  [commonMistake]="commonMistake"
+  [realWorldExample]="realWorldExample"
+  [copyText]="copyText"
+  [shareUrl]="shareUrl"
+  [hasResult]="hasResult"
+  [errorMessage]="errorMessage"
+  (onCalculate)="calculate()"
+  (onReset)="reset()"
+>
+  <ng-template #input>
+    <div class="mb-4">
+      <div class="space-y-4">
+        <!-- Household Size -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Household Size</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ householdSize }}</span>
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="20"
+            step="1"
+            [(ngModel)]="householdSize"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Household size slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Household Size</mat-label>
+            <input matInput type="number" [(ngModel)]="householdSize" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+
+        <!-- Electricity -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Monthly Electricity (kWh)</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ electricityKwh }}</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="2000"
+            step="10"
+            [(ngModel)]="electricityKwh"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Electricity slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Monthly Electricity (kWh)</mat-label>
+            <input matInput type="number" [(ngModel)]="electricityKwh" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+
+        <!-- Vehicle -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Monthly Driving (km)</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ vehicleKm }}</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="5000"
+            step="50"
+            [(ngModel)]="vehicleKm"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Vehicle km slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Monthly Driving (km)</mat-label>
+            <input matInput type="number" [(ngModel)]="vehicleKm" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+
+        <!-- Flights -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Monthly Flight Hours</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ flightsHours }}</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            [(ngModel)]="flightsHours"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Flight hours slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Monthly Flight Hours</mat-label>
+            <input matInput type="number" [(ngModel)]="flightsHours" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+
+        <!-- Diet -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Diet Type</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ getDietLabel() }}</span>
+          </div>
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Diet Type</mat-label>
+            <mat-select [(ngModel)]="dietType" (selectionChange)="onInputChange()">
+              <mat-option value="vegan">Vegan</mat-option>
+              <mat-option value="vegetarian">Vegetarian</mat-option>
+              <mat-option value="non-vegetarian">Non-Vegetarian</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #resultTpl>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Total Emissions</div>
+        <div class="mt-1 text-base font-bold text-slate-600 dark:text-slate-300">
+          {{ formatNumber(totalEmissions) }} tons CO₂e
+        </div>
+      </div>
+      <div class="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30">
+        <div class="text-xs text-emerald-700 dark:text-emerald-300">Per Capita</div>
+        <div class="mt-1 text-base font-bold text-emerald-700 dark:text-emerald-400">
+          {{ formatNumber(perCapita) }} tons CO₂e
+        </div>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Home Energy</div>
+        <div class="mt-1 text-base font-bold text-slate-600 dark:text-slate-300">
+          {{ formatNumber(homeEmissions) }} tons
+        </div>
+      </div>
+      <div class="rounded-xl bg-amber-50 p-3 dark:bg-amber-950/30">
+        <div class="text-xs text-amber-700 dark:text-amber-300">Transport</div>
+        <div class="mt-1 text-base font-bold text-amber-700 dark:text-amber-300">
+          {{ formatNumber(transportEmissions) }} tons
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
+      <div class="text-xs text-slate-500 mb-1">Food Emissions</div>
+      <div class="text-sm font-semibold text-slate-600 dark:text-slate-300">
+        {{ formatNumber(foodEmissions) }} tons CO₂e
+      </div>
+      <div class="text-xs text-slate-500 mt-2">Travel Emissions: {{ formatNumber(travelEmissions) }} tons CO₂e</div>
+    </div>
+  </ng-template>
+
+  <ng-template #steps>
+    <ol class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+      <li>
+        <strong>1. Home Energy:</strong>
+        <span class="mono-num">{{ electricityKwh }}</span> kWh × 0.82 ÷ 1000 =
+        <span class="mono-num">{{ formatNumber(homeEmissions) }}</span> tons
+      </li>
+      <li>
+        <strong>2. Transport:</strong>
+        <span class="mono-num">{{ vehicleKm }}</span> km × 0.21 ÷ 1000 =
+        <span class="mono-num">{{ formatNumber(transportEmissions) }}</span> tons
+      </li>
+      <li>
+        <strong>3. Travel:</strong>
+        <span class="mono-num">{{ flightsHours }}</span> hr × 90 ÷ 1000 =
+        <span class="mono-num">{{ formatNumber(travelEmissions) }}</span> tons
+      </li>
+      <li>
+        <strong>4. Food:</strong> {{ getDietLabel() }} diet =
+        <span class="mono-num">{{ formatNumber(foodEmissions) }}</span> tons
+      </li>
+      <li>
+        <strong>5. Total:</strong> All sources combined =
+        <span class="mono-num">{{ formatNumber(totalEmissions) }}</span> tons CO₂e
+      </li>
+    </ol>
+  </ng-template>
+</calc-shell>

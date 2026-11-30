@@ -1,96 +1,68 @@
-<div class="converter-container fade-in">
-  <div class="calculator-header">
-    <h1>Scientific Notation Calculator</h1>
-    <div class="description">
-      <mat-icon>info</mat-icon>
-      <span>
-        Convert numbers into scientific and 'e' notation. Type values in decimal
-        or 'e' notation (e.g., <code>1.67, -0.00001602, 1e10</code>, etc.).
-      </span>
+<calc-shell
+  title="Scientific Notation Studio"
+  subtitle="Convert numbers to normalized scientific & E-notation with significant figures"
+  icon="science"
+  category="Math"
+  methodName="Base-10 Exponent"
+  methodComplexity="O(1)"
+  formulaTex="x = m \\times 10^k, \\quad 1 \\le |m| < 10"
+  methodExplanation="Normalizes any non-zero number into a mantissa m in [1, 10) multiplied by a power of 10, while counting exact significant figures from the input string."
+  commonMistake="Counting trailing zeros in integers like 1500 as significant when no decimal point is written."
+  realWorldExample="Speed of light 299,792,458 m/s = 2.997925 × 10⁸ m/s."
+  [hasResult]="!!result"
+  [showSteps]="!!result"
+  (onCalculate)="convertToScientificNotation()"
+  (onReset)="inputNumber = '100'; convertToScientificNotation()"
+>
+  <ng-template #shellInput>
+    <div class="mb-4 flex flex-wrap gap-2">
+      <button
+        *ngFor="let p of ['0', '0.00045', '100', '299792458']"
+        type="button"
+        (click)="inputNumber = p; convertToScientificNotation()"
+        class="mono-num rounded-full border border-slate-200 px-3 py-1 text-xs font-medium hover:border-sky-400 dark:border-slate-700"
+      >
+        {{ p }}
+      </button>
     </div>
-  </div>
 
-  <!-- Input Section -->
-  <div class="input-section row">
-    <mat-form-field appearance="outline" class="input-field">
-      <mat-label>Enter a Number</mat-label>
-      <input matInput [(ngModel)]="inputNumber" (ngModelChange)="convertToScientificNotation()"
-        placeholder="Enter a number" />
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Number</mat-label>
+      <input matInput type="text" [(ngModel)]="inputNumber" (input)="convertToScientificNotation()" />
     </mat-form-field>
-  </div>
+  </ng-template>
 
-  <!-- Result Section -->
-  <div class="result-section">
-    <mat-card class="result-card">
-      <mat-card-header>
-        <mat-icon>check_circle</mat-icon>
-        <mat-card-title>Results</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <span class="result-formula">
-        <p><strong>Scientific Notation:</strong><span class="final-value"> {{ result!.scientificNotation }}</span></p>
-        <p><strong>'e' Notation:</strong><span class="final-value"> {{ result!.eNotation }}</span></p>
-        <p><strong>Significant Figures:</strong> <span class="final-value">{{ result!.significantFigures }}</span></p>
-      </span>
-      </mat-card-content>
-    </mat-card>
-  </div>
-  <mat-expansion-panel class="steps-panel">
-    <mat-expansion-panel-header>
-      <mat-panel-title>
-        <mat-icon>lightbulb</mat-icon>
-        View Step-by-Step Solution
-      </mat-panel-title>
-    </mat-expansion-panel-header>
-    <!-- Detailed Explanation Section -->
-    <mat-vertical-stepper class="scientific-stepper">
-      <mat-step>
-        <ng-template matStepLabel>Step 1: Move the Decimal Point</ng-template>
-        <div class="calculation-box">
-          <p>
-            Identify the current position of the decimal point in the number <strong>{{ inputNumber }}</strong>. Move
-            the decimal point
-            <strong>{{ result!.exponent }}</strong> places to the
-            <strong>{{ result!.exponent > 0 ? 'left' : 'right' }}</strong> so that only one non-zero digit remains to
-            the left of the decimal point.
-          </p>
-          <p><strong>Result after moving the decimal point:</strong> {{ result!.mantissa }}</p>
+  <ng-template #shellResult>
+    <div *ngIf="result" class="space-y-4">
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Scientific Notation</div>
+        <div class="mono-num mt-1 text-3xl font-extrabold text-sky-600 dark:text-sky-400">
+          {{ result.scientificNotation }}
         </div>
-      </mat-step>
+      </div>
 
-      <mat-step>
-        <ng-template matStepLabel>Step 2: Determine the Exponent</ng-template>
-        <div class="calculation-box">
-          <p>
-            Count the number of places the decimal point was moved. This number is the exponent for the power of 10.
-            If the decimal was moved to the left, the exponent is positive; if moved to the right, the exponent is
-            negative.
-          </p>
-          <p><strong>Exponent:</strong> {{ result!.exponent }}</p>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+          <div class="text-xs text-slate-500">E-Notation</div>
+          <div class="mono-num mt-1 text-sm font-bold">{{ result.eNotation }}</div>
         </div>
-      </mat-step>
+        <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+          <div class="text-xs text-slate-500">Exponent (k)</div>
+          <div class="mono-num mt-1 text-sm font-bold">{{ result.exponent }}</div>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+          <div class="text-xs text-slate-500">Significant Figures</div>
+          <div class="mono-num mt-1 text-sm font-bold">{{ result.significantFigures }}</div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
 
-      <mat-step>
-        <ng-template matStepLabel>Step 3: Combine Mantissa and Exponent</ng-template>
-        <div class="calculation-box">
-          <p>
-            Write the final number in scientific notation by combining the mantissa with the power of 10. The result is:
-          </p>
-          <p><strong>Scientific Notation:</strong> {{ result!.scientificNotation }}</p>
-        </div>
-      </mat-step>
-
-      <mat-step>
-        <ng-template matStepLabel>Final Answer</ng-template>
-        <div class="formula-box">
-          <p>
-            The number <strong>{{ inputNumber }}</strong> in scientific notation is:
-            <strong>{{ result!.scientificNotation }}</strong>
-          </p>
-          <p>Scientific notation is useful for expressing very large or very small numbers in a compact form.</p>
-        </div>
-      </mat-step>
-    </mat-vertical-stepper>
-  </mat-expansion-panel>
-  
-</div>
+  <ng-template #shellSteps>
+    <p *ngIf="result" class="text-sm text-slate-600 dark:text-slate-300">
+      Mantissa <span class="mono-num">{{ result.mantissa }}</span> shifted by
+      <span class="mono-num">10^{{ result.exponent }}</span
+      >.
+    </p>
+  </ng-template>
+</calc-shell>

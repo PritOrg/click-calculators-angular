@@ -1,89 +1,125 @@
-<div class="converter-container fade-in">
-    <div class="calculator-header">
-        <h1>Simple & Compound Interest Calculator</h1>
-        <div class="description">
-            <mat-icon>info</mat-icon>
-            <span>Calculate interest with precision. Enter details below.</span>
+<calc-shell
+  title="Simple & Compound Interest"
+  subtitle="Compare linear simple growth against exponential compounding"
+  icon="savings"
+  category="Finance"
+  methodName="Simple vs Compound"
+  methodComplexity="Linear vs Exponential"
+  [formulaTex]="formulaTex"
+  [substitutedTex]="substitutedTex"
+  methodExplanation="Simple interest grows linearly on the initial principal alone. Compound interest earns interest on previously earned interest, creating an exponential gap over time."
+  [copyText]="copyText"
+  [hasResult]="resultsAvailable"
+  [errorMessage]="errorMessage"
+  [showSteps]="resultsAvailable"
+  (onCalculate)="calculateInterest()"
+  (onReset)="reset()"
+>
+  <ng-template #input>
+    <div class="space-y-4">
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Principal (₹)</mat-label>
+        <input matInput type="number" [(ngModel)]="principal" (input)="calculateInterest()" />
+      </mat-form-field>
+
+      <div>
+        <div class="mb-1 flex justify-between text-xs font-medium">
+          <span>Annual Rate</span>
+          <span class="mono-num text-sky-600 dark:text-sky-400">{{ rate }}%</span>
         </div>
+        <input
+          type="range"
+          min="1"
+          max="25"
+          step="0.5"
+          [(ngModel)]="rate"
+          (input)="calculateInterest()"
+          class="w-full accent-sky-500"
+          aria-label="Rate slider"
+        />
+        <mat-form-field appearance="outline" class="mt-2 w-full">
+          <mat-label>Interest Rate (%)</mat-label>
+          <input matInput type="number" [(ngModel)]="rate" (input)="calculateInterest()" />
+        </mat-form-field>
+      </div>
+
+      <div>
+        <div class="mb-1 flex justify-between text-xs font-medium">
+          <span>Time Period</span>
+          <span class="mono-num text-sky-600 dark:text-sky-400">{{ time }} years</span>
+        </div>
+        <input
+          type="range"
+          min="1"
+          max="30"
+          step="1"
+          [(ngModel)]="time"
+          (input)="calculateInterest()"
+          class="w-full accent-sky-500"
+          aria-label="Time slider"
+        />
+        <mat-form-field appearance="outline" class="mt-2 w-full">
+          <mat-label>Time (Years)</mat-label>
+          <input matInput type="number" [(ngModel)]="time" (input)="calculateInterest()" />
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Compounding Frequency</mat-label>
+        <mat-select [(ngModel)]="frequency" (selectionChange)="calculateInterest()">
+          <mat-option [value]="1">Annually (1×/yr)</mat-option>
+          <mat-option [value]="2">Half-Yearly (2×/yr)</mat-option>
+          <mat-option [value]="4">Quarterly (4×/yr)</mat-option>
+          <mat-option [value]="12">Monthly (12×/yr)</mat-option>
+        </mat-select>
+      </mat-form-field>
     </div>
+  </ng-template>
 
-    <!-- Input Section -->
-    <div class="input-section row">
-        <mat-form-field appearance="outline" class="input-field">
-            <mat-label>Principal Amount (₹)</mat-label>
-            <input matInput type="number" [(ngModel)]="principal" placeholder="Enter principal"
-                (input)="calculateInterest()" />
-        </mat-form-field>
+  <ng-template #result>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="rounded-xl border border-sky-200 bg-sky-50/50 p-4 dark:border-sky-900/50 dark:bg-sky-950/30">
+        <div class="text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+          Simple Interest Total
+        </div>
+        <div class="mt-1 text-2xl font-extrabold">
+          <app-number-ticker [value]="totalSimpleAmount" prefix="₹" [decimals]="2"></app-number-ticker>
+        </div>
+        <div class="mt-1 text-xs text-slate-500">Interest: ₹{{ simpleInterest | number: '1.2-2' }}</div>
+      </div>
 
-        <mat-form-field appearance="outline" class="input-field">
-            <mat-label>Rate of Interest (%)</mat-label>
-            <input matInput type="number" [(ngModel)]="rate" placeholder="Enter interest rate"
-                (input)="calculateInterest()" />
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="input-field">
-            <mat-label>Time (Years)</mat-label>
-            <input matInput type="number" [(ngModel)]="time" placeholder="Enter time in years"
-                (input)="calculateInterest()" />
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="input-field">
-            <mat-label>Select Compounding Frequency</mat-label>
-            <mat-select [(ngModel)]="frequency" (selectionChange)="calculateInterest()" aria-label="Select Compounding Frequency" >
-                <mat-option value="1">Yearly</mat-option>
-                <mat-option value="2">Half-Yearly</mat-option>
-                <mat-option value="4">Quarterly</mat-option>
-                <mat-option value="12">Monthly</mat-option>
-                <mat-option value="365">Daily</mat-option>
-            </mat-select>
-        </mat-form-field>
-
-        <button mat-raised-button color="primary" (click)="calculateInterest()">Calculate</button>
+      <div
+        class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/30"
+      >
+        <div class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+          Compound Interest Total
+        </div>
+        <div class="mt-1 text-2xl font-extrabold">
+          <app-number-ticker [value]="totalCompoundAmount" prefix="₹" [decimals]="2"></app-number-ticker>
+        </div>
+        <div class="mt-1 text-xs text-emerald-600 dark:text-emerald-400">
+          +₹{{ totalCompoundAmount - totalSimpleAmount | number: '1.2-2' }} compounding advantage
+        </div>
+      </div>
     </div>
+  </ng-template>
 
-    <!-- Result Section -->
-    <div *ngIf="resultsAvailable" class="result-section">
-        <section>
+  <ng-template #visual>
+    <h3 class="mb-3 text-sm font-semibold">Simple vs. Compound Growth Curve</h3>
+    <app-chart-canvas [config]="chartConfig" [height]="250"></app-chart-canvas>
+  </ng-template>
 
-            <mat-card class="result-card">
-                <mat-card-header>
-                    <mat-icon>check_circle</mat-icon>
-                    <mat-card-title>Results</mat-card-title>
-                </mat-card-header>
-                <mat-card-content >
-                    <div class="result-formula">
-                        <p><strong>Simple Interest:</strong> ₹{{ simpleInterest.toFixed(2) }}</p>
-                        <p><strong>Total Amount (SI):</strong> ₹{{ totalSimpleAmount.toFixed(2) }}</p>
-                        <p><strong>Compound Interest:</strong> ₹{{ compoundInterest.toFixed(2) }}</p>
-                        <p><strong>Total Amount (CI):</strong> ₹{{ totalCompoundAmount.toFixed(2) }}</p>
-                    </div>
-                </mat-card-content>
-            </mat-card>
-        </section>
-    </div>
-    <section>
-
-        <!-- Step-by-Step Breakdown -->
-        <mat-expansion-panel class="steps-panel">
-            <mat-expansion-panel-header>
-                <mat-panel-title>
-                    <mat-icon>lightbulb</mat-icon>
-                    View Step-by-Step Calculation
-                </mat-panel-title>
-            </mat-expansion-panel-header>
-            <div class="calculation-box">
-                <p><strong>Simple Interest Formula:</strong></p>
-                <p>SI = (P × R × T) / 100</p>
-                <p>SI = ({{ principal }} × {{ rate }} × {{ time }}) / 100 = ₹{{ simpleInterest.toFixed(2) }}</p>
-                <hr />
-                <p><strong>Compound Interest Formula:</strong></p>
-                <p>A = P (1 + R/N)^(N×T)</p>
-                <p>
-                    A = {{ principal }} × (1 + {{ rate }} / {{ frequency * 100 }}) ^ ({{ frequency }} × {{ time }}) =
-                    ₹{{ totalCompoundAmount.toFixed(2) }}
-                </p>
-                <p>CI = A - P = ₹{{ compoundInterest.toFixed(2) }}</p>
-            </div>
-        </mat-expansion-panel>
-    </section>
-</div>
+  <ng-template #steps>
+    <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+      <li>
+        <strong>Simple Interest:</strong> ({{ principal | number }} × {{ rate }} × {{ time }}) ÷ 100 =
+        <span class="mono-num">₹{{ simpleInterest | number: '1.2-2' }}</span>
+      </li>
+      <li>
+        <strong>Compound Interest:</strong> {{ principal | number }} × (1 +
+        {{ rate / (frequency * 100) | number: '1.4-4' }})^{{ frequency * time }} - {{ principal | number }} =
+        <span class="mono-num">₹{{ compoundInterest | number: '1.2-2' }}</span>
+      </li>
+    </ul>
+  </ng-template>
+</calc-shell>

@@ -1,77 +1,64 @@
-<div class="converter-container fade-in">
-    <div class="calculator-header">
-      <h1>Long Division Calculator</h1>
-      <div class="description">
-        <mat-icon>info</mat-icon>
-        <span>
-          Perform detailed long division calculations. Enter your dividend and divisor below to see each step clearly explained.
-        </span>
+<calc-shell
+  title="Long Division Studio"
+  subtitle="Step-by-step left-to-right digit-by-digit Euclidean division"
+  icon="percent"
+  category="Math"
+  methodName="Euclidean Long Division"
+  methodComplexity="O(d) digits"
+  formulaTex="a = b \\cdot q + r, \\quad 0 \\le r < |b|"
+  methodExplanation="Processes each digit of the dividend from left to right so every partial quotient digit is strictly in 0–9, producing the exact integer quotient and remainder."
+  commonMistake="Forgetting to bring down a zero when the partial dividend is smaller than the divisor."
+  realWorldExample="752,834,242 ÷ 39 = 19,303,442 with remainder 4."
+  [hasResult]="finalQuotient !== null"
+  [errorMessage]="errorMessage"
+  [showSteps]="steps.length > 0"
+  (onCalculate)="calculateDivision()"
+  (onReset)="dividend = 752834242; divisor = 39; calculateDivision()"
+>
+  <ng-template #shellInput>
+    <div class="space-y-4">
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Dividend</mat-label>
+        <input matInput type="number" [(ngModel)]="dividend" (input)="calculateDivision()" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Divisor</mat-label>
+        <input matInput type="number" [(ngModel)]="divisor" (input)="calculateDivision()" />
+      </mat-form-field>
+    </div>
+  </ng-template>
+
+  <ng-template #shellResult>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div class="rounded-xl bg-sky-50 p-3 dark:bg-sky-950/30">
+        <div class="text-xs text-sky-700 dark:text-sky-300">Quotient</div>
+        <div class="mt-1 text-2xl font-extrabold text-sky-600 dark:text-sky-400">
+          <app-number-ticker [value]="finalQuotient ?? 0" [decimals]="0"></app-number-ticker>
+        </div>
+      </div>
+      <div class="rounded-xl bg-amber-50 p-3 dark:bg-amber-950/30">
+        <div class="text-xs text-amber-700 dark:text-amber-300">Remainder</div>
+        <div class="mt-1 text-2xl font-bold text-amber-700 dark:text-amber-300">
+          <app-number-ticker [value]="finalRemainder ?? 0" [decimals]="0"></app-number-ticker>
+        </div>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Decimal</div>
+        <div class="mono-num mt-1 text-lg font-bold">{{ decimalResult }}</div>
       </div>
     </div>
-  
-    <!-- Input Section -->
-    <div class="input-section row">
-      <mat-form-field appearance="outline" class="input-field">
-        <mat-label>Dividend</mat-label>
-        <input matInput type="number" [(ngModel)]="dividend" placeholder="Enter the dividend" />
-      </mat-form-field>
-      <mat-form-field appearance="outline" class="input-field">
-        <mat-label>Divisor</mat-label>
-        <input matInput type="number" [(ngModel)]="divisor" placeholder="Enter the divisor" />
-      </mat-form-field>
-      <button mat-raised-button color="primary" (click)="calculateDivision()">Calculate</button>
+  </ng-template>
+
+  <ng-template #shellSteps>
+    <div class="space-y-1.5">
+      <div
+        *ngFor="let s of steps; let i = index"
+        class="mono-num flex justify-between rounded-lg bg-slate-50 px-3 py-1.5 text-xs dark:bg-slate-800/60"
+      >
+        <span>Step {{ i + 1 }}: {{ s.partialDividend }} ÷ {{ s.divisor }}</span>
+        <span>q={{ s.quotient }}, prod={{ s.partialProduct }}, rem={{ s.remainder }}</span>
+      </div>
     </div>
-  
-    <!-- Result Section -->
-    <div *ngIf="steps.length > 0" class="result-section">
-      <mat-card class="result-card">
-        <mat-card-header>
-          <mat-icon>check_circle</mat-icon>
-          <mat-card-title>Results</mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
-          <span class="result-formula">
-            <p><strong>Final Quotient:</strong> <span class="final-value">{{ finalQuotient }}</span></p>
-            <p><strong>Final Remainder:</strong> <span class="final-value">{{ finalRemainder }}</span></p>
-          </span>
-        </mat-card-content>
-      </mat-card>
-  
-      <!-- Step-by-Step Explanation -->
-      <mat-expansion-panel class="steps-panel">
-        <mat-expansion-panel-header>
-          <mat-panel-title>
-            <mat-icon>lightbulb</mat-icon>
-            View Step-by-Step Solution
-          </mat-panel-title>
-        </mat-expansion-panel-header>
-  
-        <mat-vertical-stepper class="scientific-stepper">
-          <mat-step *ngFor="let step of steps; let i = index">
-            <ng-template matStepLabel>Step {{ i + 1 }}</ng-template>
-            <div class="calculation-box">
-              <p>
-                <strong>Step {{ i + 1 }}:</strong> Divide <strong>{{ step.partialDividend }}</strong> by
-                <strong>{{ step.divisor }}</strong>.
-              </p>
-              <div class="formula-box">
-                <pre>
-    {{ step.quotient }}
-    ――――――――
-    {{ step.divisor }}){{ step.partialDividend }}
-       {{ step.partialProduct }}
-       ―――――――
-        {{ step.remainder }}
-                </pre>
-              </div>
-              <p>
-                <strong>Quotient:</strong> {{ step.quotient }} <br />
-                <strong>Remainder:</strong> {{ step.remainder }}
-              </p>
-            </div>
-          </mat-step>
-        </mat-vertical-stepper>
-      </mat-expansion-panel>
-    </div>
-  </div>
-  
+  </ng-template>
+</calc-shell>

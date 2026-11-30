@@ -1,66 +1,254 @@
-<div class="converter-container">
-  <!-- Header Section -->
-  <header class="calculator-header">
-    <h1>SIP Calculator</h1>
-    <p class="description">
-      Calculate your estimated returns from Systematic Investment Plans.
-    </p>
-  </header>
+<calc-shell
+  title="SIP Mutual Fund Calculator"
+  subtitle="Project mutual fund wealth with interactive growth charts & inflation adjustment"
+  icon="trending_up"
+  category="Finance"
+  [methodName]="methodName"
+  [methodComplexity]="methodComplexity"
+  [formulaTex]="formulaTex"
+  [substitutedTex]="substitutedTex"
+  [methodExplanation]="methodExplanation"
+  [commonMistake]="commonMistake"
+  [realWorldExample]="realWorldExample"
+  [copyText]="copyText"
+  [shareUrl]="shareUrl"
+  [hasResult]="hasResult"
+  [errorMessage]="errorMessage"
+  [warningMessage]="warningMessage"
+  [showSteps]="hasResult"
+  (onCalculate)="calculateSIP()"
+  (onReset)="reset()"
+>
+  <ng-template #input>
+    <div class="mb-4">
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button
+          *ngFor="let preset of presets"
+          type="button"
+          (click)="applyPreset(preset)"
+          class="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium hover:bg-sky-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700"
+        >
+          {{ preset.label }}
+        </button>
+      </div>
 
-  <!-- Calculator Section -->
-  <section class="input-section">
-    <mat-form-field appearance="outline">
-      <mat-label>Investment Amount (₹):</mat-label>
-      <input matInput [(ngModel)]="amount" placeholder="e.g., 5000" (input)="calculateSIP()">
-
-    </mat-form-field>
-
-    <mat-form-field appearance="outline">
-      <mat-label>Expected Rate of Return (%):</mat-label>
-      <input matInput [(ngModel)]="rate" placeholder="e.g., 12" (input)="calculateSIP()">
-    </mat-form-field>
-
-    <mat-form-field appearance="outline">
-      <mat-label>Investment Duration (years):</mat-label>
-      <input matInput [(ngModel)]="years" placeholder="e.g., 5" (input)="calculateSIP()">
-    </mat-form-field>
-
-    <button mat-raised-button color="primary" (click)="calculateSIP()">
-      Calculate
-    </button>
-  </section>
-  <!-- Breakdown Section -->
-  <section class="result-section fade-in">
-    <mat-card class="result-card">
-      <mat-card-header>
-        <mat-card-title>Investment Breakdown</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="result-formula">
-          <p>Total Amount Invested: ₹<span class="final-value">{{ totalInvested | number:'1.2-2' }}</span></p>
-          <p>Wealth Gained: ₹<span class="final-value">{{ wealthGained | number:'1.2-2' }}</span></p>
-          <p>Total Value: ₹<span class="final-value">{{ result | number:'1.2-2' }}</span></p>
+      <div class="space-y-4">
+        <!-- Monthly Investment -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Monthly Investment</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ formatCurrency(amount) }}</span>
+          </div>
+          <input
+            type="range"
+            min="100"
+            max="1000000"
+            step="100"
+            [(ngModel)]="amount"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Monthly investment slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Monthly SIP Amount</mat-label>
+            <input matInput type="number" [(ngModel)]="amount" (input)="onInputChange()" />
+            <mat-hint>{{ currency.symbol }} {{ numberSystemHint() }}</mat-hint>
+          </mat-form-field>
         </div>
-      </mat-card-content>
-    </mat-card>
-  </section>
 
+        <!-- Expected Return -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Expected Annual Return</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ rate }}%</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="30"
+            step="0.1"
+            [(ngModel)]="rate"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Return rate slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Expected Annual Return (%)</mat-label>
+            <input matInput type="number" step="0.1" [(ngModel)]="rate" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
 
-  <!-- Information Section -->
-  <section class="information-section fade-in mt-3">
-    <h2>How It Works</h2>
-    <div class="formula-box">
-      <p>
-        Enter your monthly SIP amount, the expected annual rate of return, and the investment duration to calculate the
-        estimated returns.
-      </p>
+        <!-- Tenure -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Investment Tenure</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ years }} years ({{ totalMonths }} months)</span>
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="40"
+            step="1"
+            [(ngModel)]="years"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Tenure slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Investment Tenure (Years)</mat-label>
+            <input matInput type="number" [(ngModel)]="years" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+
+        <!-- Annuity Type -->
+        <div class="flex items-center gap-2">
+          <label class="flex items-center gap-2 cursor-pointer text-sm text-slate-600 dark:text-slate-300">
+            <input type="checkbox" [(ngModel)]="annuityDue" class="accent-sky-500" />
+            <span>Annuity Due (invest at start of month)</span>
+          </label>
+        </div>
+
+        <!-- Step-up -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Annual Step-up %</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ stepUpPercent }}%</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="20"
+            step="1"
+            [(ngModel)]="stepUpPercent"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Step-up slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Annual Step-up (%)</mat-label>
+            <input matInput type="number" [(ngModel)]="stepUpPercent" (input)="onInputChange()" />
+            <mat-hint>Increase SIP by this % every year</mat-hint>
+          </mat-form-field>
+        </div>
+
+        <!-- Inflation -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Inflation Rate</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ inflationRate }}%</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="15"
+            step="0.1"
+            [(ngModel)]="inflationRate"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Inflation rate slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Inflation Rate (%)</mat-label>
+            <input matInput type="number" step="0.1" [(ngModel)]="inflationRate" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #resultTpl>
+    <div class="mb-4">
+      <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Maturity Value</div>
+      <div class="mt-1 text-3xl font-extrabold text-sky-600 sm:text-4xl dark:text-slate-400">
+        <app-number-ticker [value]="result" [prefix]="currency.symbol" [decimals]="2"></app-number-ticker>
+      </div>
+      <div class="mt-1 text-xs text-slate-500">
+        Real value after inflation:
+        <span class="mono-num text-emerald-600 dark:text-emerald-400">{{
+          formatCurrency(inflationAdjustedValue)
+        }}</span>
+      </div>
     </div>
 
-    <h2>Example of Using SIP Calculator</h2>
-    <div class="calculation-box">
-      <p><strong>Example:</strong> Suppose you decide to invest ₹5,000 per month as SIP, with an expected return rate of
-        12% per year, for 5 years. The final amount you will get is ₹4,12,431.80 from a total invested amount of
-        ₹3,00,000.</p>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Total Invested</div>
+        <div class="mt-1 text-base font-bold">
+          <app-number-ticker [value]="totalInvested" [prefix]="currency.symbol" [decimals]="0"></app-number-ticker>
+        </div>
+      </div>
+      <div class="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30">
+        <div class="text-xs text-emerald-700 dark:text-emerald-300">Wealth Gained</div>
+        <div class="mt-1 text-base font-bold text-emerald-700 dark:text-emerald-300">
+          <app-number-ticker [value]="wealthGained" [prefix]="currency.symbol" [decimals]="0"></app-number-ticker>
+        </div>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Effective Annual Rate</div>
+        <div class="mt-1 text-base font-bold text-slate-600 dark:text-slate-300">
+          {{ effectiveAnnualRate.toFixed(2) }}%
+        </div>
+      </div>
     </div>
-  </section>
-</div>
+
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 mt-4">
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Real Return (after inflation)</div>
+        <div class="mt-1 text-base font-bold text-slate-600 dark:text-slate-300">{{ realReturnRate.toFixed(2) }}%</div>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Wealth Multiple</div>
+        <div class="mt-1 text-base font-bold text-slate-600 dark:text-slate-300">
+          {{ (result / totalInvested).toFixed(2) }}×
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #visual>
+    <h3 class="mb-3 text-sm font-semibold">Investment Growth Over Time</h3>
+    <app-chart-canvas [config]="chartConfig" [height]="300"></app-chart-canvas>
+  </ng-template>
+
+  <ng-template #steps>
+    <ol class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+      <li>
+        <strong>1. Monthly rate (r):</strong> {{ rate }}% ÷ 12 ÷ 100 =
+        <span class="mono-num">{{ monthlyRate.toFixed(6) }}</span>
+      </li>
+      <li>
+        <strong>2. Total months (n):</strong> {{ years }} years × 12 =
+        <span class="mono-num">{{ totalMonths }}</span> months
+      </li>
+      <li *ngIf="monthlyRate > 0">
+        <strong>3. Future Value:</strong>
+        <span class="mono-num">{{ formatCurrency(amount) }}</span> × [((1 + {{ monthlyRate.toFixed(5) }})^{{
+          totalMonths
+        }}
+        − 1) ÷ {{ monthlyRate.toFixed(5) }}]
+        {{ annuityDue ? '× (1 + r)' : '' }}
+        =
+        <span class="mono-num">{{ formatCurrency(result) }}</span>
+      </li>
+      <li>
+        <strong>4. Total Invested:</strong>
+        <span class="mono-num">{{ formatCurrency(amount) }}</span> × {{ totalMonths }} =
+        <span class="mono-num">{{ formatCurrency(totalInvested) }}</span>
+      </li>
+      <li>
+        <strong>5. Wealth Gained:</strong>
+        <span class="mono-num">{{ formatCurrency(result) }}</span> −
+        <span class="mono-num">{{ formatCurrency(totalInvested) }}</span> =
+        <span class="mono-num">{{ formatCurrency(wealthGained) }}</span>
+      </li>
+      <li *ngIf="stepUpPercent > 0">
+        <strong>6. Step-up applied:</strong> SIP increases by {{ stepUpPercent }}% every year
+      </li>
+      <li *ngIf="inflationRate > 0">
+        <strong>7. Inflation-adjusted value:</strong>
+        <span class="mono-num">{{ formatCurrency(result) }}</span> ÷ (1 + {{ inflationRate }}%)^{{ years }} =
+        <span class="mono-num">{{ formatCurrency(inflationAdjustedValue) }}</span>
+      </li>
+    </ol>
+  </ng-template>
+</calc-shell>

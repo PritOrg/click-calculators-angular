@@ -4,8 +4,7 @@ import { Component, OnInit } from '@angular/core';
   selector: 'app-polygon',
   templateUrl: './polygon.component.html',
   styleUrls: ['./polygon.component.css'],
-  standalone:false
-
+  standalone: false,
 })
 export class PolygonComponent implements OnInit {
   sides: number = 3; // Default number of sides
@@ -42,16 +41,35 @@ export class PolygonComponent implements OnInit {
   // Dynamic steps and formulas
   steps: string[] = [];
   formulas: string[] = [];
+  errorMessage?: string;
+  readonly formulaTex = 'A = \\frac{n \\cdot s^2}{4 \\tan(\\pi / n)}, \\quad R = \\frac{s}{2 \\sin(\\pi / n)}';
+  substitutedTex = '';
+  copyText = '';
 
-  ngOnInit() {
+  ngOnInit(): void {
+    this.calculatePolygon();
+  }
+
+  applyPreset(sides: number): void {
+    this.sides = sides;
+    this.calculatePolygon();
+  }
+
+  reset(): void {
+    this.sides = 6;
+    this.solveFrom = 'Side Length';
+    this.findValue = 'Area';
+    this.inputValue = 10;
     this.calculatePolygon();
   }
 
   calculatePolygon(): void {
     if (this.sides < 3 || this.inputValue <= 0) {
       this.isCalculated = false;
+      this.errorMessage = 'Please enter at least 3 sides and a positive input value.';
       return;
     }
+    this.errorMessage = undefined;
 
     this.resetValues();
 
@@ -83,6 +101,8 @@ export class PolygonComponent implements OnInit {
     this.calculateDerivedProperties();
     this.generatePolygonPoints();
     this.isCalculated = true;
+    this.substitutedTex = `A = \\frac{${this.sides} \\cdot ${this.sideLength.toFixed(2)}^2}{4 \\tan(\\pi / ${this.sides})} = ${this.area.toFixed(2)}`;
+    this.copyText = `${this.sides}-gon | Side: ${this.sideLength.toFixed(2)} | Area: ${this.area.toFixed(2)} | Perimeter: ${this.perimeter.toFixed(2)}`;
   }
 
   resetValues(): void {
@@ -108,7 +128,7 @@ export class PolygonComponent implements OnInit {
   }
 
   calculateFromArea(): void {
-    this.apothem = Math.sqrt((2 * this.area) / (this.sides * Math.tan(Math.PI / this.sides)));
+    this.apothem = Math.sqrt(this.area / (this.sides * Math.tan(Math.PI / this.sides)));
     this.sideLength = 2 * this.apothem * Math.tan(Math.PI / this.sides);
     this.calculateFromSideLength();
   }
@@ -133,7 +153,7 @@ export class PolygonComponent implements OnInit {
   generateStepsAndFormulas(): void {
     this.steps = [];
     this.formulas = [];
-  
+
     switch (this.findValue) {
       case 'Area':
         this.steps.push('1. Calculate the Apothem: Apothem = Side Length / (2 × tan(π / Number of Sides)).');
@@ -143,49 +163,48 @@ export class PolygonComponent implements OnInit {
         this.formulas.push('Perimeter = Number of Sides × Side Length');
         this.formulas.push('Area = 0.5 × Perimeter × Apothem');
         break;
-  
+
       case 'Perimeter':
         this.steps.push('1. Calculate the Perimeter: Perimeter = Number of Sides × Side Length.');
         this.formulas.push('Perimeter = Number of Sides × Side Length');
         break;
-  
+
       case 'Circumradius':
         this.steps.push('1. Calculate the Circumradius: Circumradius = Side Length / (2 × sin(π / Number of Sides)).');
         this.formulas.push('Circumradius = Side Length / (2 × sin(π / Number of Sides))');
         break;
-  
+
       case 'Apothem':
         this.steps.push('1. Calculate the Apothem: Apothem = Side Length / (2 × tan(π / Number of Sides)).');
         this.formulas.push('Apothem = Side Length / (2 × tan(π / Number of Sides))');
         break;
-  
+
       case 'Inscribed Circle Area':
         this.steps.push('1. Calculate the Apothem: Apothem = Side Length / (2 × tan(π / Number of Sides)).');
         this.steps.push('2. Calculate the Inscribed Circle Area: Area = π × (Apothem)².');
         this.formulas.push('Apothem = Side Length / (2 × tan(π / Number of Sides))');
         this.formulas.push('Inscribed Circle Area = π × (Apothem)²');
         break;
-  
+
       case 'Circumscribed Circle Area':
         this.steps.push('1. Calculate the Circumradius: Circumradius = Side Length / (2 × sin(π / Number of Sides)).');
         this.steps.push('2. Calculate the Circumscribed Circle Area: Area = π × (Circumradius)².');
         this.formulas.push('Circumradius = Side Length / (2 × sin(π / Number of Sides))');
         this.formulas.push('Circumscribed Circle Area = π × (Circumradius)²');
         break;
-  
+
       case 'Inscribed Circle Circumference':
         this.steps.push('1. Calculate the Apothem: Apothem = Side Length / (2 × tan(π / Number of Sides)).');
         this.steps.push('2. Calculate the Inscribed Circle Circumference: Circumference = 2 × π × Apothem.');
         this.formulas.push('Apothem = Side Length / (2 × tan(π / Number of Sides))');
         this.formulas.push('Inscribed Circle Circumference = 2 × π × Apothem');
         break;
-  
+
       default:
         this.steps.push('Please select a valid property to calculate.');
         break;
     }
   }
-  
 
   generatePolygonPoints(): void {
     const points: string[] = [];
@@ -204,16 +223,22 @@ export class PolygonComponent implements OnInit {
   }
   getResult(property: string): number {
     switch (property) {
-      case 'Area': return this.area;
-      case 'Perimeter': return this.perimeter;
-      case 'Circumradius': return this.circumradius;
-      case 'Apothem (Inradius)': return this.apothem;
-      case 'Area of the Inscribed Circle': return this.inscribedCircleArea;
-      case 'Area of the Circumscribed Circle': return this.circumscribedCircleArea;
-      case 'Inscribed Circumference': return this.inscribedCircumference;
-      default: return 0;
+      case 'Area':
+        return this.area;
+      case 'Perimeter':
+        return this.perimeter;
+      case 'Circumradius':
+        return this.circumradius;
+      case 'Apothem (Inradius)':
+        return this.apothem;
+      case 'Area of the Inscribed Circle':
+        return this.inscribedCircleArea;
+      case 'Area of the Circumscribed Circle':
+        return this.circumscribedCircleArea;
+      case 'Inscribed Circumference':
+        return this.inscribedCircumference;
+      default:
+        return 0;
     }
   }
-
-  
 }

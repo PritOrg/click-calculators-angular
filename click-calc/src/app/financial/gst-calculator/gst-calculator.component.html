@@ -1,0 +1,170 @@
+<calc-shell
+  title="GST Calculator (India)"
+  subtitle="CGST + SGST (intra-state) or IGST (inter-state) with inclusive/exclusive pricing"
+  icon="receipt_long"
+  category="Tax"
+  [methodName]="methodName"
+  [methodComplexity]="methodComplexity"
+  [formulaTex]="formulaTex"
+  [substitutedTex]="substitutedTex"
+  [methodExplanation]="methodExplanation"
+  [commonMistake]="commonMistake"
+  [realWorldExample]="realWorldExample"
+  [copyText]="copyText"
+  [shareUrl]="shareUrl"
+  [hasResult]="hasResult"
+  [errorMessage]="errorMessage"
+  (onCalculate)="calculateGST()"
+  (onReset)="reset()"
+>
+  <ng-template #input>
+    <div class="mb-4">
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button
+          *ngFor="let slab of gstSlabs"
+          type="button"
+          (click)="applyGstSlab(slab.rate)"
+          class="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium hover:bg-sky-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700 [class.bg-sky-100/50]='gstRate === slab.rate'"
+        >
+          {{ slab.label }}
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Amount -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Amount</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ formatLargeNumber(amount, 0) }}</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="10000000"
+            step="1000"
+            [(ngModel)]="amount"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Amount slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Amount (₹)</mat-label>
+            <input matInput type="number" [(ngModel)]="amount" (input)="onInputChange()" />
+            <mat-hint>{{ currency.symbol }} {{ numberSystemHint() }}</mat-hint>
+          </mat-form-field>
+        </div>
+
+        <!-- GST Rate -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>GST Rate</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ gstRate }}%</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="28"
+            step="1"
+            [(ngModel)]="gstRate"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="GST rate slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>GST Rate (%)</mat-label>
+            <input matInput type="number" [(ngModel)]="gstRate" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+
+        <!-- Inclusive/Exclusive -->
+        <div class="flex items-center gap-2">
+          <label class="flex items-center gap-2 cursor-pointer text-sm text-slate-600 dark:text-slate-300">
+            <input type="checkbox" [(ngModel)]="isInclusive" class="accent-sky-500" />
+            <span>Amount includes GST</span>
+          </label>
+        </div>
+
+        <!-- Inter-state -->
+        <div class="flex items-center gap-2">
+          <label class="flex items-center gap-2 cursor-pointer text-sm text-slate-600 dark:text-slate-300">
+            <input type="checkbox" [(ngModel)]="isInterState" class="accent-sky-500" />
+            <span>Inter-state supply (IGST instead of CGST+SGST)</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #resultTpl>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Base Amount</div>
+        <div class="mt-1 text-base font-bold">
+          <app-number-ticker [value]="baseAmount" [prefix]="currency.symbol" [decimals]="0"></app-number-ticker>
+        </div>
+      </div>
+      <div class="rounded-xl bg-amber-50 p-3 dark:bg-amber-950/30">
+        <div class="text-xs text-amber-700 dark:text-amber-300">Total GST</div>
+        <div class="mt-1 text-base font-bold text-amber-700 dark:text-amber-300">
+          <app-number-ticker [value]="totalTax" [prefix]="currency.symbol" [decimals]="0"></app-number-ticker>
+        </div>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Total Amount</div>
+        <div class="mt-1 text-base font-bold">
+          <app-number-ticker [value]="result" [prefix]="currency.symbol" [decimals]="0"></app-number-ticker>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 mt-4">
+      <div *ngIf="!isInterState" class="rounded-xl bg-sky-50 p-3 dark:bg-sky-950/20">
+        <div class="text-xs text-sky-700 dark:text-sky-300">CGST @ {{ gstRate / 2 }}%</div>
+        <div class="mt-1 text-base font-bold text-sky-600 dark:text-sky-400">
+          {{ formatCurrency(cgst) }}
+        </div>
+      </div>
+      <div *ngIf="!isInterState" class="rounded-xl bg-purple-50 p-3 dark:bg-purple-950/20">
+        <div class="text-xs text-purple-700 dark:text-purple-300">SGST @ {{ gstRate / 2 }}%</div>
+        <div class="mt-1 text-base font-bold text-purple-600 dark:text-purple-400">
+          {{ formatCurrency(sgst) }}
+        </div>
+      </div>
+      <div *ngIf="isInterState" class="rounded-xl bg-rose-50 p-3 dark:bg-rose-950/20">
+        <div class="text-xs text-rose-700 dark:text-rose-300">IGST @ {{ gstRate }}%</div>
+        <div class="mt-1 text-base font-bold text-rose-600 dark:text-rose-400">
+          {{ formatCurrency(igst) }}
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #steps>
+    <ol class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+      <li>
+        <strong>1. Base Amount:</strong>
+        <span class="mono-num">{{ formatCurrency(baseAmount) }}</span>
+      </li>
+      <li>
+        <strong>2. GST @ {{ gstRate }}%:</strong>
+        <span class="mono-num">{{ formatCurrency(totalTax) }}</span>
+      </li>
+      <li *ngIf="!isInterState">
+        <strong>3. CGST:</strong>
+        <span class="mono-num">{{ formatCurrency(cgst) }}</span> +
+        <strong>SGST:</strong>
+        <span class="mono-num">{{ formatCurrency(sgst) }}</span>
+      </li>
+      <li *ngIf="isInterState">
+        <strong>3. IGST:</strong>
+        <span class="mono-num">{{ formatCurrency(igst) }}</span>
+      </li>
+      <li>
+        <strong>4. Total:</strong>
+        <span class="mono-num">{{ formatCurrency(baseAmount) }}</span> +
+        <span class="mono-num">{{ formatCurrency(totalTax) }}</span> =
+        <span class="mono-num">{{ formatCurrency(result) }}</span>
+      </li>
+    </ol>
+  </ng-template>
+</calc-shell>

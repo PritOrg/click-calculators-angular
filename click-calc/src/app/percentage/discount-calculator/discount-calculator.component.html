@@ -1,118 +1,100 @@
-<div class="converter-container fade-in">
-    <div class="calculator-header">
-        <h1>Discount Calculator</h1>
-        <div class="description">
-            <mat-icon>info</mat-icon>
-            <span>Calculate the discount amount and final price of an item based on the original price and discount
-                percentage.</span>
+<calc-shell
+  title="Discount & Savings Calculator"
+  subtitle="Calculate sale price, total savings, and effective markdown"
+  icon="local_offer"
+  category="Percentage"
+  methodName="Markdown Formula"
+  methodComplexity="O(1)"
+  formulaTex="P_{\\text{sale}} = P_{\\text{orig}} \\times \\left(1 - \\frac{d}{100}\\right)"
+  methodExplanation="Subtracts the discount percentage from 100% to compute the net payable fraction, showing both the cash saved and the final checkout price."
+  commonMistake="Stacking two 20% discounts as 40% off — sequential 20% + 20% is actually 36% total discount."
+  realWorldExample="A $120 jacket at 25% off saves $30 and costs $90."
+  [hasResult]="true"
+  [showSteps]="true"
+  (onCalculate)="calculateDiscount()"
+  (onReset)="originalPrice = 100; discountPercentage = 10; calculateDiscount()"
+>
+  <ng-template #shellInput>
+    <div class="mb-4 flex flex-wrap gap-2">
+      <button
+        *ngFor="let d of [10, 20, 25, 30, 50]"
+        type="button"
+        (click)="discountPercentage = d; calculateDiscount()"
+        [class]="
+          discountPercentage === d
+            ? 'rounded-full bg-sky-600 px-3 py-1 text-xs font-semibold text-white'
+            : 'rounded-full border border-slate-200 px-3 py-1 text-xs font-medium dark:border-slate-700'
+        "
+      >
+        {{ d }}% Off
+      </button>
+    </div>
+
+    <div class="space-y-4">
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Original Price ($)</mat-label>
+        <input matInput type="number" [(ngModel)]="originalPrice" (input)="calculateDiscount()" />
+      </mat-form-field>
+
+      <div>
+        <div class="mb-1 flex justify-between text-xs font-medium">
+          <span>Discount</span>
+          <span class="mono-num text-emerald-600 dark:text-emerald-400">{{ discountPercentage }}%</span>
         </div>
-    </div>
-
-    <div class="input-section">
-        <mat-form-field appearance="outline">
-            <mat-label>Original Price</mat-label>
-            <input matInput type="number" [(ngModel)]="originalPrice" (input)="calculateDiscount()"
-                placeholder="Enter original price" id="originalPrice" />
-            <mat-icon matSuffix class="suffix-icon">attach_money</mat-icon>
+        <input
+          type="range"
+          min="0"
+          max="95"
+          step="1"
+          [(ngModel)]="discountPercentage"
+          (input)="calculateDiscount()"
+          class="w-full accent-emerald-500"
+          aria-label="Discount percentage slider"
+        />
+        <mat-form-field appearance="outline" class="mt-2 w-full">
+          <mat-label>Discount (%)</mat-label>
+          <input matInput type="number" [(ngModel)]="discountPercentage" (input)="calculateDiscount()" />
         </mat-form-field>
-
-        <mat-form-field appearance="outline">
-            <mat-label>Discount Percentage</mat-label>
-            <input matInput type="number" [(ngModel)]="discountPercentage" (input)="calculateDiscount()"
-                placeholder="Enter discount percentage" id="discountPercentage" />
-            <mat-icon matSuffix class="suffix-icon">percent</mat-icon>
-        </mat-form-field>
-
-        <button mat-raised-button color="primary" (click)="calculateDiscount()">
-            <mat-icon>calculate</mat-icon>
-            Calculate Discount
-        </button>
+      </div>
     </div>
+  </ng-template>
 
-    <div class="result-section" *ngIf="finalPrice !== null">
-        <mat-card class="result-card">
-            <mat-card-header>
-                <mat-icon>check_circle</mat-icon>
-                <mat-card-title>Results</mat-card-title>
-            </mat-card-header>
-            <mat-card-content>
-                <div class="result-formula">
-                    <p>Discount Amount:<span class="final-value"> ${{ discountAmount }}</span> </p>
-                    <p>Final Price:<span class="final-value"> ${{ finalPrice }}</span></p>
-                </div>
-            </mat-card-content>
-        </mat-card>
+  <ng-template #shellResult>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="rounded-xl bg-sky-50 p-4 dark:bg-sky-950/30">
+        <div class="text-xs font-semibold uppercase text-sky-700 dark:text-sky-300">Final Sale Price</div>
+        <div class="mt-1 text-3xl font-extrabold text-sky-600 dark:text-sky-400">
+          <app-number-ticker [value]="finalPrice" prefix="$" [decimals]="2"></app-number-ticker>
+        </div>
+      </div>
+      <div class="rounded-xl bg-emerald-50 p-4 dark:bg-emerald-950/30">
+        <div class="text-xs font-semibold uppercase text-emerald-700 dark:text-emerald-300">You Save</div>
+        <div class="mt-1 text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
+          <app-number-ticker [value]="discountAmount" prefix="$" [decimals]="2"></app-number-ticker>
+        </div>
+      </div>
     </div>
-    <section class="result-section">
+  </ng-template>
 
-        <mat-expansion-panel class="steps-panel">
-            <mat-expansion-panel-header>
-                <mat-panel-title>
-                    <mat-icon>school</mat-icon>
-                    Step-by-Step Solution
-                </mat-panel-title>
-            </mat-expansion-panel-header>
+  <ng-template #shellVisual>
+    <h3 class="mb-2 text-sm font-semibold">Pay vs. Savings Split</h3>
+    <div class="flex h-5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+      <div class="bg-sky-500 transition-all" [style.width.%]="100 - discountPercentage"></div>
+      <div class="bg-emerald-500 transition-all" [style.width.%]="discountPercentage"></div>
+    </div>
+    <div class="mt-2 flex justify-between text-xs text-slate-500">
+      <span>Pay: {{ 100 - discountPercentage }}%</span>
+      <span>Saved: {{ discountPercentage }}%</span>
+    </div>
+  </ng-template>
 
-            <div class="solution-content">
-                <h2>Calculating Discount and Final Price</h2>
-                <div class="formula-card">
-                    <p>Discount Formula: Discount = Original Price × Discount % / 100</p>
-                    <p>Final Price Formula: Final Price = Original Price − Discount</p>
-                </div>
-
-                <mat-vertical-stepper>
-                    <mat-step>
-                        <ng-template matStepLabel>Calculate the Discount Amount</ng-template>
-                        <div class="calculation-box">
-                            <p>{{ originalPrice }} × {{ discountPercentage }} / 100 = {{ discountAmount }}</p>
-                        </div>
-                    </mat-step>
-
-                    <mat-step>
-                        <ng-template matStepLabel>Calculate the Final Price</ng-template>
-                        <div class="formula-box">
-                            <p>{{ originalPrice }} - {{ discountAmount }} = {{ finalPrice }}</p>
-                        </div>
-                    </mat-step>
-                </mat-vertical-stepper>
-            </div>
-        </mat-expansion-panel>
-    </section>
-    <section class="result-section">
-
-        <mat-expansion-panel class="steps-panel">
-            <mat-expansion-panel-header>
-                <mat-panel-title>
-                    <mat-icon>tips_and_updates</mat-icon>
-                    Examples
-                </mat-panel-title>
-            </mat-expansion-panel-header>
-
-            <div class="solution-content">
-                <h2>Example Calculations</h2>
-                <div class="example-box">
-                    <h4><strong>Example 1:</strong></h4> 10% discount on a $110 item
-                    <div class="formula-box">
-                        <p>Original Price: $110</p>
-                        <p>Discount Amount: 110 × 0.1 = 11</p>
-                        <p>Final Price: 110 - 11 = 99</p>
-                    </div>
-
-                    <h4><strong>Example 2:</strong></h4> 10% discount on a $120 item
-                    <div class="formula-box">
-                        <p>Original Price: $120</p>
-                        <p>Discount Amount: 120 × 0.1 = 12</p>
-                        <p>Final Price: 120 - 12 = 108</p>
-                    </div>
-
-                    <h4><strong>Example 3:</strong></h4> 10% discount on a $150 item
-                    <div class="formula-box">
-                        <p>Original Price: $150</p>
-                        <p>Discount Amount: 150 × 0.1 = 15</p>
-                        <p>Final Price: 150 - 15 = 135</p>
-                    </div>
-                </div>
-            </div>
-        </mat-expansion-panel>
-    </section>
-</div>
+  <ng-template #shellSteps>
+    <p class="text-sm text-slate-600 dark:text-slate-300">
+      Savings =
+      <span class="mono-num"
+        >${{ originalPrice }} × {{ discountPercentage }}% = ${{ discountAmount | number: '1.2-2' }}</span
+      >; Final = <span class="mono-num">${{ finalPrice | number: '1.2-2' }}</span
+      >.
+    </p>
+  </ng-template>
+</calc-shell>

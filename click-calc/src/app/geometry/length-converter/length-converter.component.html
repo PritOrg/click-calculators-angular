@@ -1,80 +1,69 @@
-<div class="converter-container fade-in">
-    <div class="calculator-header">
-      <h1>Length Converter</h1>
-      <div class="description">
-        <mat-icon>swap_horiz</mat-icon>
-        <span>Convert between different length units instantly.</span>
+<calc-shell
+  title="Length Converter"
+  subtitle="Convert across metric and imperial distance units with instant scale preview"
+  icon="straighten"
+  category="Geometry"
+  methodName="SI Factor Scaling"
+  methodComplexity="O(1)"
+  formulaTex="L_{\\text{target}} = L_{\\text{source}} \\times \\frac{f_{\\text{target}}}{f_{\\text{source}}}"
+  methodExplanation="Every length unit maps to meters via an exact SI conversion factor (1 m = 3.28084 ft = 39.3701 in = 100 cm). Converting through meters as the pivot guarantees zero drift."
+  commonMistake="Multiplying instead of dividing when moving from a smaller unit (cm) to a larger unit (meters)."
+  realWorldExample="1.80 meters = 5.91 feet (5 ft 11 in) = 70.87 inches."
+  [hasResult]="convertedLength !== null"
+  [showSteps]="convertedLength !== null"
+  (onCalculate)="convertLength()"
+  (onReset)="lengthValue = 1; lengthFrom = 'meters'; lengthTo = 'feet'; convertLength()"
+>
+  <ng-template #shellInput>
+    <div class="space-y-4">
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Length Value</mat-label>
+        <input matInput type="number" [(ngModel)]="lengthValue" (input)="convertLength()" />
+      </mat-form-field>
+
+      <div class="grid grid-cols-2 gap-3">
+        <mat-form-field appearance="outline">
+          <mat-label>From</mat-label>
+          <mat-select [(ngModel)]="lengthFrom" (selectionChange)="convertLength()">
+            <mat-option *ngFor="let u of lengthUnits" [value]="u">{{ u }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>To</mat-label>
+          <mat-select [(ngModel)]="lengthTo" (selectionChange)="convertLength()">
+            <mat-option *ngFor="let u of lengthUnits" [value]="u">{{ u }}</mat-option>
+          </mat-select>
+        </mat-form-field>
       </div>
     </div>
-  
-    <!-- Length Converter Input Section -->
-    <section class="conversion-section">
-      <h2>📏 Length Converter</h2>
-      <div class="input-section row">
-        <mat-form-field appearance="outline" class="input-field">
-          <mat-label>Enter Length</mat-label>
-          <mat-icon matSuffix class="suffix-icon">straighten</mat-icon>
-          <input matInput type="number" [(ngModel)]="lengthValue" (input)="convertLength()" placeholder="Enter value" />
-        </mat-form-field>
-  
-        <mat-form-field appearance="outline" class="input-field">
-          <mat-label>From</mat-label>
-          <mat-icon matSuffix class="suffix-icon">compare_arrows</mat-icon>
-          <mat-select [(ngModel)]="lengthFrom" (selectionChange)="convertLength()">
-            <mat-option *ngFor="let unit of lengthUnits" [value]="unit">{{ unit }}</mat-option>
-          </mat-select>
-        </mat-form-field>
-  
-        <mat-form-field appearance="outline" class="input-field">
-          <mat-label>To</mat-label>
-          <mat-icon matSuffix class="suffix-icon">sync_alt</mat-icon>
-          <mat-select [(ngModel)]="lengthTo" (selectionChange)="convertLength()">
-            <mat-option *ngFor="let unit of lengthUnits" [value]="unit">{{ unit }}</mat-option>
-          </mat-select>
-        </mat-form-field>
-      </div>
-  
-      <!-- Result Display -->
-      <div *ngIf="convertedLength !== null" class="result-section">
-        <mat-card class="result-card">
-          <mat-card-header>
-            <mat-icon>check_circle</mat-icon>
-            <mat-card-title>Converted Length</mat-card-title>
-          </mat-card-header>
-          <mat-card-content>
-            <p>{{ lengthValue }} {{ lengthFrom }} = <strong>{{ convertedLength | number:'1.2-2' }} {{ lengthTo }}</strong></p>
-          </mat-card-content>
-        </mat-card>
-      </div>
-    </section>
-  
-    <!-- Information Section -->
-    <section class="information-section fade-in mt-3">
-      <h2>📘 How Length Conversion Works</h2>
-      <div class="formula-box">
-        <p>
-          Length conversions are performed using standard unit conversion formulas. The calculator uses predefined conversion factors to convert between units.
-        </p>
-        <p class="formula">1 meter (m) = 3.28084 feet (ft)</p>
-        <p class="formula">1 kilometer (km) = 1000 meters (m)</p>
-      </div>
-    </section>
-  
-    <!-- Example Section -->
-    <section class="steps-panel">
-      <mat-expansion-panel class="steps-panel fade-in mb-4">
-        <mat-expansion-panel-header>
-          <mat-panel-title>
-            <mat-icon>lightbulb</mat-icon>
-            Example Length Conversion
-          </mat-panel-title>
-        </mat-expansion-panel-header>
-  
-        <div class="calculation-box">
-          <p><strong>Example:</strong> Convert 10 meters (m) to feet (ft).</p>
-          <p><strong>Formula:</strong> 1 m = 3.28084 ft</p>
-          <p><strong>Calculation:</strong> 10 m × 3.28084 = 32.8084 ft</p>
+  </ng-template>
+
+  <ng-template #shellResult>
+    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Converted Length</div>
+    <div class="mt-1 text-3xl font-extrabold text-sky-600 dark:text-sky-400">
+      <app-number-ticker [value]="convertedLength ?? 0" [suffix]="' ' + lengthTo" [decimals]="4"></app-number-ticker>
+    </div>
+    <p class="mono-num mt-2 text-xs text-slate-500">
+      {{ lengthValue }} {{ lengthFrom }} = {{ convertedLength | number: '1.4-4' }} {{ lengthTo }}
+    </p>
+  </ng-template>
+
+  <ng-template #shellVisual>
+    <h3 class="mb-3 text-sm font-semibold">Equivalent Across All Units</h3>
+    <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+      <div *ngFor="let u of lengthUnits" class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">{{ u }}</div>
+        <div class="mono-num mt-1 text-sm font-bold">
+          {{ (lengthValue / lengthConversionRates[lengthFrom]) * lengthConversionRates[u] | number: '1.2-4' }}
         </div>
-      </mat-expansion-panel>
-    </section>
-  </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #shellSteps>
+    <p class="text-sm text-slate-600 dark:text-slate-300">
+      Pivot in meters:
+      <span class="mono-num">{{ lengthValue / lengthConversionRates[lengthFrom] | number: '1.4-4' }} m</span>
+    </p>
+  </ng-template>
+</calc-shell>

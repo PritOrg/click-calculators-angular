@@ -1,72 +1,59 @@
-<div class="converter-container fade-in">
-    <div class="calculator-header">
-      <h1>Trigonometric Converter</h1>
-      <div class="description">
-        <mat-icon>trending_up</mat-icon>
-        <span>Convert between different trigonometric functions.</span>
+<calc-shell
+  title="Trigonometric Function Converter"
+  subtitle="Convert between sin, cos, and tan with quadrant-aware domain checks"
+  icon="transform"
+  category="Trigonometry"
+  methodName="Trig Identities"
+  methodComplexity="O(1)"
+  formulaTex="\\sin^2\\theta + \\cos^2\\theta = 1, \\quad \\tan\\theta = \\frac{\\sin\\theta}{\\cos\\theta}"
+  methodExplanation="Evaluates the source trigonometric function at angle θ and converts cleanly to the target function while preserving quadrant signs and guarding undefined tan(90°) asymptotes."
+  commonMistake="Ignoring quadrant signs when using √(1 - sin²θ), which only gives the positive root."
+  realWorldExample="At 30°, sin(30°) = 0.5 converts to cos(30°) = 0.8660."
+  [hasResult]="conversionResult !== null"
+  [errorMessage]="errorMessage"
+  [showSteps]="conversionResult !== null"
+  (onCalculate)="calculateConversion()"
+  (onReset)="angle = 30; initialFunction = 'sin'; targetFunction = 'cos'; calculateConversion()"
+>
+  <ng-template #shellInput>
+    <div class="space-y-4">
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Angle</mat-label>
+        <input matInput type="number" [(ngModel)]="angle" (input)="calculateConversion()" />
+      </mat-form-field>
+
+      <div class="grid grid-cols-2 gap-3">
+        <mat-form-field appearance="outline">
+          <mat-label>From Function</mat-label>
+          <mat-select [(ngModel)]="initialFunction" (selectionChange)="calculateConversion()">
+            <mat-option value="sin">sin</mat-option>
+            <mat-option value="cos">cos</mat-option>
+            <mat-option value="tan">tan</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>To Function</mat-label>
+          <mat-select [(ngModel)]="targetFunction" (selectionChange)="calculateConversion()">
+            <mat-option value="sin">sin</mat-option>
+            <mat-option value="cos">cos</mat-option>
+            <mat-option value="tan">tan</mat-option>
+          </mat-select>
+        </mat-form-field>
       </div>
     </div>
-  
-    <div class="input-section">
-      <!-- Angle Input -->
-      <mat-form-field appearance="outline">
-        <mat-label>Enter Angle</mat-label>
-        <input 
-          matInput 
-          type="number" 
-          [(ngModel)]="angle" 
-          id="angleInput" 
-          placeholder="Enter angle"
-          (input)="calculateConversion()"
-        />
-      </mat-form-field>
-  
-      <!-- Select Angle Unit (Degrees or Radians) -->
-      <mat-radio-group [(ngModel)]="angleUnit" class="unit-selection" (change)="calculateConversion()">
-        <mat-radio-button value="degrees">Degrees</mat-radio-button>
-        <mat-radio-button value="radians">Radians</mat-radio-button>
-      </mat-radio-group>
-  
-      <!-- Select Initial Function -->
-      <mat-form-field appearance="outline">
-        <mat-label>From Function</mat-label>
-        <mat-select [(ngModel)]="initialFunction" (selectionChange)="calculateConversion()">
-          <mat-option value="sin">Sin</mat-option>
-          <mat-option value="cos">Cos</mat-option>
-          <mat-option value="tan">Tan</mat-option>
-        </mat-select>
-      </mat-form-field>
-  
-      <!-- Select Target Function -->
-      <mat-form-field appearance="outline">
-        <mat-label>To Function</mat-label>
-        <mat-select [(ngModel)]="targetFunction" (selectionChange)="calculateConversion()">
-          <mat-option value="sin">Sin</mat-option>
-          <mat-option value="cos">Cos</mat-option>
-          <mat-option value="tan">Tan</mat-option>
-        </mat-select>
-      </mat-form-field>
-  
-      <!-- Calculate Button -->
-      <button mat-raised-button color="primary" (click)="calculateConversion()">
-        <mat-icon>autorenew</mat-icon>
-        Convert
-      </button>
+  </ng-template>
+
+  <ng-template #shellResult>
+    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">{{ targetFunction }}(θ)</div>
+    <div class="mt-1 text-3xl font-extrabold text-sky-600 dark:text-sky-400">
+      <app-number-ticker [value]="conversionResult ?? 0" [decimals]="5"></app-number-ticker>
     </div>
-  
-    <!-- Display Result -->
-    <div class="result-section" *ngIf="conversionResult !== null">
-      <mat-card class="result-card">
-        <mat-card-header>
-          <mat-icon>check_circle</mat-icon>
-          <mat-card-title>Conversion Result</mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
-          <div class="result-formula">
-            <p>{{ initialFunction | uppercase }}({{ angle }} {{ angleUnit }}) = <span class="final-value">{{ conversionResult | number:'1.4-4' }} ({{ targetFunction | uppercase }})</span></p>
-          </div>
-        </mat-card-content>
-      </mat-card>
-    </div>
-  </div>
-  
+  </ng-template>
+
+  <ng-template #shellSteps>
+    <p class="text-sm text-slate-600 dark:text-slate-300">
+      Converted <span class="mono-num">{{ initialFunction }}({{ angle }}°)</span> →
+      <span class="mono-num">{{ targetFunction }}({{ angle }}°) = {{ conversionResult | number: '1.5-5' }}</span>
+    </p>
+  </ng-template>
+</calc-shell>

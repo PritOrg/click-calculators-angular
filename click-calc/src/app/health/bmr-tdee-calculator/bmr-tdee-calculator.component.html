@@ -1,0 +1,190 @@
+<calc-shell
+  title="BMR & TDEE Calculator"
+  subtitle="Basal Metabolic Rate & Total Daily Energy Expenditure with Mifflin-St Jeor equation"
+  icon="local_fire_department"
+  category="Health"
+  [methodName]="methodName"
+  [methodComplexity]="methodComplexity"
+  [formulaTex]="formulaTex"
+  [substitutedTex]="substitutedTex"
+  [methodExplanation]="methodExplanation"
+  [commonMistake]="commonMistake"
+  [realWorldExample]="realWorldExample"
+  [copyText]="copyText"
+  [shareUrl]="shareUrl"
+  [hasResult]="hasResult"
+  [errorMessage]="errorMessage"
+  (onCalculate)="calculate()"
+  (onReset)="reset()"
+>
+  <ng-template #input>
+    <div class="mb-4">
+      <div class="space-y-4">
+        <!-- Age -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Age</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ age }} years</span>
+          </div>
+          <input
+            type="range"
+            min="10"
+            max="100"
+            step="1"
+            [(ngModel)]="age"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Age slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Age (years)</mat-label>
+            <input matInput type="number" [(ngModel)]="age" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+
+        <!-- Gender -->
+        <div class="flex items-center gap-2">
+          <label class="flex items-center gap-2 cursor-pointer text-sm text-slate-600 dark:text-slate-300">
+            <input type="radio" name="gender" [(ngModel)]="gender" value="male" (change)="onInputChange()" />
+            <span>Male</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer text-sm text-slate-600 dark:text-slate-300">
+            <input type="radio" name="gender" [(ngModel)]="gender" value="female" (change)="onInputChange()" />
+            <span>Female</span>
+          </label>
+        </div>
+
+        <!-- Height -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Height</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ height }} cm</span>
+          </div>
+          <input
+            type="range"
+            min="100"
+            max="250"
+            step="1"
+            [(ngModel)]="height"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Height slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Height (cm)</mat-label>
+            <input matInput type="number" [(ngModel)]="height" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+
+        <!-- Weight -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Weight</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ weight }} kg</span>
+          </div>
+          <input
+            type="range"
+            min="30"
+            max="300"
+            step="1"
+            [(ngModel)]="weight"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Weight slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Weight (kg)</mat-label>
+            <input matInput type="number" [(ngModel)]="weight" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+
+        <!-- Activity Level -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Activity Level</span>
+          </div>
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Activity Level</mat-label>
+            <mat-select [(ngModel)]="activityLevel" (selectionChange)="onInputChange()">
+              <mat-option *ngFor="let l of activityLevels" [value]="l.id">{{ l.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Equation -->
+        <div class="flex items-center gap-2">
+          <label class="flex items-center gap-2 cursor-pointer text-sm text-slate-600 dark:text-slate-300">
+            <input type="radio" name="equation" [(ngModel)]="equation" value="mifflin" (change)="onInputChange()" />
+            <span>Mifflin-St Jeor</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer text-sm text-slate-600 dark:text-slate-300">
+            <input
+              type="radio"
+              name="equation"
+              [(ngModel)]="equation"
+              value="harris-benedict"
+              (change)="onInputChange()"
+            />
+            <span>Harris-Benedict</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #resultTpl>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">BMR</div>
+        <div class="mt-1 text-base font-bold text-slate-600 dark:text-slate-300">
+          {{ formatNumber(bmr, 0) }} kcal/day
+        </div>
+      </div>
+      <div class="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30">
+        <div class="text-xs text-emerald-700 dark:text-emerald-300">TDEE</div>
+        <div class="mt-1 text-base font-bold text-emerald-700 dark:text-emerald-300">
+          {{ formatNumber(tdee, 0) }} kcal/day
+        </div>
+      </div>
+      <div class="rounded-xl bg-amber-50 p-3 dark:bg-amber-950/30">
+        <div class="text-xs text-amber-700 dark:text-amber-300">Weight Loss</div>
+        <div class="mt-1 text-base font-bold text-amber-700 dark:text-amber-300">
+          {{ formatNumber(weightLoss, 0) }} kcal/day
+        </div>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Weight Gain</div>
+        <div class="mt-1 text-base font-bold text-slate-600 dark:text-slate-300">
+          {{ formatNumber(weightGain, 0) }} kcal/day
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #steps>
+    <ol class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+      <li>
+        <strong>1. BMR (Mifflin-St Jeor):</strong>
+        <span class="mono-num">{{ bmr.toFixed(0) }}</span> kcal/day
+      </li>
+      <li>
+        <strong>2. Activity Multiplier:</strong>
+        <span class="mono-num">{{ currentActivityMultiplier }}</span>×
+      </li>
+      <li>
+        <strong>3. TDEE:</strong>
+        <span class="mono-num">{{ bmr.toFixed(0) }}</span> ×
+        <span class="mono-num">{{ currentActivityMultiplier }}</span> =
+        <span class="mono-num">{{ tdee.toFixed(0) }}</span> kcal/day
+      </li>
+      <li>
+        <strong>4. Weight Loss (-500 kcal):</strong>
+        <span class="mono-num">{{ weightLoss.toFixed(0) }}</span> kcal/day
+      </li>
+      <li>
+        <strong>5. Weight Gain (+500 kcal):</strong>
+        <span class="mono-num">{{ weightGain.toFixed(0) }}</span> kcal/day
+      </li>
+    </ol>
+  </ng-template>
+</calc-shell>
