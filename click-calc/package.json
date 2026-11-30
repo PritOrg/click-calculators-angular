@@ -8,6 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "vite": "vite",
     "test": "ng test",
+    "test:coverage": "ng test --watch=false --code-coverage",
     "lint": "eslint src --ext .ts,.html",
     "lint:fix": "eslint src --ext .ts,.html --fix",
     "format": "prettier --write \"src/**/*.{ts,html,scss,css,json}\"",
