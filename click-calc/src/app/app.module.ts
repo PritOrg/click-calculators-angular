@@ -27,7 +27,7 @@ import { MatStepperModule } from '@angular/material/stepper';
 import { MatCardModule } from '@angular/material/card';
 import {MatButtonToggleModule} from '@angular/material/button-toggle';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
-import { MatChipListbox, MatChipsModule } from '@angular/material/chips';
+import { MatChipsModule } from '@angular/material/chips';
 import { HeaderComponent } from './components/header/header.component';
 import { FooterComponent } from './components/footer/footer.component';
 import { IndexComponent } from './index/index.component';
@@ -114,7 +114,6 @@ import { ArmstrongNumberCheckerComponent } from './numbers/armstrong-number-chec
     AppRoutingModule,
     MatButtonModule,
     MatToolbarModule,
-    MatButtonModule,
     MatMenuModule,
     MatIconModule,
     MatSidenavModule,
@@ -133,8 +132,7 @@ import { ArmstrongNumberCheckerComponent } from './numbers/armstrong-number-chec
     MatButtonToggleModule,
     MatProgressSpinnerModule,
     MatTooltipModule,
-    MatChipsModule,
-    MatChipListbox
+    MatChipsModule
   ],
   providers: [
     provideAnimationsAsync()

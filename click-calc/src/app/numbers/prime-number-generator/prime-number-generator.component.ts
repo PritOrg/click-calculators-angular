@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { ValidationService } from '../../shared/services/validation.service';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { 
   BaseCalculationResult, 
   ValidationResult, 
@@ -51,7 +50,6 @@ export class PrimeNumberGeneratorComponent implements OnInit {
 
   constructor(
     private validationService: ValidationService,
-    private snackBar: MatSnackBar
   ) {}
 
   ngOnInit() {

@@ -15,7 +15,6 @@ export class RadiansToDegreesComponent {
     try {
       let angleValue = this.angle.replace(/\s+/g, ''); // Remove spaces
       let numerator: number;
-      let pi:number;
       // Check if the angle contains the symbol for pi or the word 'pi'
       if (angleValue.includes('π') || angleValue.toLowerCase().includes('pi')) {
         // Replace 'pi' with 'π' for consistent processing

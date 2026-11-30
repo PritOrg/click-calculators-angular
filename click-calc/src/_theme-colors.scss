@@ -1,0 +1,91 @@
+// click-calc theme color tokens
+// These CSS custom properties are consumed by styles.css and component styles.
+// ThemeService toggles [data-theme="dark"] on <html>; this file defines both palettes.
+
+$cc-primary-50: #e3f2fd;
+$cc-primary-100: #bbdefb;
+$cc-primary-200: #90caf9;
+$cc-primary-300: #64b5f6;
+$cc-primary-400: #42a5f5;
+$cc-primary-500: #2196f3;
+$cc-primary-600: #1e88e5;
+$cc-primary-700: #1976d2;
+$cc-primary-800: #1565c0;
+$cc-primary-900: #0d47a1;
+
+$cc-accent-500: #ff4081;
+$cc-accent-700: #f50057;
+$cc-warn-500: #ff5722;
+
+$cc-bg-body-light: #ffffff;
+$cc-bg-surface-light: #f5f7fa;
+$cc-bg-card-light: #ffffff;
+$cc-text-primary-light: #1a202c;
+$cc-text-secondary-light: #4a5568;
+$cc-border-light: #e2e8f0;
+$cc-shadow-light: rgba(0, 0, 0, 0.08);
+
+$cc-bg-body-dark: #0f172a;
+$cc-bg-surface-dark: #1e293b;
+$cc-bg-card-dark: #1e293b;
+$cc-text-primary-dark: #f8fafc;
+$cc-text-secondary-dark: #94a3b8;
+$cc-border-dark: #334155;
+$cc-shadow-dark: rgba(0, 0, 0, 0.4);
+
+:root {
+  --cc-primary: #{$cc-primary-500};
+  --cc-primary-dark: #{$cc-primary-700};
+  --cc-accent: #{$cc-accent-500};
+  --cc-warn: #{$cc-warn-500};
+
+  --cc-bg-body: #{$cc-bg-body-light};
+  --cc-bg-surface: #{$cc-bg-surface-light};
+  --cc-bg-card: #{$cc-bg-card-light};
+
+  --cc-text-primary: #{$cc-text-primary-light};
+  --cc-text-secondary: #{$cc-text-secondary-light};
+
+  --cc-border: #{$cc-border-light};
+  --cc-shadow: #{$cc-shadow-light};
+
+  --cc-radius-sm: 4px;
+  --cc-radius-md: 8px;
+  --cc-radius-lg: 12px;
+  --cc-radius-full: 9999px;
+
+  --cc-spacing-xs: 4px;
+  --cc-spacing-sm: 8px;
+  --cc-spacing-md: 16px;
+  --cc-spacing-lg: 24px;
+  --cc-spacing-xl: 32px;
+  --cc-spacing-xxl: 48px;
+
+  --cc-anim-fast: 200ms;
+  --cc-anim-normal: 300ms;
+  --cc-anim-slow: 500ms;
+
+  --cc-z-dropdown: 1000;
+  --cc-z-sticky: 1020;
+  --cc-z-fixed: 1030;
+  --cc-z-modal-backdrop: 1040;
+  --cc-z-modal: 1050;
+  --cc-z-popover: 1060;
+  --cc-z-tooltip: 1070;
+}
+
+[data-theme="dark"],
+.dark-mode {
+  --cc-bg-body: #{$cc-bg-body-dark};
+  --cc-bg-surface: #{$cc-bg-surface-dark};
+  --cc-bg-card: #{$cc-bg-card-dark};
+
+  --cc-text-primary: #{$cc-text-primary-dark};
+  --cc-text-secondary: #{$cc-text-secondary-dark};
+
+  --cc-border: #{$cc-border-dark};
+  --cc-shadow: #{$cc-shadow-dark};
+
+  --cc-primary: #{$cc-primary-400};
+  --cc-primary-dark: #{$cc-primary-600};
+}

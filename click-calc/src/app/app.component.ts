@@ -1,6 +1,5 @@
 import { Component, OnInit, HostListener } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
-import { ThemeService } from './services/theme.service';
 import { filter } from 'rxjs/operators';
 
 interface Calculator {
@@ -73,10 +72,7 @@ export class AppComponent implements OnInit {
     { name: 'Table Generator', route: '/table-generator', icon: '📊', category: 'Utilities', tags: ['table', 'multiplication', 'generator'] },
   ];
 
-  constructor(
-    private themeService: ThemeService,
-    private router: Router
-  ) {}
+  constructor(private router: Router) {}
 
   ngOnInit() {
     // Theme service automatically handles initialization
@@ -145,8 +141,8 @@ export class AppComponent implements OnInit {
     return this.router.url === route;
   }
 
-  @HostListener('window:resize', ['$event'])
-  onResize(event: any) {
+  @HostListener('window:resize')
+  onResize() {
     this.checkScreenSize();
   }
 }

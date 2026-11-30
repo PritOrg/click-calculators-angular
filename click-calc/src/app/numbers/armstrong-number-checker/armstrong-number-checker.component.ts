@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { ValidationService } from '../../shared/services/validation.service';
 import { CalculationStep, BaseCalculationResult } from '../../shared/interfaces/calculator-interfaces';
 
 /**
@@ -57,7 +56,7 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
     54748, 92727, 93084, 548834, 1741725, 4210818, 9800817, 9926315
   ];
 
-  constructor(private validationService: ValidationService) {}
+  constructor() {}
 
   ngOnInit(): void {
     // Component initialization

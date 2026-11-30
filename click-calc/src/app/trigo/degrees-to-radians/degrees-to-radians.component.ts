@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { trigger, transition, style, animate } from '@angular/animations';
-import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-degrees-to-radians',

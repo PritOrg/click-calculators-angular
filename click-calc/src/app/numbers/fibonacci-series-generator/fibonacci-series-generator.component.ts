@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ValidationService } from '../../shared/services/validation.service';
-import { CalculationStep, BaseCalculationResult, FibonacciResult } from '../../shared/interfaces/calculator-interfaces';
+import { CalculationStep, FibonacciResult } from '../../shared/interfaces/calculator-interfaces';
 
 /**
  * Fibonacci Series Generator Component

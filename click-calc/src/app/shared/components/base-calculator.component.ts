@@ -59,6 +59,9 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
   // Input debouncing
   protected inputSubject$ = new Subject<TInput>();
 
+  // Current input (tracked for keyboard actions)
+  protected currentInput!: TInput;
+
   // Calculation results
   public result$ = new BehaviorSubject<TResult | null>(null);
   public steps$ = new BehaviorSubject<CalculationStep[]>([]);
@@ -206,6 +209,7 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
    * Trigger input change (to be called from template)
    */
   public onInputChange(input: TInput): void {
+    this.currentInput = input;
     this.inputSubject$.next(input);
   }
 
@@ -551,8 +555,7 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
     switch (event.key) {
       case 'Enter':
         if (action === 'calculate') {
-          const input = this.getDefaultInput(); // Should get current input
-          this.calculate(input);
+          this.calculate(this.currentInput);
         }
         break;
         

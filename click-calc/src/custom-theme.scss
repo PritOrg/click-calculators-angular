@@ -1,118 +1,98 @@
+// click-calc Material Design theming
+// Angular Material M2 theming API (M2 is still supported; M3 token migration is a future task).
+// ThemeService toggles [data-theme="dark"] on <html>; this file generates both themes.
+
 @use '@angular/material' as mat;
 
-// Light Theme Palette
-$light-primary: mat.m2-define-palette(mat.$m2-teal-palette, 600, 400, 800);
-$light-accent: mat.m2-define-palette(mat.$m2-blue-grey-palette, 500, 300, 700);
-$light-warn: mat.m2-define-palette(mat.$m2-deep-orange-palette, 500);
+// ---------------------------------------------------------------------------
+// Palettes (M2 base palettes)
+// ---------------------------------------------------------------------------
+$cc-light-primary: mat.m2-define-palette(
+  mat.$m2-teal-palette,
+  600,
+  400,
+  800
+);
+$cc-light-accent: mat.m2-define-palette(
+  mat.$m2-blue-grey-palette,
+  500,
+  300,
+  700
+);
+$cc-light-warn: mat.m2-define-palette(
+  mat.$m2-deep-orange-palette,
+  500
+);
 
-// Dark Theme Palette
-$dark-primary: mat.m2-define-palette(mat.$m2-teal-palette, 300, 200, 500);
-$dark-accent: mat.m2-define-palette(mat.$m2-blue-grey-palette, 200, 100, 300);
-$dark-warn: mat.m2-define-palette(mat.$m2-deep-orange-palette, 300);
+$cc-dark-primary: mat.m2-define-palette(
+  mat.$m2-teal-palette,
+  300,
+  200,
+  500
+);
+$cc-dark-accent: mat.m2-define-palette(
+  mat.$m2-blue-grey-palette,
+  200,
+  100,
+  300
+);
+$cc-dark-warn: mat.m2-define-palette(
+  mat.$m2-deep-orange-palette,
+  300
+);
 
-$light-theme: mat.m2-define-light-theme((
+// ---------------------------------------------------------------------------
+// Typography (M2)
+// ---------------------------------------------------------------------------
+$cc-typography: mat.m2-define-typography-config(
+  $font-family: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+  $headline-1: mat.m2-define-typography-level(112px, 112px, 300),
+  $headline-2: mat.m2-define-typography-level(56px, 56px, 400),
+  $headline-3: mat.m2-define-typography-level(45px, 48px, 400),
+  $headline-4: mat.m2-define-typography-level(34px, 40px, 400),
+  $headline-5: mat.m2-define-typography-level(24px, 32px, 400),
+  $headline-6: mat.m2-define-typography-level(20px, 32px, 500),
+  $subtitle-1: mat.m2-define-typography-level(16px, 28px, 400),
+  $subtitle-2: mat.m2-define-typography-level(15px, 24px, 400),
+  $body-1: mat.m2-define-typography-level(14px, 20px, 400),
+  $body-2: mat.m2-define-typography-level(14px, 24px, 500),
+  $caption: mat.m2-define-typography-level(12px, 20px, 400),
+  $button: mat.m2-define-typography-level(14px, 14px, 500)
+);
+
+// ---------------------------------------------------------------------------
+// Themes
+// ---------------------------------------------------------------------------
+$cc-light-theme: mat.m2-define-light-theme((
   color: (
-    primary: $light-primary,
-    accent: $light-accent,
-    warn: $light-warn
+    primary: $cc-light-primary,
+    accent: $cc-light-accent,
+    warn: $cc-light-warn,
   ),
-  typography: mat.m2-define-typography-config(
-    $font-family: "'Roboto', sans-serif",
-    $headline-1: mat.m2-define-typography-level(112px, 112px, 300),
-    $headline-2: mat.m2-define-typography-level(56px, 56px, 400),
-    $headline-3: mat.m2-define-typography-level(45px, 48px, 400),
-    $headline-4: mat.m2-define-typography-level(34px, 40px, 400),
-    $headline-5: mat.m2-define-typography-level(24px, 32px, 400),
-    $headline-6: mat.m2-define-typography-level(20px, 32px, 500),
-    $subtitle-1: mat.m2-define-typography-level(16px, 28px, 400),
-    $subtitle-2: mat.m2-define-typography-level(15px, 24px, 400),
-    $body-1: mat.m2-define-typography-level(14px, 20px, 400),
-    $body-2: mat.m2-define-typography-level(14px, 24px, 500),
-    $caption: mat.m2-define-typography-level(12px, 20px, 400),
-    $button: mat.m2-define-typography-level(14px, 14px, 500)
-  ),
-  density: 0
+  typography: $cc-typography,
+  density: 0,
 ));
 
-// Define a dark theme
-$dark-theme: mat.m2-define-dark-theme((
+$cc-dark-theme: mat.m2-define-dark-theme((
   color: (
-    primary: $dark-primary,
-    accent: $dark-accent,
-    warn: $dark-warn
+    primary: $cc-dark-primary,
+    accent: $cc-dark-accent,
+    warn: $cc-dark-warn,
   ),
-  typography: mat.m2-define-typography-config(
-    $font-family: "'Roboto', sans-serif"
-  ),
-  density: 0
+  typography: $cc-typography,
+  density: 0,
 ));
 
+// ---------------------------------------------------------------------------
+// Apply themes
+// ---------------------------------------------------------------------------
+// Light theme is the default.
 body {
-  // Move transition before nested rules
-  transition: all 0.3s ease;
-  @include mat.all-component-themes($light-theme);
+  @include mat.all-component-themes($cc-light-theme);
 }
 
-// Apply dark theme when dark-mode class is present
+// Dark theme applied when [data-theme="dark"] or .dark-mode is present.
+[data-theme="dark"],
 .dark-mode {
-  @include mat.all-component-colors($dark-theme);
-}
-
-body.dark-mode {
-  // Additional dark mode specific styling
-  background-color: #121212 !important;
-  color: #ffffff !important;
-  
-  // Ensure Material Design components respond to dark theme
-  .mat-toolbar,
-  .mat-sidenav,
-  .mat-drawer-container,
-  .mat-card {
-    background-color: #1e1e1e !important;
-    color: #ffffff !important;
-  }
-  
-  .mat-form-field {
-    color: #ffffff !important;
-    
-    .mat-form-field-label {
-      color: #b0bec5 !important;
-    }
-    
-    .mat-form-field-outline {
-      color: #b0bec5 !important;
-    }
-    
-    &.mat-focused .mat-form-field-outline-thick {
-      color: #4db6ac !important;
-    }
-  }
-  
-  .mat-input-element {
-    color: #ffffff !important;
-  }
-  
-  .mat-button,
-  .mat-icon-button,
-  .mat-fab,
-  .mat-mini-fab {
-    color: #ffffff !important;
-  }
-  
-  .mat-menu-panel {
-    background-color: #1e1e1e !important;
-  }
-  
-  .mat-menu-item {
-    color: #ffffff !important;
-  }
-  
-  .mat-option {
-    color: #ffffff !important;
-    background-color: #1e1e1e !important;
-  }
-  
-  .mat-select-panel {
-    background-color: #1e1e1e !important;
-  }
+  @include mat.all-component-themes($cc-dark-theme);
 }

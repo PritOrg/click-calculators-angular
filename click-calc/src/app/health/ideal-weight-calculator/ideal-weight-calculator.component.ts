@@ -3,7 +3,7 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'app-ideal-weight-calculator',
   templateUrl: './ideal-weight-calculator.component.html',
-  styleUrls: ['./ideal-weight-calculator.component.scss'],
+  styleUrls: ['./ideal-weight-calculator.component.css'],
   standalone:false
 
 })
@@ -60,12 +60,6 @@ export class IdealWeightCalculatorComponent {
           this.heightUnit === 'inches'
             ? this.inchesToCm(this.height!)
             : this.height;
-
-        // Convert the current weight to kg if it's in lbs
-        let currentWeightInKg = this.currentWeight;
-        if (this.weightUnit === 'lbs' && this.currentWeight !== null) {
-          currentWeightInKg = this.lbsToKg(this.currentWeight);
-        }
 
         // Calculate the result using the selected formula
         const result = this.selectedFormula.calculate.call(this, heightInCm);

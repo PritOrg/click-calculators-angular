@@ -1,11 +1,7 @@
 import { Injectable } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
-export interface ValidationResult {
-  valid: boolean;
-  error?: string;
-  warning?: string;
-}
+import { ValidationResult } from '../interfaces/calculator-interfaces';
 
 export interface ValidationOptions {
   required?: boolean;

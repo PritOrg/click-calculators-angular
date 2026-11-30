@@ -1,6 +1,5 @@
-import { Component, OnInit, Output, EventEmitter, Inject, PLATFORM_ID, HostListener } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, HostListener } from '@angular/core';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { isPlatformBrowser } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
 import { ThemeService } from '../../services/theme.service';
 import { filter } from 'rxjs/operators';
@@ -22,8 +21,7 @@ export class HeaderComponent implements OnInit {
   constructor(
     private breakpointObserver: BreakpointObserver,
     private router: Router,
-    private themeService: ThemeService,
-    @Inject(PLATFORM_ID) private platformId: Object
+    private themeService: ThemeService
   ) {}
 
   ngOnInit() {

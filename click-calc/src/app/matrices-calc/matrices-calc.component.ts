@@ -1,11 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { ValidationService } from '../shared/services/validation.service';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { 
-  CalculatorConfig, 
-  BaseCalculationResult, 
-  ValidationResult, 
-  CalculationStep 
+  BaseCalculationResult,
+  ValidationResult 
 } from '../shared/interfaces/calculator-interfaces';
 
 // Matrix-specific interfaces
@@ -53,7 +50,6 @@ export class MatricesCalcComponent implements OnInit {
 
   constructor(
     private validationService: ValidationService,
-    private snackBar: MatSnackBar
   ) {}
 
   ngOnInit() {
@@ -158,7 +154,7 @@ export class MatricesCalcComponent implements OnInit {
   }
 
   // Enhanced matrix management methods
-  addRow(matrix: number[][], isMatrixA: boolean) {
+  addRow(matrix: number[][], __isMatrixA: boolean) {
     if (matrix.length >= this.maxSize) {
       const errorMsg = `Maximum matrix size is ${this.maxSize}×${this.maxSize}`;
       this.validationService.showError(errorMsg);
@@ -170,7 +166,7 @@ export class MatricesCalcComponent implements OnInit {
     this.calculateResult(); // Recalculate immediately
   }
 
-  removeRow(matrix: number[][], isMatrixA: boolean) {
+  removeRow(matrix: number[][], _isMatrixA: boolean) {
     if (matrix.length > this.minSize) {
       matrix.pop();
       this.clearResult();
@@ -180,7 +176,7 @@ export class MatricesCalcComponent implements OnInit {
     }
   }
 
-  addColumn(matrix: number[][], isMatrixA: boolean) {
+  addColumn(matrix: number[][], _isMatrixA: boolean) {
     if (matrix[0].length >= this.maxSize) {
       const errorMsg = `Maximum matrix size is ${this.maxSize}×${this.maxSize}`;
       this.validationService.showError(errorMsg);
@@ -191,7 +187,7 @@ export class MatricesCalcComponent implements OnInit {
     this.calculateResult(); // Recalculate immediately
   }
 
-  removeColumn(matrix: number[][], isMatrixA: boolean) {
+  removeColumn(matrix: number[][], _isMatrixA: boolean) {
     if (matrix[0].length > this.minSize) {
       matrix.forEach((row) => row.pop());
       this.clearResult();

@@ -1,0 +1,30 @@
+import { defineConfig } from 'vite';
+
+// Vite config for click-calc — fast development server.
+// Production builds still use `ng build` (Angular webpack builder) for AOT
+// template compilation and Angular-specific optimizations.
+// Vite is used for rapid TypeScript/SCSS iteration during development.
+export default defineConfig({
+  root: 'src',
+  publicDir: '../public',
+  build: {
+    outDir: '../dist/calc-vite',
+    emptyOutDir: true,
+  },
+  resolve: {
+    alias: {
+      '@': '/app',
+    },
+  },
+  css: {
+    preprocessorOptions: {
+      scss: {
+        additionalData: `@use "src/_theme-colors.scss" as *; @use "src/custom-theme.scss" as *;`,
+      },
+    },
+  },
+  server: {
+    port: 4200,
+    open: true,
+  },
+});
