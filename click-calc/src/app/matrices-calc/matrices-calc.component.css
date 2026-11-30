@@ -1,4 +1,36 @@
 
+/* Add animation keyframes */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
 .matrices-wrapper {
   display: flex;
   justify-content: center;
@@ -6,6 +38,7 @@
   gap: 2rem;
   margin: 2rem 0;
   flex-wrap: wrap;
+  animation: fadeInUp 0.6s ease-out;
 }
 
 .operation-selector {
@@ -33,6 +66,13 @@
   padding: 1.5rem;
   border-radius: 12px;
   box-shadow: 0 4px 12px var(--shadow-color);
+  transition: all 0.3s ease;
+  animation: scaleIn 0.5s ease-out;
+  
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px var(--shadow-color);
+  }
 }
 
 .matrix-label {
@@ -99,11 +139,27 @@
   background: var(--background-color);
   color: var(--text-color);
   font-size: 1.1rem;
-  transition: all 0.2s ease;
+  transition: all 0.3s ease;
   
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 2px var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(var(--primary-color-rgb), 0.3);
+    border-color: var(--primary-color);
+    background: rgba(var(--primary-color-rgb), 0.05);
+  }
+  
+  &:hover:not(:focus) {
+    border-color: var(--primary-color);
+    background: rgba(var(--primary-color-rgb), 0.02);
+  }
+  
+  &::placeholder {
+    color: rgba(var(--text-color-rgb), 0.5);
+  }
+  
+  &:invalid {
+    border-color: var(--error-color, #f44336);
+    background: rgba(244, 67, 54, 0.05);
   }
   
   &::-webkit-inner-spin-button,
@@ -130,16 +186,34 @@
 .action-buttons {
   display: flex;
   justify-content: center;
+  gap: 1rem;
   margin: 2rem 0;
+  flex-wrap: wrap;
   
   button {
     padding: 1rem 2rem;
     font-size: 1.1rem;
+    border-radius: 12px;
+    transition: all 0.3s ease;
     
     .mat-icon {
       margin-right: 0.5rem;
     }
+    
+    &:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    &:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
   }
+}
+
+.inline-spinner {
+  margin-right: 0.5rem;
 }
 
 .result-section {
@@ -148,6 +222,17 @@
   justify-content: center;
   gap: 2rem;
   margin-top: 2rem;
+  animation: fadeInUp 0.8s ease-out;
+  
+  .mat-card {
+    animation: scaleIn 0.6s ease-out;
+    transition: all 0.3s ease;
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px var(--shadow-color);
+    }
+  }
 }
 
 .result-label {

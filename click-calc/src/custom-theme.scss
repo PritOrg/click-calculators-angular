@@ -48,14 +48,71 @@ $dark-theme: mat.m2-define-dark-theme((
 ));
 
 body {
+  // Move transition before nested rules
+  transition: all 0.3s ease;
   @include mat.all-component-themes($light-theme);
-  ::ng-deep .mat-horizontal-stepper-header-container {
-    border: solid 1px red; 
-  }
-  
-  
 }
 
-.dark-theme {
+// Apply dark theme when dark-mode class is present
+.dark-mode {
   @include mat.all-component-colors($dark-theme);
+}
+
+body.dark-mode {
+  // Additional dark mode specific styling
+  background-color: #121212 !important;
+  color: #ffffff !important;
+  
+  // Ensure Material Design components respond to dark theme
+  .mat-toolbar,
+  .mat-sidenav,
+  .mat-drawer-container,
+  .mat-card {
+    background-color: #1e1e1e !important;
+    color: #ffffff !important;
+  }
+  
+  .mat-form-field {
+    color: #ffffff !important;
+    
+    .mat-form-field-label {
+      color: #b0bec5 !important;
+    }
+    
+    .mat-form-field-outline {
+      color: #b0bec5 !important;
+    }
+    
+    &.mat-focused .mat-form-field-outline-thick {
+      color: #4db6ac !important;
+    }
+  }
+  
+  .mat-input-element {
+    color: #ffffff !important;
+  }
+  
+  .mat-button,
+  .mat-icon-button,
+  .mat-fab,
+  .mat-mini-fab {
+    color: #ffffff !important;
+  }
+  
+  .mat-menu-panel {
+    background-color: #1e1e1e !important;
+  }
+  
+  .mat-menu-item {
+    color: #ffffff !important;
+  }
+  
+  .mat-option {
+    color: #ffffff !important;
+    background-color: #1e1e1e !important;
+  }
+  
+  .mat-select-panel {
+    background-color: #1e1e1e !important;
+  }
 }

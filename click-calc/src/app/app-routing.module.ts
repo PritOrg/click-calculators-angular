@@ -31,6 +31,10 @@ import { NumberSystemConverterComponent } from './numbers/number-system-converte
 import { NumberSystemOperationsComponent } from './numbers/number-system-operations/number-system-operations.component';
 import { PermutationCombinationCalcComponent } from './numbers/permutation-combination-calc/permutation-combination-calc.component';
 import { FactorialCalculatorComponent } from './numbers/factorial-calculator/factorial-calculator.component';
+import { PrimeNumberGeneratorComponent } from './numbers/prime-number-generator/prime-number-generator.component';
+import { FibonacciSeriesGeneratorComponent } from './numbers/fibonacci-series-generator/fibonacci-series-generator.component';
+import { PalindromeCheckerComponent } from './numbers/palindrome-checker/palindrome-checker.component';
+import { ArmstrongNumberCheckerComponent } from './numbers/armstrong-number-checker/armstrong-number-checker.component';
 
 const routes: Routes = [
   {
@@ -121,6 +125,22 @@ const routes: Routes = [
   {
     path: 'number/factorial-calculator',
     component: FactorialCalculatorComponent,  
+  },
+  {
+    path: 'number/prime-number-generator',
+    component: PrimeNumberGeneratorComponent,  
+  },
+  {
+    path: 'number/fibonacci-series-generator',
+    component: FibonacciSeriesGeneratorComponent,  
+  },
+  {
+    path: 'number/palindrome-checker',
+    component: PalindromeCheckerComponent,  
+  },
+  {
+    path: 'number/armstrong-number-checker',
+    component: ArmstrongNumberCheckerComponent,  
   },
   {
     path: 'matrices-calculator',  

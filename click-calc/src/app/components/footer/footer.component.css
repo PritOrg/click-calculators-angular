@@ -1,205 +1,441 @@
+/* Modern Footer Styles */
 .main-footer {
-    background: linear-gradient(135deg, #004d40 0%, #00796b 100%);
-    color: white;
-    padding: 3rem 0 1rem 0;
-    margin-top: 4rem;
-  }
-  
+  background: linear-gradient(135deg, #263238 0%, #37474f 50%, #455a64 100%);
+  color: white;
+  margin-top: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.main-footer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at 20% 50%, rgba(77, 182, 172, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(96, 125, 139, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 40% 80%, rgba(255, 107, 107, 0.05) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+body.dark-mode .main-footer {
+  background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #21262d 100%);
+}
+
+.footer-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 4rem 2rem 2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 3rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* Footer Sections */
+.footer-section {
+  padding: 0;
+  transition: transform 0.3s ease;
+}
+
+.footer-section:hover {
+  transform: translateY(-4px);
+}
+
+.footer-section h4 {
+  color: #4db6ac;
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  position: relative;
+  padding-bottom: 12px;
+}
+
+.footer-section h4::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 60px;
+  height: 3px;
+  background: linear-gradient(90deg, #4db6ac, #26a69a);
+  border-radius: 2px;
+}
+
+/* Company Info Section */
+.company-info .logo-section {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.company-info .footer-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(77, 182, 172, 0.3);
+}
+
+.company-info .logo-section h3 {
+  font-size: 1.6rem;
+  color: #4db6ac;
+  margin: 0;
+  font-weight: 700;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.company-description {
+  font-size: 1rem;
+  line-height: 1.7;
+  opacity: 0.9;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+  border-left: 4px solid #4db6ac;
+}
+
+/* Services Section */
+.services ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.services li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid transparent;
+}
+
+.services li:hover {
+  background: rgba(77, 182, 172, 0.1);
+  border-color: rgba(77, 182, 172, 0.3);
+  transform: translateX(8px);
+}
+
+.services li mat-icon {
+  color: #4db6ac;
+  font-size: 22px !important;
+  padding: 6px;
+  background: rgba(77, 182, 172, 0.1);
+  border-radius: 50%;
+}
+
+/* Featured Project Section */
+.featured-project .project-card {
+  background: linear-gradient(135deg, rgba(77, 182, 172, 0.1), rgba(38, 166, 154, 0.1));
+  border-radius: 16px;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(77, 182, 172, 0.2);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.featured-project .project-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(77, 182, 172, 0.2);
+}
+
+.featured-project .featured-icon {
+  position: absolute;
+  top: -15px;
+  right: -15px;
+  font-size: 48px !important;
+  color: rgba(255, 193, 7, 0.3);
+  transform: rotate(15deg);
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: rotate(15deg) translateY(0px); }
+  50% { transform: rotate(15deg) translateY(-10px); }
+}
+
+.featured-project .project-card h5 {
+  color: #4db6ac;
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.featured-project .coming-soon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 1.5rem;
+  font-size: 0.95rem;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+}
+
+.featured-project .store-icons {
+  display: flex;
+  gap: 8px;
+  margin-left: 8px;
+}
+
+.featured-project .store-icons mat-icon {
+  font-size: 20px !important;
+  color: #4db6ac;
+  padding: 4px;
+  background: rgba(77, 182, 172, 0.1);
+  border-radius: 4px;
+}
+
+/* Tools Section */
+.tools .calculator-info {
+  background: linear-gradient(135deg, rgba(96, 125, 139, 0.1), rgba(69, 90, 100, 0.1));
+  border-radius: 16px;
+  padding: 2rem;
+  text-align: center;
+  border: 1px solid rgba(96, 125, 139, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.tools .calculator-info::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: conic-gradient(from 0deg, transparent, rgba(77, 182, 172, 0.1), transparent);
+  animation: rotate 8s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.tools .calculator-info > * {
+  position: relative;
+  z-index: 1;
+}
+
+.tools .calculator-info h5 {
+  color: #4db6ac;
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0 0 1rem 0;
+}
+
+.tools .calculator-info strong {
+  color: #ff6b6b;
+  display: block;
+  margin: 1rem 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Footer Bottom */
+.footer-bottom {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem 2rem 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.social-links {
+  display: flex;
+  gap: 12px;
+}
+
+.social-links a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: white;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.social-links a:hover {
+  background: #4db6ac;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(77, 182, 172, 0.4);
+}
+
+.social-links a mat-icon {
+  font-size: 20px !important;
+  transition: transform 0.3s ease;
+}
+
+.social-links a:hover mat-icon {
+  transform: scale(1.2);
+}
+
+.copyright {
+  font-size: 0.9rem;
+  opacity: 0.8;
+  text-align: center;
+  flex: 1;
+}
+
+.contact-us button {
+  background: linear-gradient(45deg, #4db6ac, #26a69a) !important;
+  color: white !important;
+  border: none !important;
+  padding: 12px 24px !important;
+  border-radius: 24px !important;
+  font-weight: 600 !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  box-shadow: 0 4px 12px rgba(77, 182, 172, 0.3) !important;
+}
+
+.contact-us button:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 20px rgba(77, 182, 172, 0.4) !important;
+}
+
+.contact-us button mat-icon {
+  margin-right: 8px !important;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
   .footer-content {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 2rem;
-    display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .footer-content {
+    grid-template-columns: 1fr;
     gap: 2rem;
+    padding: 3rem 1.5rem 1.5rem;
   }
-  
-  .footer-section {
-    padding: 1rem;
-  
-    h4 {
-      color: #4db6ac;
-      font-size: 1.2rem;
-      margin-bottom: 1.5rem;
-      position: relative;
-      
-      &:after {
-        content: '';
-        position: absolute;
-        left: 0;
-        bottom: -8px;
-        width: 40px;
-        height: 3px;
-        background: #4db6ac;
-      }
-    }
+
+  .company-info .logo-section {
+    justify-content: center;
+    text-align: center;
   }
-  
-  .company-info {
-    .logo-section {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      margin-bottom: 1rem;
-  
-      .footer-logo {
-        width: 50px;
-        height: 50px;
-      }
-  
-      h3 {
-        font-size: 1.5rem;
-        color: #4db6ac;
-        margin: 0;
-      }
-    }
-  
-    .company-description {
-      font-size: 0.9rem;
-      line-height: 1.6;
-      opacity: 0.9;
-    }
+
+  .tools .calculator-info {
+    padding: 1.5rem;
   }
-  
-  .services {
-    ul {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-  
-      li {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        margin-bottom: 1rem;
-        
-        mat-icon {
-          color: #4db6ac;
-          font-size: 20px;
-        }
-      }
-    }
-  }
-  
-  .featured-project {
-    .project-card {
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 8px;
-      padding: 1.5rem;
-      position: relative;
-      overflow: hidden;
-  
-      .featured-icon {
-        position: absolute;
-        top: -10px;
-        right: -10px;
-        font-size: 40px;
-        opacity: 0.2;
-        transform: rotate(30deg);
-      }
-  
-      h5 {
-        color: #4db6ac;
-        font-size: 1.2rem;
-        margin: 0 0 0.5rem 0;
-      }
-  
-      .coming-soon {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        margin-top: 1rem;
-        font-size: 0.9rem;
-  
-        .store-icons {
-          display: flex;
-          gap: 0.5rem;
-          margin-left: 0.5rem;
-        }
-      }
-    }
-  }
-  
-  .tools {
-    .calculator-info {
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 8px;
-      padding: 1.5rem;
-      text-align: center;
-  
-      h5 {
-        color: #4db6ac;
-        font-size: 1.2rem;
-        margin: 0 0 1rem 0;
-      }
-  
-      strong {
-        color: #4db6ac;
-        display: block;
-        margin: 0.5rem 0;
-      }
-    }
-  }
-  
+
   .footer-bottom {
-    max-width: 1200px;
-    margin: 2rem auto 0;
-    padding: 2rem 2rem 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1rem;
-  
-    .social-links {
-      display: flex;
-      gap: 1rem;
-  
-      a {
-        color: white;
-        text-decoration: none;
-        
-        mat-icon {
-          font-size: 24px;
-          transition: color 0.3s ease;
-  
-          &:hover {
-            color: #4db6ac;
-          }
-        }
-      }
-    }
-  
-    .copyright {
-      font-size: 0.9rem;
-      opacity: 0.8;
-    }
-  
-    .contact-us {
-      button {
-        background: rgba(255, 255, 255, 0.1);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        
-        &:hover {
-          background: rgba(255, 255, 255, 0.2);
-        }
-      }
-    }
+    flex-direction: column;
+    text-align: center;
+    gap: 1.5rem;
+    padding: 1.5rem;
+  }
+
+  .social-links {
+    justify-content: center;
+  }
+
+  .copyright {
+    order: 3;
+  }
+
+  .contact-us {
+    order: 2;
+  }
+}
+
+@media (max-width: 480px) {
+  .company-info .logo-section {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .footer-section h4 {
+    font-size: 1.2rem;
+  }
+
+  .services li {
+    padding: 10px;
+  }
+
+  .featured-project .project-card,
+  .tools .calculator-info {
+    padding: 1.5rem;
+  }
+
+  .contact-us button {
+    width: 100% !important;
+    padding: 12px 16px !important;
+  }
+}
+
+/* Dark Mode Specific Adjustments */
+body.dark-mode .company-info .logo-section {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.05);
+}
+
+body.dark-mode .services li:hover {
+  background: rgba(77, 182, 172, 0.15);
+}
+
+body.dark-mode .featured-project .project-card {
+  background: linear-gradient(135deg, rgba(77, 182, 172, 0.08), rgba(38, 166, 154, 0.08));
+}
+
+body.dark-mode .tools .calculator-info {
+  background: linear-gradient(135deg, rgba(96, 125, 139, 0.08), rgba(69, 90, 100, 0.08));
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* High Contrast Mode */
+@media (prefers-contrast: high) {
+  .footer-section h4::after {
+    height: 4px;
   }
   
-  @media (max-width: 768px) {
-    .footer-content {
-      grid-template-columns: 1fr;
-    }
-  
-    .footer-bottom {
-      flex-direction: column;
-      text-align: center;
-      gap: 1.5rem;
-  
-      .social-links {
-        justify-content: center;
-      }
-    }
+  .social-links a {
+    border: 2px solid rgba(255, 255, 255, 0.3);
   }
+  
+  .contact-us button {
+    border: 2px solid #4db6ac !important;
+  }
+}

@@ -27,6 +27,7 @@ import { MatStepperModule } from '@angular/material/stepper';
 import { MatCardModule } from '@angular/material/card';
 import {MatButtonToggleModule} from '@angular/material/button-toggle';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import { MatChipListbox, MatChipsModule } from '@angular/material/chips';
 import { HeaderComponent } from './components/header/header.component';
 import { FooterComponent } from './components/footer/footer.component';
 import { IndexComponent } from './index/index.component';
@@ -60,6 +61,10 @@ import { NumberSystemConverterComponent } from './numbers/number-system-converte
 import { NumberSystemOperationsComponent } from './numbers/number-system-operations/number-system-operations.component';
 import { PermutationCombinationCalcComponent } from './numbers/permutation-combination-calc/permutation-combination-calc.component';
 import { FactorialCalculatorComponent } from './numbers/factorial-calculator/factorial-calculator.component';
+import { PrimeNumberGeneratorComponent } from './numbers/prime-number-generator/prime-number-generator.component';
+import { FibonacciSeriesGeneratorComponent } from './numbers/fibonacci-series-generator/fibonacci-series-generator.component';
+import { PalindromeCheckerComponent } from './numbers/palindrome-checker/palindrome-checker.component';
+import { ArmstrongNumberCheckerComponent } from './numbers/armstrong-number-checker/armstrong-number-checker.component';
 @NgModule({
   declarations: [
     AppComponent,
@@ -96,6 +101,10 @@ import { FactorialCalculatorComponent } from './numbers/factorial-calculator/fac
     NumberSystemOperationsComponent,
     PermutationCombinationCalcComponent,
     FactorialCalculatorComponent,
+    PrimeNumberGeneratorComponent,
+    FibonacciSeriesGeneratorComponent,
+    PalindromeCheckerComponent,
+    ArmstrongNumberCheckerComponent,
   ],
   imports: [
     CommonModule,
@@ -124,7 +133,8 @@ import { FactorialCalculatorComponent } from './numbers/factorial-calculator/fac
     MatButtonToggleModule,
     MatProgressSpinnerModule,
     MatTooltipModule,
-    
+    MatChipsModule,
+    MatChipListbox
   ],
   providers: [
     provideAnimationsAsync()

@@ -11,51 +11,81 @@
       </p>
 
       <!-- Enhanced Search Bar -->
-      <div class="search-container glass-effect animate-fade-in-delay">
-        <mat-form-field appearance="outline">
+      <div class="search-container animate-fade-in-delay">
+        <mat-form-field appearance="outline" class="search-field">
           <mat-icon matPrefix class="search-icon">search</mat-icon>
-          <input matInput placeholder="Discover calculators..." 
+          <input matInput 
+                 placeholder="Discover calculators..." 
                  (input)="searchCalculators($event)" 
-                 class="search-input">
+                 class="search-input"
+                 #searchInput>
+          <button matSuffix 
+                  mat-icon-button 
+                  *ngIf="searchInput.value" 
+                  (click)="searchInput.value=''; searchCalculators({target: {value: ''}})"
+                  class="clear-search-btn">
+            <mat-icon>clear</mat-icon>
+          </button>
         </mat-form-field>
       </div>
     </div>
   </header>
 
   <main class="calculator-workspace">
-    <!--  (Only shows if searchResults is not empty) -->
-    <section *ngIf="searchResults.length > 0" class="search-results-section">
-      <h2 class="search-results-title">Search Results</h2>
+    <!--  Search Results Section -->
+    <section *ngIf="searchResults.length > 0" class="search-results-section animate-fade-in">
+      <div class="search-results-header">
+        <h2 class="search-results-title gradient-text">
+          <mat-icon class="results-icon">search</mat-icon>
+          Search Results ({{searchResults.length}})
+        </h2>
+        <button mat-button 
+                class="clear-results-btn" 
+                (click)="searchResults = []">
+          <mat-icon>close</mat-icon>
+          Clear Search
+        </button>
+      </div>
+      
       <div class="search-grid">
-        <article *ngFor="let item of searchResults" 
-                 class="calculator-card"
-                 [routerLink]="item.link">
+        <article *ngFor="let item of searchResults; let i = index" 
+                 class="calculator-card search-result-card"
+                 [style.--animation-order]="i"
+                 [routerLink]="item.link"
+                 role="button"
+                 [attr.aria-label]="'Navigate to ' + item.title + ' calculator'"
+                 tabindex="0">
           
-          <div class="calculator-card-inner glass-effect">
+          <div class="calculator-card-inner">
             <div class="card-header">
-              <div class="calculator-icon gradient-bg">
-                <mat-icon>{{ item.icon }}</mat-icon>
+              <div class="calculator-icon" [attr.aria-label]="item.title + ' icon'">
+                <mat-icon [attr.aria-hidden]="true">{{ item.icon }}</mat-icon>
               </div>
-              <div class="tag-container">
-                <span *ngFor="let tag of item.tags" class="tag gradient-bg">{{tag}}</span>
+              <div class="tag-container" *ngIf="item.tags?.length">
+                <span *ngFor="let tag of item.tags" 
+                      class="tag"
+                      [attr.aria-label]="'Tag: ' + tag">{{tag}}</span>
               </div>
+              
             </div>
 
             <div class="calculator-content">
-              <h3 class="gradient-text">{{ item.title }}</h3>
+              <h3>{{ item.title }}</h3>
               <p>{{ item.description }}</p>
 
-              <ul class="features-list" *ngIf="item.features">
-                <li *ngFor="let feature of item.features">
-                  <mat-icon class="feature-icon gradient-text">check_circle</mat-icon>
+              <ul class="features-list" *ngIf="item.features?.length" role="list">
+                <li *ngFor="let feature of item.features" role="listitem">
+                  <mat-icon class="feature-icon" [attr.aria-hidden]="true">check_circle</mat-icon>
                   <span>{{feature}}</span>
                 </li>
               </ul>
             </div>
 
             <div class="calculator-actions">
-              <button mat-icon-button class="info-button glass-effect"
+              <button mat-icon-button 
+                      class="info-button"
                       [matTooltip]="'Learn more about ' + item.title"
+                      [attr.aria-label]="'Get more information about ' + item.title"
                       (click)="$event.stopPropagation();">
                 <mat-icon>info</mat-icon>
               </button>
@@ -67,65 +97,82 @@
 
     <!-- Show main content only if no search results -->
     <ng-container *ngIf="searchResults.length === 0">
-      <nav class="quick-nav glass-effect" aria-label="Calculator categories">
+      <!-- Quick Navigation with improved accessibility -->
+      <nav class="quick-nav" 
+           aria-label="Calculator categories" 
+           role="navigation">
         <div class="nav-scroll">
-          <button mat-button *ngFor="let section of calculatorSections" 
-                  class="nav-item gradient-hover">
-            <mat-icon class="nav-icon">{{section.icon}}</mat-icon>
+          <button mat-button 
+                  *ngFor="let section of calculatorSections; let i = index" 
+                  class="nav-item"
+                  [style.--animation-order]="i"
+                  [attr.aria-label]="'Jump to ' + section.title + ' section'"
+                  (click)="scrollToSection('section-' + section.id)">
+            <div class="nav-item-icon">
+              <mat-icon class="nav-icon" [attr.aria-hidden]="true">{{section.icon}}</mat-icon>
+            </div>
             <span>{{section.title}}</span>
           </button>
         </div>
       </nav>
 
-      <!-- Enhanced Section Grid -->
-      <div class="section-grid">
+      <!-- Enhanced Section Grid with better semantic structure -->
+      <div class="section-grid" role="main">
         <section *ngFor="let section of calculatorSections; let i = index" 
                  [id]="'section-' + section.id"
                  class="section-card"
-                 [style.--animation-order]="i">
+                 [style.--animation-order]="i"
+                 [attr.aria-labelledby]="'section-title-' + section.id"
+                 role="region">
           
-          <div class="section-header glass-effect">
-            <div class="section-icon gradient-bg">
-              <mat-icon>{{ section.icon }}</mat-icon>
+          <header class="section-header">
+            <div class="section-icon" [attr.aria-label]="section.title + ' category icon'">
+              <mat-icon [attr.aria-hidden]="true">{{ section.icon }}</mat-icon>
             </div>
-            <h2>{{ section.title }}</h2>
-            <span class="calculator-count glass-effect">
-              {{section.items.length}} calculators
+            <h2 [id]="'section-title-' + section.id">{{ section.title }}</h2>
+            <span class="calculator-count" [attr.aria-label]="section.items.length + ' calculators in this category'">
+              {{section.items.length}} calculator{{section.items.length !== 1 ? 's' : ''}}
             </span>
-          </div>
+          </header>
 
-          <div class="calculator-grid">
+          <div class="calculator-grid" role="list" [attr.aria-label]="section.title + ' calculators'">
             <article *ngFor="let item of section.items; let j = index" 
                      class="calculator-card"
                      [style.--animation-order]="j"
-                     [routerLink]="item.link">
+                     [routerLink]="item.link"
+                     role="listitem"
+                     [attr.aria-label]="'Navigate to ' + item.title + ' calculator'"
+                     tabindex="0">
               
-              <div class="calculator-card-inner glass-effect">
+              <div class="calculator-card-inner">
                 <div class="card-header">
-                  <div class="calculator-icon gradient-bg">
-                    <mat-icon>{{ item.icon }}</mat-icon>
+                  <div class="calculator-icon" [attr.aria-label]="item.title + ' icon'">
+                    <mat-icon [attr.aria-hidden]="true">{{ item.icon }}</mat-icon>
                   </div>
-                  <div class="tag-container">
+                  <div class="tag-container" *ngIf="item.tags?.length">
                     <span *ngFor="let tag of item.tags" 
-                          class="tag gradient-bg">{{tag}}</span>
+                          class="tag"
+                          [attr.aria-label]="'Tag: ' + tag">{{tag}}</span>
                   </div>
                 </div>
 
                 <div class="calculator-content">
-                  <h3 class="gradient-text">{{ item.title }}</h3>
+                  <h3>{{ item.title }}</h3>
                   <p>{{ item.description }}</p>
 
-                  <ul class="features-list" *ngIf="item.features">
-                    <li *ngFor="let feature of item.features">
-                      <mat-icon class="feature-icon gradient-text">check_circle</mat-icon>
+                  <ul class="features-list" *ngIf="item.features?.length" role="list">
+                    <li *ngFor="let feature of item.features" role="listitem">
+                      <mat-icon class="feature-icon" [attr.aria-hidden]="true">check_circle</mat-icon>
                       <span>{{feature}}</span>
                     </li>
                   </ul>
                 </div>
 
                 <div class="calculator-actions">
-                  <button mat-icon-button class="info-button glass-effect"
+                  <button mat-icon-button 
+                          class="info-button"
                           [matTooltip]="'Learn more about ' + item.title"
+                          [attr.aria-label]="'Get more information about ' + item.title"
                           (click)="$event.stopPropagation();">
                     <mat-icon>info</mat-icon>
                   </button>
@@ -138,9 +185,12 @@
     </ng-container>
 
     <!-- Enhanced Floating Action Button -->
-    <button mat-fab class="scroll-to-top gradient-bg pulse-animation"
-            (click)="scrollToTop()">
-      <mat-icon>keyboard_arrow_up</mat-icon>
+    <button mat-fab 
+            class="scroll-to-top pulse-animation"
+            (click)="scrollToTop()"
+            [attr.aria-label]="'Scroll to top of page'"
+            matTooltip="Scroll to top">
+      <mat-icon [attr.aria-hidden]="true">keyboard_arrow_up</mat-icon>
     </button>
   </main>
 </div>

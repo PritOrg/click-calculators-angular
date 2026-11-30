@@ -1,0 +1,313 @@
+<!-- Prime Number Generator Component -->
+<div class="converter-container fade-in">
+  <!-- Header Section -->
+  <div class="calculator-header">
+    <div class="header-content">
+      <div class="title-section">
+        <div class="calculator-icon">
+          <mat-icon>functions</mat-icon>
+        </div>
+        <div class="title-info">
+          <h1 class="calculator-title">Prime Number Generator</h1>
+          <p class="calculator-subtitle">Discover primes using the Sieve of Eratosthenes</p>
+        </div>
+      </div>
+      
+      <div class="description-card">
+        <mat-icon class="info-icon">info</mat-icon>
+        <div class="description-text">
+          <p>Generate all prime numbers within a specified range using the efficient Sieve of Eratosthenes algorithm. 
+             Perfect for mathematical research, cryptography studies, and educational purposes.</p>
+        </div>
+        <div class="feature-tags">
+          <span class="feature-tag">Efficient Algorithm</span>
+          <span class="feature-tag">Statistical Analysis</span>
+          <span class="feature-tag">Gap Analysis</span>
+          <span class="feature-tag">Export Options</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Preset Buttons -->
+  <div class="preset-section">
+    <div class="section-header">
+      <mat-icon>speed</mat-icon>
+      <h3>Quick Presets</h3>
+    </div>
+    
+    <div class="preset-buttons">
+      <button mat-stroked-button (click)="setPreset('small')" class="preset-btn">
+        <mat-icon>looks_one</mat-icon>
+        <span>1-100</span>
+        <small>Small Range</small>
+      </button>
+      
+      <button mat-stroked-button (click)="setPreset('medium')" class="preset-btn">
+        <mat-icon>looks_two</mat-icon>
+        <span>1-1,000</span>
+        <small>Medium Range</small>
+      </button>
+      
+      <button mat-stroked-button (click)="setPreset('large')" class="preset-btn">
+        <mat-icon>looks_3</mat-icon>
+        <span>1-10,000</span>
+        <small>Large Range</small>
+      </button>
+      
+      <button mat-stroked-button (click)="setPreset('first-100-primes')" class="preset-btn">
+        <mat-icon>star</mat-icon>
+        <span>First 100</span>
+        <small>Prime Numbers</small>
+      </button>
+    </div>
+  </div>
+
+  <!-- Input Section -->
+  <div class="input-section">
+    <div class="section-header">
+      <mat-icon>tune</mat-icon>
+      <h3>Range Configuration</h3>
+    </div>
+
+    <div class="input-grid">
+      <!-- Range Inputs -->
+      <div class="input-group">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Start Range</mat-label>
+          <input matInput 
+                 type="number" 
+                 [(ngModel)]="startRange"
+                 (input)="onInputChange()"
+                 [min]="minRange"
+                 [max]="maxRange"
+                 placeholder="1"
+                 aria-label="Start range for prime generation">
+          <mat-hint>Minimum: {{minRange}}</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <div class="input-group">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>End Range</mat-label>
+          <input matInput 
+                 type="number" 
+                 [(ngModel)]="endRange"
+                 (input)="onInputChange()"
+                 [min]="minRange"
+                 [max]="maxRange"
+                 placeholder="100"
+                 aria-label="End range for prime generation">
+          <mat-hint>Maximum: {{maxRange.toLocaleString()}}</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <!-- Options -->
+      <div class="options-group">
+        <h4>Analysis Options</h4>
+        <div class="option-checkboxes">
+          <mat-checkbox [(ngModel)]="showCount" 
+                       (change)="onInputChange()"
+                       class="option-checkbox">
+            Show prime count
+          </mat-checkbox>
+          
+          <mat-checkbox [(ngModel)]="showDensity" 
+                       (change)="onInputChange()"
+                       class="option-checkbox">
+            Calculate density
+          </mat-checkbox>
+          
+          <mat-checkbox [(ngModel)]="showGaps" 
+                       (change)="onInputChange()"
+                       class="option-checkbox">
+            Analyze prime gaps
+          </mat-checkbox>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="action-section">
+    <div class="action-buttons">
+      <button mat-raised-button 
+              color="primary" 
+              (click)="generatePrimes()" 
+              [disabled]="isCalculating"
+              class="generate-btn"
+              aria-label="Generate prime numbers">
+        <mat-spinner *ngIf="isCalculating" diameter="20" class="inline-spinner"></mat-spinner>
+        <mat-icon *ngIf="!isCalculating">play_arrow</mat-icon>
+        {{ isCalculating ? 'Generating...' : 'Generate Primes' }}
+      </button>
+      
+      <button mat-stroked-button 
+              color="accent" 
+              (click)="reset()"
+              aria-label="Reset calculator">
+        <mat-icon>refresh</mat-icon>
+        Reset
+      </button>
+    </div>
+  </div>
+
+  <!-- Error Display -->
+  <div class="error-section" *ngIf="error">
+    <mat-card class="error-card">
+      <mat-card-content>
+        <div class="error-content">
+          <mat-icon class="error-icon">error</mat-icon>
+          <div class="error-message">
+            <h4>Calculation Error</h4>
+            <p>{{ error }}</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Results Section -->
+  <div class="results-section" *ngIf="result && !error">
+    <!-- Summary Card -->
+    <div class="summary-card">
+      <div class="section-header">
+        <mat-icon>assessment</mat-icon>
+        <h3>Prime Number Summary</h3>
+      </div>
+      
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-value">{{ result.totalCount.toLocaleString() }}</div>
+          <div class="summary-label">Prime Numbers Found</div>
+        </div>
+        
+        <div class="summary-item" *ngIf="showDensity">
+          <div class="summary-value">{{ result.density.toFixed(2) }}%</div>
+          <div class="summary-label">Prime Density</div>
+        </div>
+        
+        <div class="summary-item" *ngIf="result.totalCount > 0">
+          <div class="summary-value">{{ result.largestPrime.toLocaleString() }}</div>
+          <div class="summary-label">Largest Prime</div>
+        </div>
+        
+        <div class="summary-item">
+          <div class="summary-value">{{ result.executionTime.toFixed(2) }}ms</div>
+          <div class="summary-label">Execution Time</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primes Display -->
+    <div class="primes-display" *ngIf="result.primes.length > 0">
+      <div class="section-header">
+        <mat-icon>list</mat-icon>
+        <h3>Generated Primes</h3>
+        <div class="header-actions">
+          <button mat-icon-button (click)="copyPrimes()" matTooltip="Copy to clipboard">
+            <mat-icon>content_copy</mat-icon>
+          </button>
+          <button mat-icon-button (click)="exportCSV()" matTooltip="Export as CSV">
+            <mat-icon>download</mat-icon>
+          </button>
+        </div>
+      </div>
+      
+      <div class="primes-container">
+        <div class="primes-grid">
+          <span *ngFor="let prime of result.primes.slice(0, 100); let i = index" 
+                class="prime-number"
+                [class.highlighted]="i < 10"
+                matTooltip="Prime #{{i + 1}}">
+            {{ prime }}
+          </span>
+          <span *ngIf="result.primes.length > 100" class="more-indicator">
+            ... and {{ result.primes.length - 100 }} more
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prime Gaps Analysis -->
+    <div class="gaps-analysis" *ngIf="showGaps && result.gaps.length > 0">
+      <div class="section-header">
+        <mat-icon>timeline</mat-icon>
+        <h3>Prime Gap Analysis</h3>
+      </div>
+      
+      <div class="gaps-table">
+        <table mat-table [dataSource]="result.gaps.slice(0, 10)" class="gaps-data-table">
+          <ng-container matColumnDef="rank">
+            <th mat-header-cell *matHeaderCellDef>Rank</th>
+            <td mat-cell *matCellDef="let gap; let i = index">{{ i + 1 }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="gap">
+            <th mat-header-cell *matHeaderCellDef>Gap Size</th>
+            <td mat-cell *matCellDef="let gap">{{ gap.gap }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="range">
+            <th mat-header-cell *matHeaderCellDef>Prime Range</th>
+            <td mat-cell *matCellDef="let gap">{{ gap.startPrime }} → {{ gap.endPrime }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="['rank', 'gap', 'range']"></tr>
+          <tr mat-row *matRowDef="let row; columns: ['rank', 'gap', 'range']"></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Export Actions -->
+    <div class="export-section">
+      <div class="export-buttons">
+        <button mat-stroked-button (click)="copyPrimes()" class="export-btn">
+          <mat-icon>content_copy</mat-icon>
+          Copy Primes
+        </button>
+        
+        <button mat-stroked-button (click)="exportCSV()" class="export-btn">
+          <mat-icon>file_download</mat-icon>
+          Export CSV
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step-by-Step Solution -->
+  <div class="steps-section" *ngIf="steps.length > 0">
+    <div class="section-header">
+      <mat-icon>list_alt</mat-icon>
+      <h3>Step-by-Step Solution</h3>
+    </div>
+    
+    <div class="steps-container">
+      <mat-expansion-panel *ngFor="let step of steps" class="step-panel">
+        <mat-expansion-panel-header class="step-header">
+          <div class="step-title">
+            <div class="step-number">{{ step.stepNumber }}</div>
+            <span>{{ step.title }}</span>
+          </div>
+        </mat-expansion-panel-header>
+        
+        <div class="step-content">
+          <div class="step-description">
+            <mat-icon>description</mat-icon>
+            <span>{{ step.description }}</span>
+          </div>
+          
+          <div class="step-result" *ngIf="step.result">
+            <mat-icon>trending_up</mat-icon>
+            <strong>Result:</strong> {{ step.result }}
+          </div>
+          
+          <div class="step-explanation" *ngIf="step.explanation">
+            <mat-icon>lightbulb</mat-icon>
+            <em>{{ step.explanation }}</em>
+          </div>
+        </div>
+      </mat-expansion-panel>
+    </div>
+  </div>
+</div>

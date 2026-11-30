@@ -10,14 +10,19 @@
 
     <!-- Operation Selection -->
     <div class="operation-selector">
-        <mat-button-toggle-group [(ngModel)]="operation" (change)="calculateResult()">
-            <mat-button-toggle value="add">
+        <mat-button-toggle-group [(ngModel)]="operation" 
+                                 (change)="calculateResult()"
+                                 aria-label="Matrix operation selection">
+            <mat-button-toggle value="add" 
+                              aria-label="Matrix addition - adds corresponding elements">
                 <mat-icon>add</mat-icon> Addition
             </mat-button-toggle>
-            <mat-button-toggle value="subtract">
+            <mat-button-toggle value="subtract" 
+                              aria-label="Matrix subtraction - subtracts corresponding elements">
                 <mat-icon>remove</mat-icon> Subtraction
             </mat-button-toggle>
-            <mat-button-toggle value="multiply">
+            <mat-button-toggle value="multiply" 
+                              aria-label="Matrix multiplication - performs matrix multiplication">
                 <mat-icon>close</mat-icon> Multiplication
             </mat-button-toggle>
         </mat-button-toggle-group>
@@ -30,22 +35,32 @@
             <div class="matrix-label">Matrix A</div>
             <div class="matrix-controls">
                 <div class="dimension-controls">
-                    <button mat-icon-button (click)="removeRow(matrixA, true)" [disabled]="matrixA.length <= minSize">
+                    <button mat-icon-button 
+                            (click)="removeRow(matrixA, true)" 
+                            [disabled]="matrixA.length <= minSize"
+                            aria-label="Remove row from Matrix A">
                         <mat-icon>remove</mat-icon>
                     </button>
                     <span>Rows: {{matrixA.length}}</span>
-                    <button mat-icon-button (click)="addRow(matrixA, true)" [disabled]="matrixA.length >= maxSize">
+                    <button mat-icon-button 
+                            (click)="addRow(matrixA, true)" 
+                            [disabled]="matrixA.length >= maxSize"
+                            aria-label="Add row to Matrix A">
                         <mat-icon>add</mat-icon>
                     </button>
                 </div>
                 <div class="dimension-controls">
-                    <button mat-icon-button (click)="removeColumn(matrixA, true)"
-                        [disabled]="matrixA[0].length <= minSize">
+                    <button mat-icon-button 
+                            (click)="removeColumn(matrixA, true)"
+                            [disabled]="matrixA[0].length <= minSize"
+                            aria-label="Remove column from Matrix A">
                         <mat-icon>remove</mat-icon>
                     </button>
                     <span>Columns: {{matrixA[0].length}}</span>
-                    <button mat-icon-button (click)="addColumn(matrixA, true)"
-                        [disabled]="matrixA[0].length >= maxSize">
+                    <button mat-icon-button 
+                            (click)="addColumn(matrixA, true)"
+                            [disabled]="matrixA[0].length >= maxSize"
+                            aria-label="Add column to Matrix A">
                         <mat-icon>add</mat-icon>
                     </button>
                 </div>
@@ -54,8 +69,13 @@
                 <div class="matrix-left-bracket">[</div>
                 <div class="matrix-grid">
                     <div *ngFor="let row of matrixA; let i = index" class="matrix-row">
-                        <input *ngFor="let cell of row; let j = index" type="number" [(ngModel)]="matrixA[i][j]"
-                            (ngModelChange)="calculateResult()" class="matrix-input">
+                        <input *ngFor="let cell of row; let j = index" 
+                               type="number" 
+                               [(ngModel)]="matrixA[i][j]"
+                               (input)="onInputChange()" 
+                               class="matrix-input"
+                               [attr.aria-label]="'Matrix A element at row ' + (i+1) + ' column ' + (j+1)"
+                               placeholder="0">
                     </div>
                 </div>
                 <div class="matrix-right-bracket">]</div>
@@ -68,22 +88,32 @@
             <div class="matrix-label">Matrix B</div>
             <div class="matrix-controls">
                 <div class="dimension-controls">
-                    <button mat-icon-button (click)="removeRow(matrixB, false)" [disabled]="matrixB.length <= minSize">
+                    <button mat-icon-button 
+                            (click)="removeRow(matrixB, false)" 
+                            [disabled]="matrixB.length <= minSize"
+                            aria-label="Remove row from Matrix B">
                         <mat-icon>remove</mat-icon>
                     </button>
                     <span>Rows: {{matrixB.length}}</span>
-                    <button mat-icon-button (click)="addRow(matrixB, false)" [disabled]="matrixB.length >= maxSize">
+                    <button mat-icon-button 
+                            (click)="addRow(matrixB, false)" 
+                            [disabled]="matrixB.length >= maxSize"
+                            aria-label="Add row to Matrix B">
                         <mat-icon>add</mat-icon>
                     </button>
                 </div>
                 <div class="dimension-controls">
-                    <button mat-icon-button (click)="removeColumn(matrixB, false)"
-                        [disabled]="matrixB[0].length <= minSize">
+                    <button mat-icon-button 
+                            (click)="removeColumn(matrixB, false)"
+                            [disabled]="matrixB[0].length <= minSize"
+                            aria-label="Remove column from Matrix B">
                         <mat-icon>remove</mat-icon>
                     </button>
                     <span>Columns: {{matrixB[0].length}}</span>
-                    <button mat-icon-button (click)="addColumn(matrixB, false)"
-                        [disabled]="matrixB[0].length >= maxSize">
+                    <button mat-icon-button 
+                            (click)="addColumn(matrixB, false)"
+                            [disabled]="matrixB[0].length >= maxSize"
+                            aria-label="Add column to Matrix B">
                         <mat-icon>add</mat-icon>
                     </button>
                 </div>
@@ -92,8 +122,13 @@
                 <div class="matrix-left-bracket">[</div>
                 <div class="matrix-grid">
                     <div *ngFor="let row of matrixB; let i = index" class="matrix-row">
-                        <input *ngFor="let cell of row; let j = index" type="number" [(ngModel)]="matrixB[i][j]"
-                            (ngModelChange)="calculateResult()" class="matrix-input">
+                        <input *ngFor="let cell of row; let j = index" 
+                               type="number" 
+                               [(ngModel)]="matrixB[i][j]"
+                               (input)="onInputChange()" 
+                               class="matrix-input"
+                               [attr.aria-label]="'Matrix B element at row ' + (i+1) + ' column ' + (j+1)"
+                               placeholder="0">
                     </div>
                 </div>
                 <div class="matrix-right-bracket">]</div>
@@ -103,9 +138,22 @@
 
     <!-- Calculate Button - Centered -->
     <div class="action-buttons">
-        <button mat-raised-button color="primary" (click)="calculateResult()" [disabled]="isCalculating">
-            <mat-icon>calculate</mat-icon>
-            Calculate
+        <button mat-raised-button 
+                color="primary" 
+                (click)="calculateResult()" 
+                [disabled]="isCalculating"
+                aria-label="Calculate matrix operation">
+            <mat-spinner *ngIf="isCalculating" diameter="20" class="inline-spinner"></mat-spinner>
+            <mat-icon *ngIf="!isCalculating">calculate</mat-icon>
+            {{ isCalculating ? 'Calculating...' : 'Calculate' }}
+        </button>
+        
+        <button mat-stroked-button 
+                color="accent" 
+                (click)="resetCalculator()"
+                aria-label="Reset calculator">
+            <mat-icon>refresh</mat-icon>
+            Reset
         </button>
     </div>
 

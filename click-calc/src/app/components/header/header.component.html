@@ -1,122 +1,108 @@
-<mat-toolbar color="primary" class="header-toolbar">
-  
-  <div class="logo-section">
-    <button *ngIf="isMobile" mat-icon-button (click)="toggleSidenav()" class="menu-icon"  routerLink="/">
-      <mat-icon>menu</mat-icon>
-    </button>
-    <span class="logo"  routerLink="/">Click Calc</span>
+<header class="custom-header">
+  <div class="header-container">
+    <!-- Mobile Menu & Logo Section -->
+    <div class="logo-section">
+      <button *ngIf="isMobile && !isIndexPage" 
+              class="menu-toggle-btn" 
+              (click)="toggleSidenav()" 
+              aria-label="Open navigation menu">
+        <span class="hamburger-icon">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+      
+      <div class="logo-container" (click)="navigateHome()">
+        <div class="logo-icon">🧮</div>
+        <span class="logo-text">Click Calc</span>
+        <span class="logo-badge">PRO</span>
+      </div>
+    </div>
+
+    <!-- Desktop Navigation (Only on Index Page) -->
+    <nav class="desktop-nav" *ngIf="!isMobile && isIndexPage">
+      <div class="nav-group">
+        <!-- Numbers & Math -->
+        <div class="nav-item-wrapper">
+          <button class="nav-item" (click)="toggleDropdown('math')">
+            <span class="nav-icon">🔢</span>
+            <span>Math</span>
+            <span class="dropdown-arrow" [class.rotated]="activeDropdown === 'math'">▼</span>
+          </button>
+          <div class="dropdown-menu" [class.active]="activeDropdown === 'math'">
+            <a class="dropdown-item" routerLink="/number/prime-number-generator">Prime Generator</a>
+            <a class="dropdown-item" routerLink="/number/fibonacci-series-generator">Fibonacci Generator</a>
+            <a class="dropdown-item" routerLink="/number/palindrome-checker">Palindrome Checker</a>
+            <a class="dropdown-item" routerLink="/number/armstrong-number-checker">Armstrong Numbers</a>
+            <a class="dropdown-item" routerLink="/number/factorial-calculator">Factorial Calculator</a>
+            <a class="dropdown-item" routerLink="/number/lcm-gcd-calculator">LCM & GCD</a>
+          </div>
+        </div>
+
+        <!-- Finance -->
+        <div class="nav-item-wrapper">
+          <button class="nav-item" (click)="toggleDropdown('finance')">
+            <span class="nav-icon">💰</span>
+            <span>Finance</span>
+            <span class="dropdown-arrow" [class.rotated]="activeDropdown === 'finance'">▼</span>
+          </button>
+          <div class="dropdown-menu" [class.active]="activeDropdown === 'finance'">
+            <a class="dropdown-item" routerLink="/financial/sip-calculator">SIP Calculator</a>
+            <a class="dropdown-item" routerLink="/financial/emi-calculator">EMI Calculator</a>
+            <a class="dropdown-item" routerLink="/financial/interest-calculator">Interest Calculator</a>
+            <a class="dropdown-item" routerLink="/financial/tax-gst-calculator">Tax & GST</a>
+          </div>
+        </div>
+
+        <!-- Geometry & Units -->
+        <div class="nav-item-wrapper">
+          <button class="nav-item" (click)="toggleDropdown('geometry')">
+            <span class="nav-icon">📐</span>
+            <span>Geometry</span>
+            <span class="dropdown-arrow" [class.rotated]="activeDropdown === 'geometry'">▼</span>
+          </button>
+          <div class="dropdown-menu" [class.active]="activeDropdown === 'geometry'">
+            <a class="dropdown-item" routerLink="/geometry/polygon-calculator">Polygon Calculator</a>
+            <a class="dropdown-item" routerLink="/geometry/length-converter">Length Converter</a>
+            <a class="dropdown-item" routerLink="/geometry/weight-converter">Weight Converter</a>
+            <a class="dropdown-item" routerLink="/trigo/calculator">Trigonometry</a>
+          </div>
+        </div>
+
+        <!-- Health & Utilities -->
+        <div class="nav-item-wrapper">
+          <button class="nav-item" (click)="toggleDropdown('more')">
+            <span class="nav-icon">⚡</span>
+            <span>More</span>
+            <span class="dropdown-arrow" [class.rotated]="activeDropdown === 'more'">▼</span>
+          </button>
+          <div class="dropdown-menu" [class.active]="activeDropdown === 'more'">
+            <a class="dropdown-item" routerLink="/health/ideal-weight-calculator">BMI Calculator</a>
+            <a class="dropdown-item" routerLink="/matrices-calculator">Matrix Calculator</a>
+            <a class="dropdown-item" routerLink="/table-generator">Table Generator</a>
+            <a class="dropdown-item" routerLink="/salary-calculator">Salary Calculator</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Right Side Actions -->
+    <div class="header-actions">
+      <!-- Search Button (Only on Index) -->
+      <button *ngIf="isIndexPage" class="action-button" aria-label="Search calculators">
+        <span class="action-icon">🔍</span>
+      </button>
+
+      <!-- Theme Toggle -->
+      <button class="theme-toggle-btn" 
+              (click)="toggleTheme()"
+              [attr.aria-label]="isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'">
+        <span class="theme-icon">
+          {{ isDarkMode ? '☀️' : '🌙' }}
+        </span>
+      </button>
+    </div>
   </div>
+</header>
 
-  <span class="spacer"></span>
-
-  <ng-container *ngIf="!isMobile; else mobileMenu">
-    <!-- Percentage Menu -->
-    <button mat-button [matMenuTriggerFor]="percentageMenu">
-      <mat-icon>percent</mat-icon>
-      <span>Percentage</span>
-    </button>
-
-    <!-- Geometry & Trigonometry Menu -->
-    <button mat-button [matMenuTriggerFor]="geometryTrigoMenu">
-      <mat-icon>architecture</mat-icon>
-      <span>Geometry & Trigonometry</span>
-    </button>
-
-    <!-- Numbers Menu -->
-    <button mat-button [matMenuTriggerFor]="numbersMenu">
-      <mat-icon>filter_1</mat-icon>
-      <span>Numbers</span>
-    </button>
-
-    <!-- Matrices Menu -->
-    <button mat-button [matMenuTriggerFor]="matricesMenu">
-      <mat-icon>grid_on</mat-icon>
-      <span>Matrices</span>
-    </button>
-
-    <!-- Utility Menu -->
-    <button mat-button [matMenuTriggerFor]="utilityMenu">
-      <mat-icon>build</mat-icon>
-      <span>Utility</span>
-    </button>
-
-    <!-- Health Menu -->
-    <button mat-button [matMenuTriggerFor]="healthMenu">
-      <mat-icon>favorite</mat-icon>
-      <span>Health</span>
-    </button>
-
-    <!-- Financial Menu -->
-    <button mat-button [matMenuTriggerFor]="financialMenu">
-      <mat-icon>attach_money</mat-icon>
-      <span>Financial</span>
-    </button>
-
-    <!-- Theme Toggle -->
-    <mat-slide-toggle (change)="toggleTheme()" [checked]="isDarkMode" color="accent">
-      <mat-icon>{{ isDarkMode ? 'dark_mode' : 'light_mode' }}</mat-icon>
-      <span>{{ isDarkMode ? 'Dark Mode' : 'Light Mode' }}</span>
-    </mat-slide-toggle>
-  </ng-container>
-
-  <ng-template #mobileMenu></ng-template>
-
-  <!-- Percentage Menu -->
-  <mat-menu #percentageMenu="matMenu">
-    <button mat-menu-item routerLink="/percentage/add">Add a Percentage</button>
-    <button mat-menu-item routerLink="/percentage/discount-calc">Discount Calculator</button>
-  </mat-menu>
-
-  <!-- Geometry & Trigonometry Menu -->
-  <mat-menu #geometryTrigoMenu="matMenu">
-    <button mat-menu-item routerLink="/trigo/degrees-to-radians">Degrees to Radians</button>
-    <button mat-menu-item routerLink="/trigo/radians-to-degrees">Radians to Degrees</button>
-    <button mat-menu-item routerLink="/trigo/convertor">Trigonometry Converter</button>
-    <button mat-menu-item routerLink="/trigo/calculator">Trigonometry Calculator</button>
-    <button mat-menu-item routerLink="/trigo/complementary-angle">Complementary Angles</button>
-    <button mat-menu-item routerLink="/trigo/right-triangle">Right Triangle Calculator</button>
-    <button mat-menu-item routerLink="/geometry/polygon-calculator">Polygon Calculator</button>
-    <button mat-menu-item routerLink="/geometry/weight-converter">Weight Converter</button>
-    <button mat-menu-item routerLink="/geometry/length-converter">Length Converter</button>
-  </mat-menu>
-
-  <!-- Numbers Menu -->
-  <mat-menu #numbersMenu="matMenu">
-    <button mat-menu-item routerLink="/number/large-number-calculator">Large Number Calculator</button>
-    <button mat-menu-item routerLink="/number/scientific-notation-calculator">Scientific Notation Calculator</button>
-    <button mat-menu-item routerLink="/number/long-number-division-calculator">Long Division Calculator</button>
-    <button mat-menu-item routerLink="/number/prime-factorization">Prime Factorization</button>
-    <button mat-menu-item routerLink="/number/ratio-calculator">Decimal to Ratio Converter</button>
-    <button mat-menu-item routerLink="/number/lcm-gcd-calculator">LCM and GCD Calculator</button>
-    <button mat-menu-item routerLink="/number/number-system-convertor">Number System Converter</button>
-    <button mat-menu-item routerLink="/number/number-system-operations">Number System Operations</button>
-    <button mat-menu-item routerLink="/number/permutation-combination-calc">Permutation & Combination</button>
-    <button mat-menu-item routerLink="/number/factorial-calculator">Factorial Calculator</button>
-  </mat-menu>
-
-  <!-- Matrices Menu -->
-  <mat-menu #matricesMenu="matMenu">
-    <button mat-menu-item routerLink="/matrices-calculator">Matrices Calculator</button>
-  </mat-menu>
-
-  <!-- Utility Menu -->
-  <mat-menu #utilityMenu="matMenu">
-    <button mat-menu-item routerLink="/table-generator">Table Generator</button>
-    <button mat-menu-item routerLink="/salary-calculator">Salary Calculator</button>
-  </mat-menu>
-
-  <!-- Health Menu -->
-  <mat-menu #healthMenu="matMenu">
-    <button mat-menu-item routerLink="/health/ideal-weight-calculator">Ideal Weight Calculator</button>
-    <button mat-menu-item routerLink="/health/over-weight-calculator">Overweight Calculator</button>
-  </mat-menu>
-
-  <!-- Financial Menu -->
-  <mat-menu #financialMenu="matMenu">
-    <button mat-menu-item routerLink="/financial/sip-calculator">SIP Calculator</button>
-    <button mat-menu-item routerLink="/financial/interest-calculator">Interest Calculator</button>
-    <button mat-menu-item routerLink="/financial/emi-calculator">EMI Calculator</button>
-    <button mat-menu-item routerLink="/financial/tax-gst-calculator">Tax & GST Calculator</button>
-  </mat-menu>
-
-</mat-toolbar>
