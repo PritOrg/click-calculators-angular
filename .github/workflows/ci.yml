@@ -39,7 +39,7 @@ jobs:
 
       - name: Run tests
         working-directory: ./click-calc
-        run: npm run test -- --watch=false
+        run: CHROME_BIN=$(which google-chrome-stable) npm run test -- --watch=false --browsers=ChromeHeadlessNoSandbox
 
   deploy:
     needs: build-and-test
