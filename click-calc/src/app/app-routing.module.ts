@@ -35,6 +35,7 @@ import { PrimeNumberGeneratorComponent } from './numbers/prime-number-generator/
 import { FibonacciSeriesGeneratorComponent } from './numbers/fibonacci-series-generator/fibonacci-series-generator.component';
 import { PalindromeCheckerComponent } from './numbers/palindrome-checker/palindrome-checker.component';
 import { ArmstrongNumberCheckerComponent } from './numbers/armstrong-number-checker/armstrong-number-checker.component';
+import { PageNotFoundComponent } from './page-not-found/page-not-found';
 
 const routes: Routes = [
   {
@@ -177,6 +178,10 @@ const routes: Routes = [
   {
     path: 'salary-calculator',
     component: SalaryCalculatorComponent,
+  },
+  {
+    path: '**',
+    component: PageNotFoundComponent,
   },
 ];
 

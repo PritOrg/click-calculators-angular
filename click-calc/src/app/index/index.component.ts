@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import Fuse, { IFuseOptions } from 'fuse.js';
 
 @Component({
@@ -11,7 +11,6 @@ export class IndexComponent implements OnInit {
   
   searchQuery: string = '';
   searchResults: CalculatorItem[] = [];
-  showScrollButton: boolean = false;
   activeCategory: string | null = null;
   
   // Statistics
@@ -420,11 +419,6 @@ export class IndexComponent implements OnInit {
 
   ngOnInit(): void {
     // Initialize component
-  }
-
-  @HostListener('window:scroll', [])
-  onWindowScroll(): void {
-    this.showScrollButton = window.pageYOffset > 300;
   }
 
   private flattenCalculators(sections: CalculatorSection[]): CalculatorItem[] {

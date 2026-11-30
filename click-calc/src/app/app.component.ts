@@ -26,6 +26,7 @@ export class AppComponent implements OnInit {
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe((event: NavigationEnd) => {
         this.checkSidebarVisibility(event.url);
+        window.scrollTo(0, 0);
       });
 
     this.checkSidebarVisibility(this.router.url);
