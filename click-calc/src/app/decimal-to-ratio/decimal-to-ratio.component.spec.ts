@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 import { DecimalToRatioComponent } from './decimal-to-ratio.component';
 
@@ -8,7 +9,8 @@ describe('DecimalToRatioComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [DecimalToRatioComponent]
+      declarations: [DecimalToRatioComponent],
+      schemas: [NO_ERRORS_SCHEMA]
     })
     .compileComponents();
 

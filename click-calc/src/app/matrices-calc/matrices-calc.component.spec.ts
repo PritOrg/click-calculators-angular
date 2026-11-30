@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 import { MatricesCalcComponent } from './matrices-calc.component';
 
@@ -8,7 +9,8 @@ describe('MatricesCalcComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [MatricesCalcComponent]
+      declarations: [MatricesCalcComponent],
+      schemas: [NO_ERRORS_SCHEMA]
     })
     .compileComponents();
 

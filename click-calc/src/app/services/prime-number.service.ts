@@ -125,8 +125,8 @@ export class PrimeNumberService
         error: 'End range cannot exceed 1,000,000',
       };
     }
-    if (input.startRange >= input.endRange) {
-      return { valid: false, error: 'Start range must be less than end range' };
+    if (input.startRange > input.endRange) {
+      return { valid: false, error: 'Start range must be less than or equal to end range' };
     }
     if (input.endRange - input.startRange > 100000) {
       return {

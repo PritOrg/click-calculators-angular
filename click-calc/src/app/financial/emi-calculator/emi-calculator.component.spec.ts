@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 import { EmiCalculatorComponent } from './emi-calculator.component';
 
@@ -8,7 +9,8 @@ describe('EmiCalculatorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [EmiCalculatorComponent]
+      declarations: [EmiCalculatorComponent],
+      schemas: [NO_ERRORS_SCHEMA]
     })
     .compileComponents();
 

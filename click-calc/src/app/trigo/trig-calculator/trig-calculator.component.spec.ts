@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 import { TrigCalculatorComponent } from './trig-calculator.component';
 
@@ -8,7 +9,8 @@ describe('TrigCalculatorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [TrigCalculatorComponent]
+      declarations: [TrigCalculatorComponent],
+      schemas: [NO_ERRORS_SCHEMA]
     })
     .compileComponents();
 

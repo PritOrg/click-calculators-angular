@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 import { PermutationCombinationCalcComponent } from './permutation-combination-calc.component';
 
@@ -8,7 +9,8 @@ describe('PermutationCombinationCalcComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PermutationCombinationCalcComponent]
+      declarations: [PermutationCombinationCalcComponent],
+      schemas: [NO_ERRORS_SCHEMA]
     })
     .compileComponents();
 

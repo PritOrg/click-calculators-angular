@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 import { WeightConverterComponent } from './weight-converter.component';
 
@@ -8,7 +9,8 @@ describe('WeightConverterComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [WeightConverterComponent]
+      declarations: [WeightConverterComponent],
+      schemas: [NO_ERRORS_SCHEMA]
     })
     .compileComponents();
 

@@ -119,7 +119,7 @@
           <p>
             Your Ideal Weight:
             <span class="final-value">
-              {{ idealWeight || 'Calculate to see results' | number: '1.1-2' }}
+              {{ idealWeight !== null ? (idealWeight | number: '1.1-2') : 'Calculate to see results' }}
             </span>
             {{ weightUnit }}
           </p>
