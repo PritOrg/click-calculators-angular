@@ -176,8 +176,9 @@ export interface PrimeFactorizationResult extends BaseCalculationResult {
 export interface TreeNode {
   value: number;
   children?: TreeNode[];
-  isPrime: boolean;
-  level: number;
+  isPrime?: boolean;
+  level?: number;
+  divisor?: number;
 }
 
 /**
@@ -316,7 +317,7 @@ export interface CalculationHistory {
   id: string;
   calculatorType: string;
   timestamp: Date;
-  inputs: Record<string, any>;
+  inputs: Record<string, unknown>;
   result: BaseCalculationResult;
   metadata?: {
     userAgent: string;
@@ -456,7 +457,7 @@ export enum CalculatorErrorType {
   RANGE_ERROR = 'RANGE_ERROR',
   PRECISION_ERROR = 'PRECISION_ERROR',
   NETWORK_ERROR = 'NETWORK_ERROR',
-  UNKNOWN_ERROR = 'UNKNOWN_ERROR'
+  UNKNOWN_ERROR = 'UNKNOWN_ERROR',
 }
 
 /**
@@ -465,7 +466,7 @@ export enum CalculatorErrorType {
 export interface CalculatorError extends Error {
   type: CalculatorErrorType;
   code: string;
-  details?: Record<string, any>;
+  details?: Record<string, unknown>;
   timestamp: Date;
   context?: string;
 }
@@ -475,7 +476,7 @@ export interface CalculatorError extends Error {
  */
 export interface CalculationMetrics {
   executionTime: number; // in milliseconds
-  memoryUsage?: number;   // in bytes
+  memoryUsage?: number; // in bytes
   complexity: 'O(1)' | 'O(log n)' | 'O(n)' | 'O(n log n)' | 'O(n²)' | 'O(2^n)';
   inputSize?: number;
   optimizationsApplied: string[];

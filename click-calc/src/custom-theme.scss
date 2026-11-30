@@ -7,39 +7,13 @@
 // ---------------------------------------------------------------------------
 // Palettes (M2 base palettes)
 // ---------------------------------------------------------------------------
-$cc-light-primary: mat.m2-define-palette(
-  mat.$m2-teal-palette,
-  600,
-  400,
-  800
-);
-$cc-light-accent: mat.m2-define-palette(
-  mat.$m2-blue-grey-palette,
-  500,
-  300,
-  700
-);
-$cc-light-warn: mat.m2-define-palette(
-  mat.$m2-deep-orange-palette,
-  500
-);
+$cc-light-primary: mat.m2-define-palette(mat.$m2-teal-palette, 600, 400, 800);
+$cc-light-accent: mat.m2-define-palette(mat.$m2-blue-grey-palette, 500, 300, 700);
+$cc-light-warn: mat.m2-define-palette(mat.$m2-deep-orange-palette, 500);
 
-$cc-dark-primary: mat.m2-define-palette(
-  mat.$m2-teal-palette,
-  300,
-  200,
-  500
-);
-$cc-dark-accent: mat.m2-define-palette(
-  mat.$m2-blue-grey-palette,
-  200,
-  100,
-  300
-);
-$cc-dark-warn: mat.m2-define-palette(
-  mat.$m2-deep-orange-palette,
-  300
-);
+$cc-dark-primary: mat.m2-define-palette(mat.$m2-teal-palette, 300, 200, 500);
+$cc-dark-accent: mat.m2-define-palette(mat.$m2-blue-grey-palette, 200, 100, 300);
+$cc-dark-warn: mat.m2-define-palette(mat.$m2-deep-orange-palette, 300);
 
 // ---------------------------------------------------------------------------
 // Typography (M2)
@@ -57,31 +31,35 @@ $cc-typography: mat.m2-define-typography-config(
   $body-1: mat.m2-define-typography-level(14px, 20px, 400),
   $body-2: mat.m2-define-typography-level(14px, 24px, 500),
   $caption: mat.m2-define-typography-level(12px, 20px, 400),
-  $button: mat.m2-define-typography-level(14px, 14px, 500)
+  $button: mat.m2-define-typography-level(14px, 14px, 500),
 );
 
 // ---------------------------------------------------------------------------
 // Themes
 // ---------------------------------------------------------------------------
-$cc-light-theme: mat.m2-define-light-theme((
-  color: (
-    primary: $cc-light-primary,
-    accent: $cc-light-accent,
-    warn: $cc-light-warn,
-  ),
-  typography: $cc-typography,
-  density: 0,
-));
+$cc-light-theme: mat.m2-define-light-theme(
+  (
+    color: (
+      primary: $cc-light-primary,
+      accent: $cc-light-accent,
+      warn: $cc-light-warn,
+    ),
+    typography: $cc-typography,
+    density: 0,
+  )
+);
 
-$cc-dark-theme: mat.m2-define-dark-theme((
-  color: (
-    primary: $cc-dark-primary,
-    accent: $cc-dark-accent,
-    warn: $cc-dark-warn,
-  ),
-  typography: $cc-typography,
-  density: 0,
-));
+$cc-dark-theme: mat.m2-define-dark-theme(
+  (
+    color: (
+      primary: $cc-dark-primary,
+      accent: $cc-dark-accent,
+      warn: $cc-dark-warn,
+    ),
+    typography: $cc-typography,
+    density: 0,
+  )
+);
 
 // ---------------------------------------------------------------------------
 // Apply themes
@@ -92,7 +70,7 @@ body {
 }
 
 // Dark theme applied when [data-theme="dark"] or .dark-mode is present.
-[data-theme="dark"],
+[data-theme='dark'],
 .dark-mode {
   @include mat.all-component-themes($cc-dark-theme);
 }

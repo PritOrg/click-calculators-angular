@@ -31,8 +31,7 @@ export class LengthConverterComponent {
       return;
     }
 
-    const inMeters =
-      this.lengthValue / this.lengthConversionRates[this.lengthFrom]; // Convert to meters
+    const inMeters = this.lengthValue / this.lengthConversionRates[this.lengthFrom]; // Convert to meters
     this.convertedLength = inMeters * this.lengthConversionRates[this.lengthTo]; // Convert to target unit
   }
 }

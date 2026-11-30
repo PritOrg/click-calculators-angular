@@ -1,91 +1,51 @@
-<div class="converter-container fade-in">
-    <div class="calculator-header">
-      <h1>Permutation & Combination Calculator</h1>
-      <div class="description">
-        <mat-icon>info</mat-icon>
-        <span>Calculate permutations (nPr) and combinations (nCr) for given values of n and r.</span>
+<calc-shell
+  title="Permutation & Combination Studio"
+  subtitle="Exact BigInt nPr and nCr without factorial overflow"
+  icon="shuffle"
+  category="Math"
+  methodName="Multiplicative BigInt"
+  methodComplexity="O(r)"
+  formulaTex="P(n,r) = \\frac{n!}{(n-r)!}, \\quad C(n,r) = \\binom{n}{r} = \\frac{n!}{r!(n-r)!}"
+  methodExplanation="Computes nCr via multiplicative cancellation so n up to 1000 works exactly without overflowing floating-point factorials at n > 170."
+  commonMistake="Using permutations (nPr) when order doesn't matter (e.g. lottery tickets use nCr)."
+  realWorldExample="Choosing 3 captains from 10 players: C(10, 3) = 120."
+  [hasResult]="nPr !== null && nCr !== null"
+  [errorMessage]="errorMessage || undefined"
+  [showSteps]="steps.length > 0"
+  (onCalculate)="calculate()"
+  (onReset)="n = 5; r = 4; calculate()"
+>
+  <ng-template #shellInput>
+    <div class="grid grid-cols-2 gap-3">
+      <mat-form-field appearance="outline">
+        <mat-label>Total items (n)</mat-label>
+        <input matInput type="number" [(ngModel)]="n" (input)="calculate()" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Selected (r)</mat-label>
+        <input matInput type="number" [(ngModel)]="r" (input)="calculate()" />
+      </mat-form-field>
+    </div>
+  </ng-template>
+
+  <ng-template #shellResult>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="rounded-xl bg-sky-50 p-4 dark:bg-sky-950/30">
+        <div class="text-xs font-semibold uppercase text-sky-700 dark:text-sky-300">Permutation P(n, r)</div>
+        <div class="mono-num mt-1 break-all text-2xl font-extrabold text-sky-600 dark:text-sky-400">{{ nPr }}</div>
+      </div>
+      <div class="rounded-xl bg-indigo-50 p-4 dark:bg-indigo-950/30">
+        <div class="text-xs font-semibold uppercase text-indigo-700 dark:text-indigo-300">Combination C(n, r)</div>
+        <div class="mono-num mt-1 break-all text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">
+          {{ nCr }}
+        </div>
       </div>
     </div>
-  
-    <div class="input-section">
-      <mat-form-field appearance="outline">
-        <mat-label>Enter n</mat-label>
-        <input matInput type="number" [(ngModel)]="n" id="n" (input)="calculate()" placeholder="Total items (n)" />
-        <mat-icon matSuffix class="suffix-icon">numbers</mat-icon>
-      </mat-form-field>
-  
-      <mat-form-field appearance="outline">
-        <mat-label>Enter r</mat-label>
-        <input matInput type="number" [(ngModel)]="r" id="r" (input)="calculate()" placeholder="Chosen items (r)" />
-        <mat-icon matSuffix class="suffix-icon">list</mat-icon>
-      </mat-form-field>
-  
-      <button mat-raised-button color="primary" (click)="calculate()">
-        <mat-icon>calculate</mat-icon>
-        Calculate
-      </button>
-    </div>
-  
-    <div class="result-section" *ngIf="nPr !== null && nCr !== null">
-        
-      <mat-card >
-        <mat-card-header>
-          <mat-icon>check_circle</mat-icon>
-          <mat-card-title>Results</mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
-            <section class="result-formula">
-                <p><b>P(n, r) (Permutation):</b> {{ nPr | number:'1.0-2' }}</p>
-                <p><b>C(n, r) (Combination):</b> {{ nCr | number:'1.0-2' }}</p>
-            </section>
-        </mat-card-content>
-      </mat-card>
-    </div>
-  <section class="steps-panel   ">
-      <mat-expansion-panel class="steps-panel">
-        <mat-expansion-panel-header>
-          <mat-panel-title>
-            <mat-icon>lightbulb</mat-icon>
-            View Step-by-Step Solution
-          </mat-panel-title>
-        </mat-expansion-panel-header>
-    
-        <div class="solution-content">
-          <h2>Formula and Steps</h2>
-    
-          <div class="formula-box">
-            <p>P(n, r) = n! / (n-r)! &nbsp; | &nbsp; C(n, r) = P(n, r) / r!</p>
-          </div>
-    
-          <mat-vertical-stepper>
-            <mat-step>
-              <ng-template matStepLabel>Step 1: Compute Factorials</ng-template>
-              <div class="calculation-box">
-                <p>Calculate n!, r!, and (n-r)!.</p>
-                <p>n! = {{ n }}! = {{ nPr !== null && n!== null ? factorialMy(n) : '...' }}</p>
-                <p>r! = {{ r }}! = {{ nCr !== null && r!== null ? factorialMy(r) : '...' }}</p>
-                <p>(n-r)! = ({{ n }}-{{ r }})! = {{ n !== null && r !== null && nPr !== null ? factorialMy(n - r) : '...' }}</p>
-              </div>
-            </mat-step>
-    
-            <mat-step>
-              <ng-template matStepLabel>Step 2: Calculate nPr</ng-template>
-              <div class="calculation-box">
-                <p>P(n, r) = n! / (n-r)!</p>
-                <p>{{ nPr !== null ? 'P(' + n + ', ' + r + ') = ' + nPr : '...' }}</p>
-              </div>
-            </mat-step>
-    
-            <mat-step>
-              <ng-template matStepLabel>Step 3: Calculate nCr</ng-template>
-              <div class="calculation-box">
-                <p>C(n, r) = P(n, r) / r!</p>
-                <p>{{ nCr !== null ? 'C(' + n + ', ' + r + ') = ' + nCr : '...' }}</p>
-              </div>
-            </mat-step>
-          </mat-vertical-stepper>
-        </div>
-      </mat-expansion-panel>
-  </section>
-  </div>
-  
+  </ng-template>
+
+  <ng-template #shellSteps>
+    <ul class="space-y-1 text-xs text-slate-600 dark:text-slate-300">
+      <li *ngFor="let s of steps" class="mono-num">{{ s }}</li>
+    </ul>
+  </ng-template>
+</calc-shell>

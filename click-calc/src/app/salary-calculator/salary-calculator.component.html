@@ -1,134 +1,119 @@
-<div class="converter-container fade-in">
-  <div class="calculator-header">
-    <h1>Salary Calculator</h1>
-    <div class="description">
-      <mat-icon>info</mat-icon>
-      <span>Calculate your monthly, biweekly, weekly, daily, and hourly wages based on your annual salary.</span>
+<calc-shell
+  title="Salary Breakdown Calculator"
+  subtitle="Convert annual compensation into monthly, weekly, daily & hourly rates"
+  icon="payments"
+  category="Finance"
+  methodName="Payroll Normalization"
+  methodComplexity="Linear Scaling"
+  [formulaTex]="formulaTex"
+  [substitutedTex]="substitutedTex"
+  methodExplanation="Normalizes annual compensation across standard pay periods using your actual working hours per week and weeks per year (5 working days/week)."
+  [copyText]="copyText"
+  [hasResult]="hasResult"
+  [errorMessage]="errorMessage"
+  [showSteps]="hasResult"
+  (onCalculate)="calculateSalaries()"
+  (onReset)="reset()"
+>
+  <ng-template #input>
+    <div class="mb-4 flex flex-wrap gap-2">
+      <button
+        type="button"
+        (click)="applyPreset(45000)"
+        class="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium hover:border-sky-400 dark:border-slate-700"
+      >
+        $45k
+      </button>
+      <button
+        type="button"
+        (click)="applyPreset(75000)"
+        class="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium hover:border-sky-400 dark:border-slate-700"
+      >
+        $75k
+      </button>
+      <button
+        type="button"
+        (click)="applyPreset(120000)"
+        class="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium hover:border-sky-400 dark:border-slate-700"
+      >
+        $120k
+      </button>
     </div>
-  </div>
 
-  <div class="input-section">
-    <mat-form-field appearance="outline">
-      <mat-label>Annual Salary</mat-label>
-      <input matInput [(ngModel)]="salary" (input)="calculateSalaries()" placeholder="Enter annual salary" id="salary"
-        type="number" />
-      <mat-icon matSuffix class="suffix-icon">attach_money</mat-icon>
-    </mat-form-field>
+    <div class="space-y-4">
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Annual Salary ($)</mat-label>
+        <input matInput type="number" [(ngModel)]="salary" (input)="calculateSalaries()" />
+      </mat-form-field>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Hours Worked Per Week</mat-label>
-      <input matInput [(ngModel)]="hoursPerWeek" (input)="calculateSalaries()" placeholder="Enter hours per week"
-        id="hoursPerWeek" type="number" />
-      <mat-icon matSuffix class="suffix-icon">schedule</mat-icon>
-    </mat-form-field>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Hours per Week</mat-label>
+        <input matInput type="number" [(ngModel)]="hoursPerWeek" (input)="calculateSalaries()" />
+      </mat-form-field>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Weeks Worked Per Year</mat-label>
-      <input matInput [(ngModel)]="weeksPerYear" (input)="calculateSalaries()" placeholder="Enter weeks per year"
-        id="weeksPerYear" type="number" />
-      <mat-icon matSuffix class="suffix-icon">calendar_today</mat-icon>
-    </mat-form-field>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Weeks per Year</mat-label>
+        <input matInput type="number" [(ngModel)]="weeksPerYear" (input)="calculateSalaries()" />
+      </mat-form-field>
+    </div>
+  </ng-template>
 
-    <button mat-raised-button color="primary" (click)="calculateSalaries()">
-      <mat-icon>calculate</mat-icon>
-      Calculate
-    </button>
-  </div>
-
-  <div class="result-section" *ngIf="monthlySalary || biweeklySalary || weeklySalary || dailySalary || hourlyWage">
-    <mat-card class="result-card">
-      <mat-card-header>
-        <mat-icon>check_circle</mat-icon>
-        <mat-card-title>Result</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="result-formula">
-          <p><strong>Monthly Salary:</strong> <span class="final-value">${{ monthlySalary.toFixed(2) }}</span></p>
-          <p><strong>Biweekly Salary:</strong> <span class="final-value">${{ biweeklySalary.toFixed(2) }}</span></p>
-          <p><strong>Weekly Salary:</strong> <span class="final-value">${{ weeklySalary.toFixed(2) }}</span></p>
-          <p><strong>Daily Salary:</strong> <span class="final-value">${{ dailySalary.toFixed(2) }}</span></p>
-          <p><strong>Hourly Wage:</strong> <span class="final-value">${{ hourlyWage.toFixed(2) }}</span></p>
-        </div>
-      </mat-card-content>
-    </mat-card>
-  </div>
-  <section class="result-section">
-    <mat-expansion-panel class="steps-panel">
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <mat-icon>school</mat-icon>
-          Step-by-Step Calculation
-        </mat-panel-title>
-      </mat-expansion-panel-header>
-
-      <div class="solution-content">
-        <h2>Salary Breakdown Formulas</h2>
-        <p>We use the following formulas to break down your annual salary:</p>
-        <div class="formula-card">
-          <p>Monthly Salary = Annual Salary / 12</p>
-          <p>Biweekly Salary = Annual Salary / (Weeks Worked / 2)</p>
-          <p>Weekly Salary = Annual Salary / Weeks Worked</p>
-          <p>Daily Salary = Weekly Salary / 5</p>
-          <p>Hourly Wage = Weekly Salary / Hours Worked Per Week</p>
-        </div>
-
-        <mat-vertical-stepper>
-          <mat-step>
-            <ng-template matStepLabel>Calculate Monthly Salary</ng-template>
-            <div class="calculation-box">
-              <p>Monthly Salary = {{ salary }} / 12 = {{ monthlySalary.toFixed(2) }}</p>
-            </div>
-          </mat-step>
-
-          <mat-step>
-            <ng-template matStepLabel>Calculate Biweekly Salary</ng-template>
-            <div class="calculation-box">
-              <p>Biweekly Salary = {{ salary }} / ({{ weeksPerYear }} / 2) = {{ biweeklySalary.toFixed(2) }}</p>
-            </div>
-          </mat-step>
-
-          <mat-step>
-            <ng-template matStepLabel>Calculate Weekly Salary</ng-template>
-            <div class="calculation-box">
-              <p>Weekly Salary = {{ salary }} / {{ weeksPerYear }} = {{ weeklySalary.toFixed(2) }}</p>
-            </div>
-          </mat-step>
-
-          <mat-step>
-            <ng-template matStepLabel>Calculate Daily Salary</ng-template>
-            <div class="calculation-box">
-              <p>Daily Salary = {{ weeklySalary.toFixed(2) }} / 5 = {{ dailySalary.toFixed(2) }}</p>
-            </div>
-          </mat-step>
-
-          <mat-step>
-            <ng-template matStepLabel>Calculate Hourly Wage</ng-template>
-            <div class="calculation-box">
-              <p>Hourly Wage = {{ weeklySalary.toFixed(2) }} / {{ hoursPerWeek }} = {{ hourlyWage.toFixed(2) }}</p>
-            </div>
-          </mat-step>
-        </mat-vertical-stepper>
+  <ng-template #result>
+    <div class="mb-4">
+      <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Effective Hourly Rate</div>
+      <div class="mt-1 text-3xl font-extrabold text-sky-600 sm:text-4xl dark:text-sky-400">
+        <app-number-ticker [value]="hourlyWage" prefix="$" [decimals]="2"></app-number-ticker>
+        <span class="text-base font-medium text-slate-500">/hr</span>
       </div>
-    </mat-expansion-panel>
-  </section>
-  <section class="result-section">
-    <mat-expansion-panel class="examples-panel">
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <mat-icon>tips_and_updates</mat-icon>
-          Additional Information
-        </mat-panel-title>
-      </mat-expansion-panel-header>
+    </div>
 
-      <div class="solution-content">
-        <h2>Example Calculations</h2>
-        <p>If you earn $35,000 per year, working 40 hours per week for 52 weeks:</p>
-        <p>Monthly Salary = $2,916.67</p>
-        <p>Biweekly Salary = $1,346.15</p>
-        <p>Weekly Salary = $673.08</p>
-        <p>Daily Salary = $134.62</p>
-        <p>Hourly Wage = $16.83</p>
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Monthly</div>
+        <div class="mt-1 text-sm font-bold">
+          <app-number-ticker [value]="monthlySalary" prefix="$" [decimals]="0"></app-number-ticker>
+        </div>
       </div>
-    </mat-expansion-panel>
-  </section>
-</div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Bi-weekly</div>
+        <div class="mt-1 text-sm font-bold">
+          <app-number-ticker [value]="biweeklySalary" prefix="$" [decimals]="0"></app-number-ticker>
+        </div>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Weekly</div>
+        <div class="mt-1 text-sm font-bold">
+          <app-number-ticker [value]="weeklySalary" prefix="$" [decimals]="0"></app-number-ticker>
+        </div>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Daily</div>
+        <div class="mt-1 text-sm font-bold">
+          <app-number-ticker [value]="dailySalary" prefix="$" [decimals]="0"></app-number-ticker>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #visual>
+    <h3 class="mb-3 text-sm font-semibold">Pay Period Comparison</h3>
+    <app-chart-canvas [config]="chartConfig" [height]="220"></app-chart-canvas>
+  </ng-template>
+
+  <ng-template #steps>
+    <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+      <li>
+        <strong>Total Annual Hours:</strong> {{ weeksPerYear }} × {{ hoursPerWeek }} =
+        <span class="mono-num">{{ weeksPerYear * hoursPerWeek }} hrs</span>
+      </li>
+      <li>
+        <strong>Monthly Pay:</strong> ${{ salary | number }} ÷ 12 =
+        <span class="mono-num">${{ monthlySalary | number: '1.2-2' }}</span>
+      </li>
+      <li>
+        <strong>Hourly Wage:</strong> ${{ weeklySalary | number: '1.2-2' }} ÷ {{ hoursPerWeek }} =
+        <span class="mono-num">${{ hourlyWage | number: '1.2-2' }}/hr</span>
+      </li>
+    </ul>
+  </ng-template>
+</calc-shell>

@@ -1,320 +1,60 @@
-<div class="converter-container">
-  <!-- Header Section -->
-  <h1>Armstrong Number Checker</h1>
-  <p class="description">
-    Check if numbers are Armstrong numbers (narcissistic numbers), generate Armstrong numbers, 
-    and explore number theory. Features step-by-step calculations and bulk processing capabilities.
-  </p>
-
-  <!-- Mode Selection -->
-  <div class="mode-section">
-    <h2>Operation Mode</h2>
-    <div class="mode-chips">
-      <button 
-        mat-chip 
-        [class.selected]="mode === 'check'" 
-        (click)="mode = 'check'; resetResults()"
-        class="mode-chip">
-        Check Number
-      </button>
-      <button 
-        mat-chip 
-        [class.selected]="mode === 'generate'" 
-        (click)="mode = 'generate'; resetResults()"
-        class="mode-chip">
-        Generate Range
-      </button>
-      <button 
-        mat-chip 
-        [class.selected]="mode === 'bulk'" 
-        (click)="mode = 'bulk'; resetResults()"
-        class="mode-chip">
-        Bulk Check
-      </button>
-    </div>
-  </div>
-
-  <!-- Check Mode -->
-  <div *ngIf="mode === 'check'" class="check-section">
-    <h2>Check Single Number</h2>
-    
-    <!-- Quick Preset Buttons -->
-    <div class="preset-buttons">
-      <button mat-raised-button color="primary" 
-              *ngFor="let preset of armstrongPresets" 
-              (click)="checkInput = preset; checkArmstrong()">
-        {{ preset }}
+<calc-shell
+  title="Armstrong Number Studio"
+  subtitle="Verify narcissistic numbers where the sum of k-th digit powers equals the number"
+  icon="auto_awesome"
+  category="Math"
+  methodName="Narcissistic Power Sum"
+  methodComplexity="O(d)"
+  formulaTex="n = \\sum_{i=1}^{d} a_i^d"
+  methodExplanation="Raises each digit of a d-digit integer to the power d and sums them. If the sum equals the original number, it is an Armstrong (narcissistic) number."
+  commonMistake="Always cubing the digits (d=3) even for 4-digit numbers like 1634 (which uses 4th powers)."
+  realWorldExample="153 = 1³ + 5³ + 3³ = 1 + 125 + 27 = 153."
+  [hasResult]="!!result"
+  [errorMessage]="error ?? undefined"
+  [showSteps]="steps.length > 0"
+  (onCalculate)="checkArmstrong()"
+  (onReset)="reset()"
+>
+  <ng-template #shellInput>
+    <div class="mb-4 flex flex-wrap gap-2">
+      <button
+        *ngFor="let p of ['153', '370', '1634', '9474', '123']"
+        type="button"
+        (click)="inputNumber = p; checkArmstrong()"
+        class="mono-num rounded-full border border-slate-200 px-3 py-1 text-xs font-medium hover:border-sky-400 dark:border-slate-700"
+      >
+        {{ p }}
       </button>
     </div>
 
-    <div class="input-section">
-      <mat-form-field appearance="outline">
-        <mat-label>Enter Number to Check</mat-label>
-        <input 
-          matInput 
-          type="number" 
-          [(ngModel)]="checkInput" 
-          (keyup.enter)="checkArmstrong()"
-          placeholder="e.g., 153, 371, 9474">
-        <mat-icon matSuffix>calculate</mat-icon>
-      </mat-form-field>
-      
-      <button 
-        mat-raised-button 
-        color="primary" 
-        (click)="checkArmstrong()"
-        [disabled]="!checkInput">
-        <mat-icon>search</mat-icon>
-        Check Number
-      </button>
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Integer to Check</mat-label>
+      <input matInput type="text" [(ngModel)]="inputNumber" (input)="checkArmstrong()" />
+    </mat-form-field>
+  </ng-template>
+
+  <ng-template #shellResult>
+    <div *ngIf="result" class="space-y-3">
+      <div
+        [class]="
+          result.isArmstrong
+            ? 'rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300'
+            : 'rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60'
+        "
+      >
+        <div class="text-lg font-bold">
+          {{ result.number }} is {{ result.isArmstrong ? 'an Armstrong Number ✓' : 'Not an Armstrong Number' }}
+        </div>
+        <div class="mono-num mt-1 text-xs">Power sum = {{ result.sum }}</div>
+      </div>
     </div>
+  </ng-template>
 
-    <!-- Single Check Results -->
-    <div *ngIf="checkResult" class="result-section fade-in">
-      <mat-card class="result-card">
-        <mat-card-header>
-          <mat-card-title>
-            <mat-icon [style.color]="checkResult.isArmstrong ? 'green' : 'red'">
-              {{ checkResult.isArmstrong ? 'check_circle' : 'cancel' }}
-            </mat-icon>
-            {{ checkInput }} {{ checkResult.isArmstrong ? 'is' : 'is not' }} an Armstrong Number
-          </mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
-          <div class="calculation-breakdown">
-            <h3>Step-by-Step Calculation:</h3>
-            <div class="formula-box">
-              <strong>Digits:</strong> {{ checkResult.calculation.digits.join(', ') }}
-            </div>
-            <div class="calculation-box">
-              <strong>Number of digits:</strong> {{ checkResult.calculation.digitCount }}
-            </div>
-            <div class="calculation-box">
-              <strong>Calculation:</strong> {{ checkResult.calculation.formula }}
-            </div>
-            <div class="calculation-box">
-              <strong>Sum:</strong> {{ checkResult.calculation.sum }}
-            </div>
-            <div class="result-formula">
-              {{ checkResult.calculation.sum }} {{ checkResult.isArmstrong ? '=' : '≠' }} {{ checkInput }}
-            </div>
-          </div>
-          
-          <div *ngIf="checkResult.isArmstrong" class="armstrong-info">
-            <mat-divider></mat-divider>
-            <h3>Armstrong Number Properties:</h3>
-            <ul>
-              <li>Also known as a narcissistic number or pluperfect digital invariant</li>
-              <li>Sum of its digits raised to the power of digit count equals itself</li>
-              <li *ngIf="checkResult.calculation.digitCount === 3">This is a 3-digit Armstrong number (also called a pluperfect number)</li>
-              <li *ngIf="checkResult.calculation.digitCount === 4">This is a 4-digit Armstrong number</li>
-              <li *ngIf="checkResult.calculation.digitCount > 4">This is a {{ checkResult.calculation.digitCount }}-digit Armstrong number</li>
-            </ul>
-          </div>
-        </mat-card-content>
-      </mat-card>
-    </div>
-  </div>
-
-  <!-- Generate Mode -->
-  <div *ngIf="mode === 'generate'" class="generate-section">
-    <h2>Generate Armstrong Numbers</h2>
-    
-    <div class="input-section">
-      <mat-form-field appearance="outline">
-        <mat-label>Digit Count</mat-label>
-        <mat-select [(ngModel)]="digitCount">
-          <mat-option value="1">1 digit</mat-option>
-          <mat-option value="2">2 digits</mat-option>
-          <mat-option value="3">3 digits</mat-option>
-          <mat-option value="4">4 digits</mat-option>
-          <mat-option value="5">5 digits</mat-option>
-        </mat-select>
-        <mat-icon matSuffix>filter_list</mat-icon>
-      </mat-form-field>
-      
-      <button 
-        mat-raised-button 
-        color="primary" 
-        (click)="generateArmstrong()"
-        [disabled]="!digitCount">
-        <mat-icon>auto_awesome</mat-icon>
-        Generate
-      </button>
-    </div>
-
-    <!-- Generation Results -->
-    <div *ngIf="generatedNumbers.length > 0" class="result-section fade-in">
-      <mat-card class="result-card">
-        <mat-card-header>
-          <mat-card-title>
-            <mat-icon>list</mat-icon>
-            {{ digitCount }}-digit Armstrong Numbers
-          </mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
-          <div class="generated-list">
-            <div 
-              *ngFor="let num of generatedNumbers" 
-              class="generated-item"
-              (click)="checkInput = num; mode = 'check'; checkArmstrong()">
-              <span class="number">{{ num }}</span>
-              <mat-icon class="click-icon">touch_app</mat-icon>
-            </div>
-          </div>
-          
-          <mat-divider></mat-divider>
-          
-          <div class="generation-info">
-            <p><strong>Total found:</strong> {{ generatedNumbers.length }} Armstrong numbers</p>
-            <p class="hint">💡 Click any number to see detailed calculation</p>
-          </div>
-        </mat-card-content>
-      </mat-card>
-    </div>
-  </div>
-
-  <!-- Bulk Mode -->
-  <div *ngIf="mode === 'bulk'" class="bulk-section">
-    <h2>Bulk Number Check</h2>
-    
-    <div class="input-section">
-      <mat-form-field appearance="outline">
-        <mat-label>Numbers (comma-separated)</mat-label>
-        <textarea 
-          matInput 
-          [(ngModel)]="bulkInput" 
-          rows="4"
-          placeholder="153, 371, 407, 1634, 8208, 9474">
-        </textarea>
-        <mat-icon matSuffix>format_list_numbered</mat-icon>
-      </mat-form-field>
-      
-      <button 
-        mat-raised-button 
-        color="primary" 
-        (click)="processBulkNumbers()"
-        [disabled]="!bulkInput.trim()">
-        <mat-icon>playlist_add_check</mat-icon>
-        Check All
-      </button>
-    </div>
-
-    <!-- Bulk Results -->
-    <div *ngIf="bulkResults.length > 0" class="result-section fade-in">
-      <mat-card class="result-card">
-        <mat-card-header>
-          <mat-card-title>
-            <mat-icon>assessment</mat-icon>
-            Bulk Check Results
-          </mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
-          <!-- Summary Stats -->
-          <div class="bulk-summary">
-            <div class="stat-item">
-              <span class="stat-number">{{ getArmstrongCount() }}</span>
-              <span class="stat-label">Armstrong Numbers</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-number">{{ getNonArmstrongCount() }}</span>
-              <span class="stat-label">Regular Numbers</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-number">{{ bulkResults.length }}</span>
-              <span class="stat-label">Total Checked</span>
-            </div>
-          </div>
-
-          <mat-divider></mat-divider>
-
-          <!-- Detailed Results -->
-          <div class="bulk-results-list">
-            <h3>Armstrong Numbers Found:</h3>
-            <div class="armstrong-list">
-              <ng-container *ngFor="let result of bulkResults">
-                <div 
-                  *ngIf="result.isArmstrong"
-                  class="bulk-result-item armstrong"
-                  (click)="checkInput = result.number; mode = 'check'; checkArmstrong()">
-                  <mat-icon class="result-icon">check_circle</mat-icon>
-                  <span class="number">{{ result.number }}</span>
-                  <span class="digits">({{ result.calculation.digitCount }} digits)</span>
-                  <mat-icon class="click-icon">visibility</mat-icon>
-                </div>
-              </ng-container>
-            </div>
-
-            <h3 *ngIf="getNonArmstrongCount() > 0">Non-Armstrong Numbers:</h3>
-            <div class="non-armstrong-list" *ngIf="getNonArmstrongCount() > 0">
-              <ng-container *ngFor="let result of bulkResults">
-                <div 
-                  *ngIf="!result.isArmstrong"
-                  class="bulk-result-item non-armstrong"
-                  (click)="checkInput = result.number; mode = 'check'; checkArmstrong()">
-                  <mat-icon class="result-icon">cancel</mat-icon>
-                  <span class="number">{{ result.number }}</span>
-                  <span class="sum">Sum: {{ result.calculation.sum }}</span>
-                  <mat-icon class="click-icon">visibility</mat-icon>
-                </div>
-              </ng-container>
-            </div>
-          </div>
-
-          <!-- Export Options -->
-          <div class="export-section">
-            <button mat-stroked-button (click)="exportResults('txt')">
-              <mat-icon>download</mat-icon>
-              Export as Text
-            </button>
-            <button mat-stroked-button (click)="exportResults('csv')">
-              <mat-icon>table_chart</mat-icon>
-              Export as CSV
-            </button>
-          </div>
-        </mat-card-content>
-      </mat-card>
-    </div>
-  </div>
-
-  <!-- Educational Information -->
-  <mat-expansion-panel class="info-panel">
-    <mat-expansion-panel-header>
-      <mat-panel-title>
-        <mat-icon>school</mat-icon>
-        About Armstrong Numbers
-      </mat-panel-title>
-    </mat-expansion-panel-header>
-    
-    <div class="educational-content">
-      <h3>What are Armstrong Numbers?</h3>
-      <p>
-        An Armstrong number (also called narcissistic number) is a number that equals 
-        the sum of its own digits each raised to the power of the number of digits.
-      </p>
-      
-      <h4>Examples:</h4>
-      <ul>
-        <li><strong>153:</strong> 1³ + 5³ + 3³ = 1 + 125 + 27 = 153</li>
-        <li><strong>371:</strong> 3³ + 7³ + 1³ = 27 + 343 + 1 = 371</li>
-        <li><strong>9474:</strong> 9⁴ + 4⁴ + 7⁴ + 4⁴ = 6561 + 256 + 2401 + 256 = 9474</li>
-      </ul>
-      
-      <h4>Properties:</h4>
-      <ul>
-        <li>All single-digit numbers (0-9) are Armstrong numbers</li>
-        <li>No 2-digit Armstrong numbers exist</li>
-        <li>There are only 4 three-digit Armstrong numbers: 153, 371, 407, 371</li>
-        <li>There are only 3 four-digit Armstrong numbers: 1634, 8208, 9474</li>
-      </ul>
-      
-      <h4>Applications:</h4>
-      <ul>
-        <li>Number theory and recreational mathematics</li>
-        <li>Algorithm design and programming exercises</li>
-        <li>Pattern recognition in mathematical sequences</li>
-        <li>Digital root and digit sum studies</li>
-      </ul>
-    </div>
-  </mat-expansion-panel>
-</div>
+  <ng-template #shellSteps>
+    <ul class="space-y-1 text-xs text-slate-600 dark:text-slate-300">
+      <li *ngFor="let s of steps">
+        <strong>{{ s.title }}:</strong> <span class="mono-num">{{ s.result }}</span>
+      </li>
+    </ul>
+  </ng-template>
+</calc-shell>

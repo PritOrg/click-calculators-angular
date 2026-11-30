@@ -1,0 +1,117 @@
+<calc-shell
+  title="Unit Price Calculator"
+  subtitle="Compare price per unit across multiple products to find best value"
+  icon="shopping_cart"
+  category="Shopping"
+  [methodName]="methodName"
+  [methodComplexity]="methodComplexity"
+  [formulaTex]="formulaTex"
+  [substitutedTex]="substitutedTex"
+  [methodExplanation]="methodExplanation"
+  [commonMistake]="commonMistake"
+  [realWorldExample]="realWorldExample"
+  [copyText]="copyText"
+  [shareUrl]="shareUrl"
+  [hasResult]="hasResult"
+  [errorMessage]="errorMessage"
+  (onCalculate)="calculate()"
+  (onReset)="reset()"
+>
+  <ng-template #input>
+    <div class="mb-4">
+      <div class="space-y-4">
+        <div *ngFor="let p of products; let i = index" class="bg-slate-50 p-3 rounded-lg dark:bg-slate-800/60">
+          <div class="flex justify-between items-start mb-2">
+            <mat-form-field appearance="outline" class="w-1/3">
+              <mat-label>Product Name</mat-label>
+              <input matInput [(ngModel)]="p.name" (input)="onInputChange()" />
+            </mat-form-field>
+            <button
+              *ngIf="products.length > 1"
+              type="button"
+              (click)="removeProduct(i)"
+              class="text-slate-400 hover:text-rose-500"
+              aria-label="Remove product"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <div class="mb-1 text-xs font-medium text-slate-500">Price</div>
+              <mat-form-field appearance="outline" class="w-full">
+                <input matInput type="number" [(ngModel)]="p.price" (input)="onInputChange()" />
+              </mat-form-field>
+            </div>
+            <div>
+              <div class="mb-1 text-xs font-medium text-slate-500">Quantity</div>
+              <mat-form-field appearance="outline" class="w-full">
+                <input matInput type="number" [(ngModel)]="p.quantity" (input)="onInputChange()" />
+              </mat-form-field>
+            </div>
+            <div>
+              <div class="mb-1 text-xs font-medium text-slate-500">Unit</div>
+              <mat-form-field appearance="outline" class="w-full">
+                <mat-select [(ngModel)]="p.unit" (selectionChange)="onInputChange()">
+                  <mat-option *ngFor="let u of units" [value]="u.value">{{ u.label }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+          <div class="mt-1 text-xs text-slate-600 dark:text-slate-400">
+            Unit Price: <span class="font-bold">{{ formatCurrency(p.unitPrice) }}/{{ p.unit }}</span>
+            <span *ngIf="p.bestValue" class="ml-2 text-emerald-600 dark:text-emerald-400 font-bold">✓ BEST VALUE</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          (click)="addProduct()"
+          class="w-full border border-dashed border-slate-400 rounded-lg px-4 py-2 text-sm text-slate-600 dark:border-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+        >
+          <mat-icon style="margin-right: 0.5rem">add</mat-icon> Add Product
+        </button>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #resultTpl>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div
+        *ngFor="let p of products"
+        class="rounded-xl p-4 [class]:[p.bestValue?'bg-emerald-50 dark:bg-emerald-950/30':'bg-slate-50 dark:bg-slate-800/60']"
+      >
+        <div class="flex justify-between items-start mb-2">
+          <div class="font-semibold text-slate-600 dark:text-slate-300">{{ p.name }}</div>
+          <span
+            *ngIf="p.bestValue"
+            class="text-xs bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 px-2 py-0.5 rounded"
+            >Best Value</span
+          >
+        </div>
+        <div class="text-2xl font-bold text-slate-600 dark:text-slate-300 mt-1">
+          {{ formatCurrency(p.unitPrice) }} / {{ p.unit }}
+        </div>
+        <div class="text-xs text-slate-500 mt-2">{{ formatCurrency(p.price) }} for {{ p.quantity }} {{ p.unit }}</div>
+      </div>
+    </div>
+
+    <div *ngIf="bestProduct" class="mt-4 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
+      <div class="text-xs text-slate-500 mb-1">Best Value</div>
+      <div class="text-sm font-bold text-slate-600 dark:text-slate-300">
+        {{ bestProduct.name }} at {{ formatCurrency(bestProduct.unitPrice) }}/{{ bestProduct.unit }}
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #steps>
+    <ol class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+      <li *ngFor="let p of products">
+        <strong>{{ p.name }}:</strong>
+        <span class="mono-num">{{ formatCurrency(p.price) }}</span> ÷ <span class="mono-num">{{ p.quantity }}</span>
+        {{ p.unit }} = <span class="mono-num">{{ formatCurrency(p.unitPrice) }}</span> / {{ p.unit }}
+        <span *ngIf="p.bestValue" class="ml-2 text-emerald-600 dark:text-emerald-400 font-bold">✓ Best Value</span>
+      </li>
+    </ol>
+  </ng-template>
+</calc-shell>

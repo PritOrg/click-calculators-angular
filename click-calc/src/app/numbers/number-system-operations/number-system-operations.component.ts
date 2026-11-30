@@ -3,18 +3,16 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'app-number-system-operations',
   standalone: false,
-
   templateUrl: './number-system-operations.component.html',
   styleUrl: './number-system-operations.component.css',
 })
 export class NumberSystemOperationsComponent {
-  number1: string = '1010';
-  number2: string = '1010';
+  number1 = '1010';
+  number2 = '1010';
   base: number | 'custom' = 2;
   customBase: number | null = null;
-  operation: string = 'add';
+  operation = 'add';
   result: string | null = null;
-
 
   availableBases = [
     { value: 2, label: 'Binary (Base 2)' },
@@ -31,11 +29,23 @@ export class NumberSystemOperationsComponent {
     { value: 'divide', label: 'Division (÷)' },
   ];
 
+  private readonly digits = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
   constructor() {
     this.performOperation();
   }
 
-  performOperation() {
+  private isValidForBase(value: string, base: number): boolean {
+    const unsigned = value.startsWith('-') ? value.slice(1) : value;
+    if (!unsigned) return false;
+    const allowed = this.digits.slice(0, base);
+    return unsigned
+      .toUpperCase()
+      .split('')
+      .every((ch) => allowed.includes(ch));
+  }
+
+  performOperation(): void {
     if (!this.number1 || !this.number2) {
       this.result = null;
       return;
@@ -43,46 +53,47 @@ export class NumberSystemOperationsComponent {
 
     const cleanNum1 = this.number1.replace(/\s+/g, '');
     const cleanNum2 = this.number2.replace(/\s+/g, '');
-
-    let actualBase = this.base === 'custom' ? this.customBase : this.base;
+    const actualBase = this.base === 'custom' ? this.customBase : this.base;
 
     if (!actualBase || actualBase < 2 || actualBase > 36) {
       this.result = 'Invalid Base';
       return;
     }
 
-    try {
-      // Converting numbers to decimal
-      let num1 = parseInt(cleanNum1, actualBase);
-      let num2 = parseInt(cleanNum2, actualBase);
-      let output: number;
+    if (!this.isValidForBase(cleanNum1, actualBase) || !this.isValidForBase(cleanNum2, actualBase)) {
+      this.result = `Invalid digit for Base ${actualBase}`;
+      return;
+    }
 
-      switch (this.operation) {
-        case 'add':
-          output = num1 + num2;
-          break;
-        case 'subtract':
-          output = num1 - num2;
-          break;
-        case 'multiply':
-          output = num1 * num2;
-          break;
-        case 'divide':
-          if (num2 === 0) {
-            this.result = 'Cannot divide by zero';
-            return;
-          }
-          output = Math.floor(num1 / num2);
-          break;
-        default:
-          this.result = 'Invalid Operation';
+    const num1 = parseInt(cleanNum1, actualBase);
+    const num2 = parseInt(cleanNum2, actualBase);
+
+    switch (this.operation) {
+      case 'add':
+        this.result = (num1 + num2).toString(actualBase).toUpperCase();
+        break;
+      case 'subtract':
+        this.result = (num1 - num2).toString(actualBase).toUpperCase();
+        break;
+      case 'multiply':
+        this.result = (num1 * num2).toString(actualBase).toUpperCase();
+        break;
+      case 'divide': {
+        if (num2 === 0) {
+          this.result = 'Cannot divide by zero';
           return;
+        }
+        const quotient = Math.trunc(num1 / num2)
+          .toString(actualBase)
+          .toUpperCase();
+        const rem = Math.abs(num1 % num2)
+          .toString(actualBase)
+          .toUpperCase();
+        this.result = rem === '0' ? quotient : `${quotient} (R ${rem})`;
+        break;
       }
-
-      // Converting result back to selected base
-      this.result = output.toString(actualBase).toUpperCase();
-    } catch (error) {
-      this.result = 'Invalid Input';
+      default:
+        this.result = 'Invalid Operation';
     }
   }
 }

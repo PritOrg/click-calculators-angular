@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ChartConfiguration } from 'chart.js/auto';
 import { ValidationService } from '../../shared/services/validation.service';
 import { PrimeNumberService, PrimeNumberInput, PrimeNumberResult } from '../../services/prime-number.service';
 import { CalculationStep } from '../../shared/interfaces/calculator-interfaces';
@@ -10,33 +11,35 @@ import { CalculationStep } from '../../shared/interfaces/calculator-interfaces';
   styleUrl: './prime-number-generator.component.css',
 })
 export class PrimeNumberGeneratorComponent implements OnInit {
-  // Input properties
-  startRange: number = 1;
-  endRange: number = 100;
-  showCount: boolean = true;
-  showDensity: boolean = true;
-  showGaps: boolean = false;
+  startRange = 1;
+  endRange = 100;
+  showCount = true;
+  showDensity = true;
+  showGaps = true;
 
-  // Output properties
   result: PrimeNumberResult | null = null;
-  isCalculating: boolean = false;
+  isCalculating = false;
   error: string | null = null;
   steps: CalculationStep[] = [];
 
-  // UI properties
   maxRange = 1000000;
   minRange = 1;
+
+  chartConfig?: ChartConfiguration;
+  readonly formulaTex = '\\pi(n) \\approx \\frac{n}{\\ln(n)}';
+  substitutedTex = '';
+  copyText = '';
 
   constructor(
     private validationService: ValidationService,
     private primeService: PrimeNumberService
   ) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.generatePrimes();
   }
 
-  generatePrimes() {
+  generatePrimes(): void {
     this.error = null;
     this.isCalculating = true;
 
@@ -51,87 +54,64 @@ export class PrimeNumberGeneratorComponent implements OnInit {
 
         const validation = this.primeService.validate(input);
         if (!validation.valid) {
-          throw new Error(validation.error!);
+          throw new Error(validation.error || 'Invalid range');
         }
 
         this.result = this.primeService.calculate(input);
         this.steps = this.primeService.getSteps(input, this.result);
+        this.buildChart();
 
-        this.validationService.showSuccess(
-          `Found ${this.result.totalCount} prime numbers!`
-        );
-      } catch (err: any) {
-        this.error = err.message;
+        const approx = this.endRange > 2 ? Math.round(this.endRange / Math.log(this.endRange)) : 0;
+        this.substitutedTex = `\\pi(${this.endRange}) \\approx \\frac{${this.endRange}}{\\ln(${this.endRange})} \\approx ${approx}, \\quad \\text{Actual} = ${this.result.totalCount}`;
+        this.copyText = this.result.primes.slice(0, 200).join(', ');
+      } catch (err: unknown) {
+        this.error = (err as Error)?.message || 'Calculation failed';
         this.result = null;
-        this.validationService.showError(err.message);
       } finally {
         this.isCalculating = false;
       }
-    }, 100);
+    }, 30);
   }
 
-  onInputChange() {
+  private buildChart(): void {
+    if (!this.result || this.result.primes.length < 2) {
+      this.chartConfig = undefined;
+      return;
+    }
+    const primes = this.result.primes.slice(0, 80);
+    const labels: string[] = [];
+    const gaps: number[] = [];
+    for (let i = 1; i < primes.length; i++) {
+      labels.push(`${primes[i - 1]}→${primes[i]}`);
+      gaps.push(primes[i] - primes[i - 1]);
+    }
+    this.chartConfig = {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'Prime Gap (pᵢ₊₁ − pᵢ)',
+            data: gaps,
+            backgroundColor: '#0ea5e9',
+            borderRadius: 4,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+      },
+    };
+  }
+
+  onInputChange(): void {
     this.error = null;
     this.generatePrimes();
   }
 
-  reset() {
-    this.startRange = 1;
-    this.endRange = 100;
-    this.showCount = true;
-    this.showDensity = true;
-    this.showGaps = false;
-    this.error = null;
-    this.result = null;
-    this.steps = [];
-    this.validationService.showSuccess('Calculator reset successfully');
-    this.generatePrimes();
-  }
-
-  async copyPrimes() {
-    if (!this.result || this.result.primes.length === 0) {
-      this.validationService.showError('No primes to copy');
-      return;
-    }
-
-    try {
-      const primesText = this.result.primes.join(', ');
-      await navigator.clipboard.writeText(primesText);
-      this.validationService.showSuccess('Primes copied to clipboard!');
-    } catch (error) {
-      this.validationService.showError('Failed to copy to clipboard');
-    }
-  }
-
-  exportCSV() {
-    if (!this.result || this.result.primes.length === 0) {
-      this.validationService.showError('No data to export');
-      return;
-    }
-
-    const csvData = [
-      ['Index', 'Prime Number', 'Gap (from previous)'],
-      ...this.result.primes.map((prime, index) => [
-        (index + 1).toString(),
-        prime.toString(),
-        index > 0 ? (prime - this.result!.primes[index - 1]).toString() : '0',
-      ])
-    ]
-      .map((row) => row.join(','))
-      .join('\n');
-
-    const blob = new Blob([csvData], { type: 'text/csv' });
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `primes_${this.startRange}_to_${this.endRange}.csv`;
-    link.click();
-    window.URL.revokeObjectURL(url);
-
-    this.validationService.showSuccess('CSV exported successfully!');
-  }
-
-  setPreset(preset: string) {
+  setPreset(preset: 'small' | 'medium' | 'large' | 'first-100-primes'): void {
     switch (preset) {
       case 'small':
         this.startRange = 1;
@@ -146,18 +126,35 @@ export class PrimeNumberGeneratorComponent implements OnInit {
         this.endRange = 10000;
         break;
       case 'first-100-primes':
-        this.startRange = 1;
+        this.startRange = 2;
         this.endRange = 541;
         break;
     }
     this.generatePrimes();
   }
 
-  checkSinglePrime(number: number): boolean {
-    return this.primeService.checkSinglePrime(number);
+  get sieveGridNumbers(): number[] {
+    const start = Math.max(2, this.startRange);
+    const end = Math.min(this.endRange, start + 200);
+    const nums: number[] = [];
+    for (let i = start; i <= end; i++) {
+      nums.push(i);
+    }
+    return nums;
   }
 
-  nextPrime(number: number): number {
-    return this.primeService.nextPrime(number);
+  isPrimeInResult(n: number): boolean {
+    return this.result?.primes.includes(n) ?? false;
+  }
+
+  reset(): void {
+    this.startRange = 1;
+    this.endRange = 100;
+    this.showCount = true;
+    this.showDensity = true;
+    this.showGaps = true;
+    this.error = null;
+    this.validationService.showSuccess('Calculator reset');
+    this.generatePrimes();
   }
 }

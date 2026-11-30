@@ -1,80 +1,45 @@
-<div class="converter-container fade-in">
-    <div class="calculator-header">
-        <h1>LCM & GCD Calculator</h1>
-        <div class="description">
-            <mat-icon>calculate</mat-icon>
-            <span>Find the Least Common Multiple (LCM) and Greatest Common Divisor (GCD) of numbers.</span>
+<calc-shell
+  title="LCM & GCD Studio"
+  subtitle="Compute Greatest Common Divisor & Least Common Multiple with BigInt precision"
+  icon="hub"
+  category="Math"
+  methodName="Euclidean Algorithm"
+  methodComplexity="O(log min(a,b))"
+  formulaTex="\\text{LCM}(a, b) = \\frac{|a \\cdot b|}{\\gcd(a, b)}"
+  methodExplanation="Euclid's algorithm repeatedly replaces (a, b) with (b, a mod b) until remainder 0. BigInt prevents integer overflow when multiplying large inputs."
+  commonMistake="Multiplying a × b first in standard 53-bit JS numbers, which overflows before dividing by GCD."
+  realWorldExample="LCM(12, 18) = 36 — two buses arriving every 12 and 18 minutes align every 36 minutes."
+  [hasResult]="gcd !== null && lcm !== null"
+  [showSteps]="gcdSteps.length > 0 || lcmSteps.length > 0"
+  (onCalculate)="calculateLCMGCD()"
+  (onReset)="numbersInput = '18, 12'; calculateLCMGCD()"
+>
+  <ng-template #shellInput>
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Comma-separated integers</mat-label>
+      <input matInput type="text" [(ngModel)]="numbersInput" (input)="calculateLCMGCD()" />
+    </mat-form-field>
+  </ng-template>
+
+  <ng-template #shellResult>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="rounded-xl bg-sky-50 p-4 dark:bg-sky-950/30">
+        <div class="text-xs font-semibold uppercase text-sky-700 dark:text-sky-300">GCD</div>
+        <div class="mono-num mt-1 break-all text-2xl font-extrabold text-sky-600 dark:text-sky-400">{{ gcd }}</div>
+      </div>
+      <div class="rounded-xl bg-emerald-50 p-4 dark:bg-emerald-950/30">
+        <div class="text-xs font-semibold uppercase text-emerald-700 dark:text-emerald-300">LCM</div>
+        <div class="mono-num mt-1 break-all text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+          {{ lcm }}
         </div>
+      </div>
     </div>
+  </ng-template>
 
-    <!-- Input Section -->
-    <div class="input-section">
-        <mat-form-field appearance="outline" class="input-field">
-            <mat-label>Enter Numbers (comma-separated)</mat-label>
-            <mat-icon matPrefix>123</mat-icon>
-            <input matInput [(ngModel)]="numbersInput" (input)="calculateLCMGCD()" placeholder="e.g., 12, 18, 24" />
-        </mat-form-field>
-    </div>
-
-    <!-- Result Section -->
-    <div *ngIf="lcm !== null || gcd !== null" class="result-section">
-        <mat-card class="result-card">
-            <mat-card-header>
-                <mat-icon>check_circle</mat-icon>
-                <mat-card-title>Results</mat-card-title>
-            </mat-card-header>
-            <mat-card-content>
-                <section class="result-formula">
-                    <p><strong>LCM (Least Common Multiple):</strong> <span class="final-value">&nbsp;{{ lcm }}</span>
-                    </p>
-                    <p><strong>GCD (Greatest Common Divisor):</strong> <span class="final-value">&nbsp;{{ gcd }}</span>
-                    </p>
-                </section>
-            </mat-card-content>
-        </mat-card>
-    </div>
-
-    <!-- Steps Section -->
-    <section class="steps-panel" *ngIf="gcdSteps.length > 0 || lcmSteps.length > 0">
-        <mat-expansion-panel class="steps-panel fade-in mb-4">
-            <mat-expansion-panel-header>
-                <mat-panel-title>
-                    <mat-icon>lightbulb</mat-icon>
-                    Step-by-Step Calculation
-                </mat-panel-title>
-            </mat-expansion-panel-header>
-            <section  class="steps-panel">
-                <mat-vertical-stepper class="scientific-stepper" linear="false">
-                    <!-- GCD Steps -->
-                    <mat-step *ngFor="let step of gcdSteps; let i = index">
-                        <ng-template matStepLabel>Step {{ i + 1 }}: GCD Calculation</ng-template>
-                        <div class="calculation-box">
-                            <p>{{ step }}</p>
-                        </div>
-                    </mat-step>
-
-                    <!-- LCM Steps -->
-                    <mat-step *ngFor="let step of lcmSteps; let i = index">
-                        <ng-template matStepLabel>Step {{ i + 1 + gcdSteps.length }}: LCM Calculation</ng-template>
-                        <div class="calculation-box">
-                            <p>{{ step }}</p>
-                        </div>
-                    </mat-step>
-                </mat-vertical-stepper>
-            </section>
-        </mat-expansion-panel>
-    </section>
-     <!-- How It Works Section -->
-     <section class="information-section fade-in mt-3">
-        <h2>📌 How It Works</h2>
-        <div class="formula-box">
-            <p>
-                Enter multiple numbers separated by commas (e.g., 12, 18, 24). This calculator will:
-            </p>
-            <ul>
-                <li><strong>LCM:</strong> Finds the smallest number that is a multiple of all entered numbers.</li>
-                <li><strong>GCD:</strong> Finds the largest number that divides all entered numbers.</li>
-            </ul>
-        </div>
-    </section>
-</div>
+  <ng-template #shellSteps>
+    <ul class="space-y-1 text-xs text-slate-600 dark:text-slate-300">
+      <li *ngFor="let s of gcdSteps" class="mono-num">{{ s }}</li>
+      <li *ngFor="let s of lcmSteps" class="mono-num">{{ s }}</li>
+    </ul>
+  </ng-template>
+</calc-shell>

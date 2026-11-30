@@ -4,8 +4,7 @@ import { evaluate } from 'mathjs';
   selector: 'app-complementary-angle',
   templateUrl: './complementary-angle.component.html',
   styleUrls: ['./complementary-angle.component.css'],
-  standalone:false
-
+  standalone: false,
 })
 export class ComplementaryAngleComponent {
   angleInput: string = '45';
@@ -21,7 +20,7 @@ export class ComplementaryAngleComponent {
   labelX: number = 0;
   labelY: number = 0;
 
-  ngOnInit(){
+  ngOnInit() {
     this.calculateComplementaryAngle();
   }
   calculateComplementaryAngle() {
@@ -30,9 +29,9 @@ export class ComplementaryAngleComponent {
     // Convert pi notation (e.g., pi/3) to numeric radians if unit is radians
     if (this.unit === 'radians' && this.angleInput.includes('pi')) {
       // Safely handle 'pi' input, using Math.PI directly
-      angle = this.angleInput.replace(/pi/g, 'Math.PI').includes('/') ?
-        evaluate(this.angleInput.replace('pi', 'Math.PI')) :
-        parseFloat(this.angleInput.replace('pi', 'Math.PI'));
+      angle = this.angleInput.replace(/pi/g, 'Math.PI').includes('/')
+        ? evaluate(this.angleInput.replace('pi', 'Math.PI'))
+        : parseFloat(this.angleInput.replace('pi', 'Math.PI'));
     } else {
       angle = parseFloat(this.angleInput);
     }
@@ -50,8 +49,8 @@ export class ComplementaryAngleComponent {
       this.complementaryAngleDegrees = 90 - angle;
       this.shortAnswer = `The complementary angle of ${angle}° is ${this.complementaryAngleDegrees}°.`;
       this.detailedAnswer = `To find the complement of ${angle}°, we subtract it from 90°:\nComplement = 90° - ${angle}° = ${this.complementaryAngleDegrees}°.`;
-      
-      const radians = this.complementaryAngleDegrees * Math.PI / 180;
+
+      const radians = (this.complementaryAngleDegrees * Math.PI) / 180;
       this.updateCoordinates(radians);
     } else if (this.unit === 'radians') {
       this.complementaryAngleRadians = Math.PI / 2 - angle;

@@ -10,9 +10,8 @@ describe('NumberSystemOperationsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [NumberSystemOperationsComponent],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-    .compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(NumberSystemOperationsComponent);
     component = fixture.componentInstance;

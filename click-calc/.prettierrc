@@ -8,6 +8,5 @@
   "arrowParens": "always",
   "semi": true,
   "htmlWhitespaceSensitivity": "css",
-  "endOfLine": "lf",
-  "plugins": ["prettier-plugin-organize-imports"]
+  "endOfLine": "lf"
 }

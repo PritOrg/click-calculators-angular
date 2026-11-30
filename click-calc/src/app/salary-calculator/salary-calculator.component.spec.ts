@@ -10,9 +10,8 @@ describe('SalaryCalculatorComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SalaryCalculatorComponent],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-    .compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(SalaryCalculatorComponent);
     component = fixture.componentInstance;

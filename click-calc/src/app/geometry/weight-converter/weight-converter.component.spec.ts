@@ -10,9 +10,8 @@ describe('WeightConverterComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [WeightConverterComponent],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-    .compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(WeightConverterComponent);
     component = fixture.componentInstance;

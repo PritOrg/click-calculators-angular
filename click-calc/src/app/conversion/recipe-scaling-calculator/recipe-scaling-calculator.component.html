@@ -1,0 +1,145 @@
+<calc-shell
+  title="Recipe Scaling Calculator"
+  subtitle="Scale ingredient quantities up or down based on servings"
+  icon="restaurant"
+  category="Cooking"
+  [methodName]="methodName"
+  [methodComplexity]="methodComplexity"
+  [formulaTex]="formulaTex"
+  [substitutedTex]="substitutedTex"
+  [methodExplanation]="methodExplanation"
+  [commonMistake]="commonMistake"
+  [realWorldExample]="realWorldExample"
+  [copyText]="copyText"
+  [shareUrl]="shareUrl"
+  [hasResult]="hasResult"
+  [errorMessage]="errorMessage"
+  (onCalculate)="calculate()"
+  (onReset)="reset()"
+>
+  <ng-template #input>
+    <div class="mb-4">
+      <div class="space-y-4">
+        <!-- Ingredient -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Ingredient</span>
+          </div>
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Ingredient Name</mat-label>
+            <input matInput [(ngModel)]="ingredient" (input)="onInputChange()" placeholder="e.g., Flour" />
+          </mat-form-field>
+        </div>
+
+        <!-- Original Amount -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Original Amount</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400"
+              >{{ formatNumber(originalAmount) }} {{ originalUnit }}</span
+            >
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="10000"
+            step="1"
+            [(ngModel)]="originalAmount"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Original amount slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Original Amount</mat-label>
+            <input matInput type="number" [(ngModel)]="originalAmount" (input)="onInputChange()" />
+            <mat-select [(ngModel)]="originalUnit" (selectionChange)="onInputChange()">
+              <mat-option *ngFor="let u of units" [value]="u.value">{{ u.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Original Servings -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Original Servings</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ originalServings }}</span>
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="100"
+            step="1"
+            [(ngModel)]="originalServings"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Original servings slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Original Servings</mat-label>
+            <input matInput type="number" [(ngModel)]="originalServings" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+
+        <!-- Target Servings -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Target Servings</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ targetServings }}</span>
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="100"
+            step="1"
+            [(ngModel)]="targetServings"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Target servings slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Target Servings</mat-label>
+            <input matInput type="number" [(ngModel)]="targetServings" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #resultTpl>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Original</div>
+        <div class="mt-1 text-base font-bold text-slate-600 dark:text-slate-300">
+          {{ formatNumber(originalAmount) }} {{ originalUnit }} for {{ originalServings }} servings
+        </div>
+      </div>
+      <div class="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30">
+        <div class="text-xs text-emerald-700 dark:text-emerald-300">Scaled</div>
+        <div class="mt-1 text-base font-bold text-emerald-700 dark:text-emerald-300">
+          {{ formatNumber(scaledAmount) }} {{ originalUnit }} for {{ targetServings }} servings
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
+      <div class="text-xs text-slate-500 mb-1">Scale Factor</div>
+      <div class="text-sm font-semibold text-slate-600 dark:text-slate-300">{{ scaleFactor.toFixed(2) }}×</div>
+    </div>
+  </ng-template>
+
+  <ng-template #steps>
+    <ol class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+      <li>
+        <strong>1. Scale Factor:</strong>
+        <span class="mono-num">{{ targetServings }}</span> ÷ <span class="mono-num">{{ originalServings }}</span> =
+        <span class="mono-num">{{ scaleFactor.toFixed(2) }}</span>×
+      </li>
+      <li>
+        <strong>2. Scaled Amount:</strong>
+        <span class="mono-num">{{ formatNumber(originalAmount) }}</span> ×
+        <span class="mono-num">{{ scaleFactor.toFixed(2) }}</span> =
+        <span class="mono-num">{{ formatNumber(scaledAmount) }}</span> {{ originalUnit }}
+      </li>
+    </ol>
+  </ng-template>
+</calc-shell>

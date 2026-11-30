@@ -37,6 +37,8 @@
               }
             ],
             "styles": [
+              "node_modules/katex/dist/katex.min.css",
+              "src/tailwind.generated.css",
               "src/styles.css",             
               "src/custom-theme.scss",
               "src/_theme-colors.scss"      
@@ -45,6 +47,11 @@
           },
           "configurations": {
             "production": {
+              "optimization": {
+                "scripts": true,
+                "styles": true,
+                "fonts": false
+              },
               "budgets": [
                 {
                   "type": "initial",

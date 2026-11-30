@@ -10,9 +10,8 @@ describe('DiscountCalculatorComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [DiscountCalculatorComponent],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-    .compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(DiscountCalculatorComponent);
     component = fixture.componentInstance;

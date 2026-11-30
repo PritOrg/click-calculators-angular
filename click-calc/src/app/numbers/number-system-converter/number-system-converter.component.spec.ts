@@ -10,9 +10,8 @@ describe('NumberSystemConverterComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [NumberSystemConverterComponent],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-    .compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(NumberSystemConverterComponent);
     component = fixture.componentInstance;

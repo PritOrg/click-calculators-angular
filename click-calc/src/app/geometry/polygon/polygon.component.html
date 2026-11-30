@@ -1,185 +1,168 @@
-<div class="converter-container fade-in">
-    <div class="calculator-header">
-        <h1>Polygon Calculator</h1>
-        <div class="description">
-            <mat-icon>info</mat-icon>
-            <span>Calculate various properties of a polygon by entering the number of sides and side length.</span>
-        </div>
-    </div>
-
-    <div class="input-section">
-        <mat-form-field appearance="outline">
-            <mat-label>Number of Sides</mat-label>
-            <input matInput type="number" [(ngModel)]="sides" (input)="calculatePolygon()"
-                placeholder="Enter number of sides" min="3" max="1000" />
-            <mat-icon matSuffix>straighten</mat-icon>
-        </mat-form-field>
-    </div>
-
-    <!-- Step 2: Choose property to calculate -->
-    <div class="selection-section">
-        <mat-form-field appearance="outline">
-            <mat-label>Find the Value Of</mat-label>
-            <mat-select [(value)]="findValue" (selectionChange)="calculatePolygon()">
-                <mat-option *ngFor="let output of calculationOptions" [value]="output">
-                    {{ output }}
-                </mat-option>
-            </mat-select>
-        </mat-form-field>
-    </div>
-    <div class="selection-section">
-        <mat-form-field appearance="outline">
-            <mat-label>Solve From</mat-label>
-            <mat-select [(value)]="solveFrom" (selectionChange)="calculatePolygon()">
-                <mat-option *ngFor="let input of calculationOptions" [value]="input">
-                    {{ input }}
-                </mat-option>
-            </mat-select>
-        </mat-form-field>
-    </div>
-    <div class="input-section">
-
-        <mat-form-field appearance="outline">
-            <mat-label>{{ solveFrom | titlecase }}</mat-label>
-            <input matInput type="number" [(ngModel)]="inputValue" (input)="calculatePolygon()"
-                placeholder="Enter side length" (change)="calculatePolygon()"/>
-            <mat-icon matSuffix class="suffix-icon">straighten</mat-icon>
-        </mat-form-field>
-    </div>
-    <div class="input-section">
-
-    <button mat-raised-button color="primary" (click)="calculatePolygon()">
-        <mat-icon>calculate</mat-icon>
-        Convert
+<calc-shell
+  title="Polygon Calculator"
+  subtitle="Solve regular N-gons and inspect their 3D & 2D geometry"
+  icon="hexagon"
+  category="Geometry"
+  methodName="3D + Apothem Solver"
+  methodComplexity="Trigonometric"
+  [formulaTex]="formulaTex"
+  [substitutedTex]="substitutedTex"
+  methodExplanation="Every regular N-gon decomposes into N congruent isosceles triangles meeting at the center. Using the central angle 2π/N, any single metric (side, perimeter, area, apothem, or circumradius) uniquely determines all others."
+  [copyText]="copyText"
+  [hasResult]="isCalculated"
+  [errorMessage]="errorMessage"
+  [showSteps]="isCalculated"
+  (onCalculate)="calculatePolygon()"
+  (onReset)="reset()"
+>
+  <ng-template #input>
+    <div class="mb-4 flex flex-wrap gap-2">
+      <button
+        *ngFor="
+          let p of [
+            { n: 3, l: 'Triangle' },
+            { n: 4, l: 'Square' },
+            { n: 5, l: 'Pentagon' },
+            { n: 6, l: 'Hexagon' },
+            { n: 8, l: 'Octagon' },
+          ]
+        "
+        type="button"
+        (click)="applyPreset(p.n)"
+        [class]="
+          sides === p.n
+            ? 'rounded-full bg-sky-600 px-3 py-1 text-xs font-semibold text-white'
+            : 'rounded-full border border-slate-200 px-3 py-1 text-xs font-medium dark:border-slate-700'
+        "
+      >
+        {{ p.l }} ({{ p.n }})
       </button>
-      </div>
-    <div class="results-section" *ngIf="isCalculated">
-        <mat-card class="result-card">
-            <mat-card-header>
-                <mat-icon>check_circle</mat-icon>
-                <mat-card-title>Results</mat-card-title>
-            </mat-card-header>
-            <mat-card-content>
-                <div class="result-formula">
-                    <p>
-                       {{ findValue }} of  {{ solveFrom }} {{ inputValue }} is:
-                        <span class="final-value">{{ getResult(findValue) | number: '1.2-2' }}</span>
-                      </p>
-                    <p><strong>Area:</strong> <span class="final-value">{{ area | number: '1.2-2' }}</span></p>
-                    <p><strong>Perimeter:</strong> <span class="final-value">{{ perimeter | number: '1.2-2' }}</span>
-                    </p>
-                    <p><strong>Circumradius:</strong> <span class="final-value">{{ circumradius | number: '1.2-2'
-                            }}</span>
-                    </p>
-                    <p><strong>Apothem:</strong> <span class="final-value">{{ apothem | number: '1.2-2' }}</span></p>
-                    <p><strong>Inscribed Circle Area:</strong> <span class="final-value">{{ inscribedCircleArea |
-                            number:
-                            '1.2-2' }}</span></p>
-                    <p><strong>Circumscribed Circle Area:</strong> <span class="final-value">{{ circumscribedCircleArea
-                            |
-                            number: '1.2-2' }}</span></p>
-                    <p><strong>Inscribed Circle Circumference:</strong> <span class="final-value">{{
-                            inscribedCircumference
-                            | number: '1.2-2' }}</span></p>
-                </div>
-                
-            </mat-card-content>
-        </mat-card>
-
-        <mat-card class="result-card">
-            <mat-card-header>
-                <mat-icon>auto_graph</mat-icon>
-                <mat-card-title>Polygon Visualization</mat-card-title>
-
-            </mat-card-header>
-            <mat-card-content>
-                <div class="polygon-container  justify-content-center">
-                    <svg width="500" height="500" viewBox="-150 -150 300 300" xmlns="http://www.w3.org/2000/svg"
-                        class="polygon-svg">
-                        <defs>
-                            <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
-                                <path d="M 10 0 L 0 0 0 10" fill="none" stroke="var(--grid-color)" stroke-width="0.5" />
-                            </pattern>
-                        </defs>
-                        <rect x="-150" y="-150" width="300" height="300" fill="url(#grid)" class="grid-background" />
-
-                        <!-- Circumscribed circle -->
-                        <circle cx="0" cy="0" [attr.r]="100" class="circumscribed-circle" stroke-dasharray="5,5" />
-
-                        <!-- Inscribed circle -->
-                        <circle cx="0" cy="0" [attr.r]="100 * apothem/circumradius" class="inscribed-circle"
-                            stroke-dasharray="5,5" />
-
-                        <!-- Polygon -->
-                        <polygon [attr.points]="polygonPoints" class="polygon-shape" />
-
-                        <!-- Center point -->
-                        <circle cx="0" cy="0" r="2" class="center-point" />
-
-                        <!-- Radius line -->
-                        <line x1="0" y1="0" x2="100" y2="0" class="radius-line" />
-
-                        <!-- Apothem line -->
-                        <line x1="0" y1="0" [attr.x2]="100 * apothem/circumradius" y2="0" class="apothem-line" />
-
-                        <!-- Labels -->
-                        <g class="measurement-labels">
-                            <text x="-140" y="-130" class="area-text">
-                                Area: {{area | number:'1.2-2'}}
-                            </text>
-                            <text x="-140" y="-115" class="perimeter-text">
-                                Perimeter: {{perimeter | number:'1.2-2'}}
-                            </text>
-                            <text x="-140" y="-100" class="circumradius-text">
-                                Circumradius: {{circumradius | number:'1.2-2'}}
-                            </text>
-                            <text x="-140" y="-85" class="apothem-text">
-                                Apothem: {{apothem | number:'1.2-2'}}
-                            </text>
-                        </g>
-
-                        <!-- Legend -->
-                        <g transform="translate(-140, 100)" class="legend">
-                            <rect width="10" height="10" class="legend-polygon" />
-                            <text x="15" y="9" class="legend-text">Polygon</text>
-                            <line x1="0" y1="20" x2="10" y2="20" class="legend-radius" />
-                            <text x="15" y="24" class="legend-text">Circumradius</text>
-                            <line x1="0" y1="35" x2="10" y2="35" class="legend-apothem" />
-                            <text x="15" y="39" class="legend-text">Apothem</text>
-                        </g>
-                    </svg>
-                </div>
-            </mat-card-content>
-        </mat-card>
     </div>
 
-    <mat-expansion-panel class="steps-panel">
-        <mat-expansion-panel-header>
-            <mat-panel-title>
-                <mat-icon>lightbulb</mat-icon>
-                View Step-by-Step Solution
-            </mat-panel-title>
-        </mat-expansion-panel-header>
-
-        <div class="solution-content">
-            <h2>Formula and Steps for Calculation</h2>
-
-            <div class="formula-card">
-                <p><strong>Area Formula:</strong> Area = (1/2) × Perimeter × Apothem</p>
-                <p><strong>Perimeter Formula:</strong> Perimeter = Number of Sides × Side Length</p>
-                <p><strong>Circumradius:</strong> Circumradius = Side Length / (2 × sin(π / Number of Sides))</p>
-                <p><strong>Apothem:</strong> Apothem = Side Length / (2 × tan(π / Number of Sides))</p>
-            </div>
-
-            <mat-vertical-stepper>
-                <mat-step *ngFor="let step of steps; let i = index">
-                  <ng-template matStepLabel>Step {{ i + 1 }}</ng-template>
-                  <p>{{ step }}</p>
-                </mat-step>
-              </mat-vertical-stepper>
-              
+    <div class="space-y-4">
+      <div>
+        <div class="mb-1 flex justify-between text-xs font-medium">
+          <span>Number of Sides (n)</span>
+          <span class="mono-num text-sky-600 dark:text-sky-400">{{ sides }}</span>
         </div>
+        <input
+          type="range"
+          min="3"
+          max="24"
+          step="1"
+          [(ngModel)]="sides"
+          (input)="calculatePolygon()"
+          class="w-full accent-sky-500"
+          aria-label="Number of sides slider"
+        />
+        <mat-form-field appearance="outline" class="mt-2 w-full">
+          <mat-label>Number of Sides</mat-label>
+          <input matInput type="number" [(ngModel)]="sides" (input)="calculatePolygon()" min="3" max="1000" />
+        </mat-form-field>
+      </div>
 
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Solve From</mat-label>
+        <mat-select [(value)]="solveFrom" (selectionChange)="calculatePolygon()">
+          <mat-option
+            *ngFor="let option of ['Side Length', 'Perimeter', 'Area', 'Apothem (Inradius)', 'Circumradius']"
+            [value]="option"
+          >
+            {{ option }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
 
-    </mat-expansion-panel>
-</div>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>{{ solveFrom }}</mat-label>
+        <input matInput type="number" [(ngModel)]="inputValue" (input)="calculatePolygon()" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Highlight Metric</mat-label>
+        <mat-select [(value)]="findValue" (selectionChange)="calculatePolygon()">
+          <mat-option *ngFor="let output of calculationOptions" [value]="output">
+            {{ output }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </ng-template>
+
+  <ng-template #result>
+    <div class="mb-4">
+      <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">{{ findValue }}</div>
+      <div class="mt-1 text-3xl font-extrabold text-sky-600 sm:text-4xl dark:text-sky-400">
+        <app-number-ticker [value]="getResult(findValue)" [decimals]="2"></app-number-ticker>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Area</div>
+        <div class="mt-1 text-sm font-bold"><app-number-ticker [value]="area" [decimals]="2"></app-number-ticker></div>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Perimeter</div>
+        <div class="mt-1 text-sm font-bold">
+          <app-number-ticker [value]="perimeter" [decimals]="2"></app-number-ticker>
+        </div>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Side Length</div>
+        <div class="mt-1 text-sm font-bold">
+          <app-number-ticker [value]="sideLength" [decimals]="2"></app-number-ticker>
+        </div>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Circumradius (R)</div>
+        <div class="mt-1 text-sm font-bold">
+          <app-number-ticker [value]="circumradius" [decimals]="2"></app-number-ticker>
+        </div>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Apothem (r)</div>
+        <div class="mt-1 text-sm font-bold">
+          <app-number-ticker [value]="apothem" [decimals]="2"></app-number-ticker>
+        </div>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Inscribed Circle Area</div>
+        <div class="mt-1 text-sm font-bold">
+          <app-number-ticker [value]="inscribedCircleArea" [decimals]="2"></app-number-ticker>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #visual>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <app-three-polygon [sides]="sides"></app-three-polygon>
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-900/40"
+      >
+        <svg width="220" height="220" viewBox="-150 -150 300 300" aria-label="2D regular polygon diagram">
+          <circle cx="0" cy="0" r="100" fill="none" stroke="rgba(14,165,233,0.25)" stroke-dasharray="4 4" />
+          <polygon [attr.points]="polygonPoints" fill="rgba(14,165,233,0.18)" stroke="#0ea5e9" stroke-width="3" />
+        </svg>
+        <span class="mt-1 text-xs text-slate-500">2D Inscribed &amp; Circumscribed View</span>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #steps>
+    <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+      <li>
+        <strong>Interior Angle:</strong>
+        <span class="mono-num">{{ ((sides - 2) * 180) / sides | number: '1.2-2' }}°</span>
+      </li>
+      <li>
+        <strong>Central Angle:</strong> <span class="mono-num">{{ 360 / sides | number: '1.2-2' }}°</span>
+      </li>
+      <li>
+        <strong>Apothem:</strong> <span class="mono-num">{{ apothem | number: '1.3-3' }}</span> |
+        <strong>Circumradius:</strong> <span class="mono-num">{{ circumradius | number: '1.3-3' }}</span>
+      </li>
+    </ul>
+  </ng-template>
+</calc-shell>

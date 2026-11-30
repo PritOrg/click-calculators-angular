@@ -10,9 +10,8 @@ describe('ScientificNotationCalculatorComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ScientificNotationCalculatorComponent],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-    .compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ScientificNotationCalculatorComponent);
     component = fixture.componentInstance;

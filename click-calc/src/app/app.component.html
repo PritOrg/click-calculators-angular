@@ -1,279 +1,121 @@
 <div class="app-wrapper">
-  <!-- Header (Always at top) -->
-  <app-header (menuToggle)="toggleSidenav()"></app-header>
-  
-  <!-- Main Content Row: Sidebar + Content -->
-  <div class="content-row">
-    <!-- Sidebar Overlay -->
-    <div *ngIf="showSidebar" class="sidebar-overlay" [class.active]="sidenavOpen" (click)="toggleSidenav()"></div>
-    
-    <!-- Custom Sidebar -->
-    <nav *ngIf="showSidebar" class="custom-sidebar" [class.open]="sidenavOpen">
-    <div class="sidebar-header">
-      <div class="sidebar-logo">
-        <mat-icon class="sidebar-logo-icon">calculate</mat-icon>
-        <span class="sidebar-logo-text">Click Calc</span>
-      </div>
-      <button class="sidebar-close-btn" (click)="toggleSidenav()">
-        <mat-icon class="close-icon">close</mat-icon>
-      </button>
-    </div>
+  <app-header (menuToggle)="toggleSidenav()" (searchOpen)="openCommandPalette()"></app-header>
 
-    <!-- Search Box -->
-    <div class="sidebar-search">
-      <div class="search-input-wrapper">
-        <mat-icon class="search-icon">search</mat-icon>
-        <input 
-          type="text" 
-          class="search-input" 
-          placeholder="Search calculators..."
-          [(ngModel)]="searchQuery"
-          (input)="filterCalculators()"
-          aria-label="Search calculators">
-        <button *ngIf="searchQuery" class="search-clear" (click)="clearSearch()" aria-label="Clear search">
-          ✕
+  <div class="content-row">
+    <div *ngIf="showSidebar" class="sidebar-overlay" [class.active]="sidenavOpen" (click)="toggleSidenav()"></div>
+
+    <nav *ngIf="showSidebar" class="custom-sidebar" [class.open]="sidenavOpen" aria-label="Calculator navigation">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <mat-icon class="text-sky-500" aria-hidden="true">calculate</mat-icon>
+          <span class="sidebar-logo-text">Click Calc</span>
+        </div>
+        <button class="sidebar-close-btn" (click)="toggleSidenav()" aria-label="Close navigation">
+          <mat-icon aria-hidden="true">close</mat-icon>
         </button>
       </div>
-    </div>
 
-    <div class="sidebar-content">
-      <!-- Search Results or No Results -->
-      <div *ngIf="searchQuery && filteredCalculators.length === 0" class="no-results">
-        <span class="no-results-icon">🔍</span>
-        <p>No calculators found</p>
-        <small>Try a different search term</small>
-      </div>
-
-      <!-- Search Results -->
-      <div *ngIf="searchQuery && filteredCalculators.length > 0">
-        <div class="sidebar-section">
-          <h3 class="sidebar-section-title">Search Results ({{filteredCalculators.length}})</h3>
-          <div class="sidebar-items">
-            <a *ngFor="let calc of filteredCalculators" 
-               class="sidebar-item" 
-               [routerLink]="calc.route" 
-               (click)="toggleSidenav()"
-               [class.active]="isActiveRoute(calc.route)">
-              <mat-icon class="item-icon">{{calc.icon}}</mat-icon>
-              <span class="item-label">{{calc.name}}</span>
-              <span class="item-tag">{{calc.category}}</span>
-            </a>
-          </div>
+      <div class="sidebar-search">
+        <div class="search-input-wrapper">
+          <mat-icon class="search-icon text-slate-400" aria-hidden="true">search</mat-icon>
+          <input
+            type="text"
+            class="search-input"
+            placeholder="Filter tools..."
+            [(ngModel)]="searchQuery"
+            (input)="filterCalculators()"
+            aria-label="Search calculators"
+          />
+          <button *ngIf="searchQuery" class="search-clear" (click)="clearSearch()" aria-label="Clear search">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
         </div>
       </div>
 
-      <!-- All Calculators (when not searching) -->
-      <div *ngIf="!searchQuery">
-        <!-- Quick Access -->
-        <div class="sidebar-section">
-          <h3 class="sidebar-section-title">Quick Access</h3>
+      <div class="sidebar-content">
+        <div *ngIf="searchQuery && filteredCalculators.length === 0" class="no-results">
+          <mat-icon class="text-slate-400" aria-hidden="true">search_off</mat-icon>
+          <p>No calculators found</p>
+          <small>Try a different search term</small>
+        </div>
+
+        <div *ngIf="searchQuery && filteredCalculators.length > 0" class="sidebar-section">
+          <h3 class="sidebar-section-title">Search Results ({{ filteredCalculators.length }})</h3>
           <div class="sidebar-items">
-            <a class="sidebar-item popular" routerLink="/" (click)="toggleSidenav()" [class.active]="isActiveRoute('/')">
-              <mat-icon class="item-icon">home</mat-icon>
-              <span class="item-label">Home</span>
-            </a>
-            <a class="sidebar-item popular" routerLink="/number/prime-number-generator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/prime-number-generator')">
-              <mat-icon class="item-icon">functions</mat-icon>
-              <span class="item-label">Prime Generator</span>
-            </a>
-            <a class="sidebar-item popular" routerLink="/financial/sip-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/financial/sip-calculator')">
-              <mat-icon class="item-icon">trending_up</mat-icon>
-              <span class="item-label">SIP Calculator</span>
+            <a
+              *ngFor="let calc of filteredCalculators"
+              class="sidebar-item"
+              [routerLink]="calc.route"
+              (click)="closeSidenavOnMobile()"
+              [class.active]="isActiveRoute(calc.route)"
+            >
+              <mat-icon class="item-icon !text-[18px] !w-[18px] !h-[18px]" aria-hidden="true">{{ calc.icon }}</mat-icon>
+              <span class="item-label">{{ calc.name }}</span>
+              <span class="item-tag">{{ calc.category }}</span>
             </a>
           </div>
         </div>
 
-        <!-- Math & Numbers -->
-        <div class="sidebar-section">
-          <h3 class="sidebar-section-title">Math & Numbers</h3>
-          <div class="sidebar-items">
-            <a class="sidebar-item" routerLink="/number/prime-number-generator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/prime-number-generator')">
-              <mat-icon class="item-icon">functions</mat-icon>
-              <span class="item-label">Prime Generator</span>
-            </a>
-            <a class="sidebar-item" routerLink="/number/fibonacci-series-generator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/fibonacci-series-generator')">
-              <mat-icon class="item-icon">refresh</mat-icon>
-              <span class="item-label">Fibonacci Generator</span>
-            </a>
-            <a class="sidebar-item" routerLink="/number/palindrome-checker" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/palindrome-checker')">
-              <mat-icon class="item-icon">sync</mat-icon>
-              <span class="item-label">Palindrome Checker</span>
-            </a>
-            <a class="sidebar-item" routerLink="/number/armstrong-number-checker" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/armstrong-number-checker')">
-              <mat-icon class="item-icon">diamond</mat-icon>
-              <span class="item-label">Armstrong Checker</span>
-            </a>
-            <a class="sidebar-item" routerLink="/number/factorial-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/factorial-calculator')">
-              <mat-icon class="item-icon">priority_high</mat-icon>
-              <span class="item-label">Factorial</span>
-            </a>
-            <a class="sidebar-item" routerLink="/number/lcm-gcd-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/lcm-gcd-calculator')">
-              <mat-icon class="item-icon">functions</mat-icon>
-              <span class="item-label">LCM & GCD</span>
-            </a>
-            <a class="sidebar-item" routerLink="/number/permutation-combination-calc" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/permutation-combination-calc')">
-              <mat-icon class="item-icon">swap_horiz</mat-icon>
-              <span class="item-label">Permutation & Combination</span>
-            </a>
-            <a class="sidebar-item" routerLink="/number/prime-factorization" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/prime-factorization')">
-              <mat-icon class="item-icon">target</mat-icon>
-              <span class="item-label">Prime Factorization</span>
-            </a>
-            <a class="sidebar-item" routerLink="/number/number-system-convertor" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/number-system-convertor')">
-              <mat-icon class="item-icon">sync</mat-icon>
-              <span class="item-label">Number System Converter</span>
-            </a>
-            <a class="sidebar-item" routerLink="/number/number-system-operations" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/number-system-operations')">
-              <mat-icon class="item-icon">add</mat-icon>
-              <span class="item-label">Number System Operations</span>
-            </a>
-            <a class="sidebar-item" routerLink="/number/large-number-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/large-number-calculator')">
-              <mat-icon class="item-icon">functions</mat-icon>
-              <span class="item-label">Large Number Calculator</span>
-            </a>
-            <a class="sidebar-item" routerLink="/number/scientific-notation-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/scientific-notation-calculator')">
-              <mat-icon class="item-icon">science</mat-icon>
-              <span class="item-label">Scientific Notation</span>
-            </a>
-            <a class="sidebar-item" routerLink="/number/long-number-division-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/long-number-division-calculator')">
-              <mat-icon class="item-icon">remove</mat-icon>
-              <span class="item-label">Long Division</span>
-            </a>
-            <a class="sidebar-item" routerLink="/number/ratio-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/number/ratio-calculator')">
-              <mat-icon class="item-icon">balance</mat-icon>
-              <span class="item-label">Decimal to Ratio</span>
-            </a>
+        <ng-container *ngIf="!searchQuery">
+          <div class="sidebar-section">
+            <h3 class="sidebar-section-title">Quick Access</h3>
+            <div class="sidebar-items">
+              <a
+                class="sidebar-item popular"
+                routerLink="/"
+                (click)="closeSidenavOnMobile()"
+                [class.active]="isActiveRoute('/')"
+              >
+                <mat-icon class="item-icon !text-[18px] !w-[18px] !h-[18px]" aria-hidden="true">home</mat-icon>
+                <span class="item-label">Studio Home</span>
+              </a>
+              <a
+                *ngFor="let calc of featuredCalculators.slice(0, 3)"
+                class="sidebar-item popular"
+                [routerLink]="calc.route"
+                (click)="closeSidenavOnMobile()"
+                [class.active]="isActiveRoute(calc.route)"
+              >
+                <mat-icon class="item-icon !text-[18px] !w-[18px] !h-[18px]" aria-hidden="true">{{
+                  calc.icon
+                }}</mat-icon>
+                <span class="item-label">{{ calc.name }}</span>
+              </a>
+            </div>
           </div>
-        </div>
 
-        <!-- Financial -->
-        <div class="sidebar-section">
-          <h3 class="sidebar-section-title">Finance</h3>
-          <div class="sidebar-items">
-            <a class="sidebar-item" routerLink="/financial/sip-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/financial/sip-calculator')">
-              <mat-icon class="item-icon">trending_up</mat-icon>
-              <span class="item-label">SIP Calculator</span>
-            </a>
-            <a class="sidebar-item" routerLink="/financial/emi-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/financial/emi-calculator')">
-              <mat-icon class="item-icon">account_balance</mat-icon>
-              <span class="item-label">EMI Calculator</span>
-            </a>
-            <a class="sidebar-item" routerLink="/financial/interest-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/financial/interest-calculator')">
-              <mat-icon class="item-icon">monetization_on</mat-icon>
-              <span class="item-label">Interest Calculator</span>
-            </a>
-            <a class="sidebar-item" routerLink="/financial/tax-gst-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/financial/tax-gst-calculator')">
-              <mat-icon class="item-icon">receipt</mat-icon>
-              <span class="item-label">Tax & GST Calculator</span>
-            </a>
-            <a class="sidebar-item" routerLink="/salary-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/salary-calculator')">
-              <mat-icon class="item-icon">attach_money</mat-icon>
-              <span class="item-label">Salary Calculator</span>
-            </a>
+          <div *ngFor="let cat of categories" class="sidebar-section">
+            <h3 class="sidebar-section-title">{{ cat.title }}</h3>
+            <div class="sidebar-items">
+              <a
+                *ngFor="let calc of registry.getByCategory(cat.key)"
+                class="sidebar-item"
+                [routerLink]="calc.route"
+                (click)="closeSidenavOnMobile()"
+                [class.active]="isActiveRoute(calc.route)"
+              >
+                <mat-icon class="item-icon !text-[18px] !w-[18px] !h-[18px]" aria-hidden="true">{{
+                  calc.icon
+                }}</mat-icon>
+                <span class="item-label">{{ calc.name }}</span>
+              </a>
+            </div>
           </div>
-        </div>
-
-        <!-- Percentage -->
-        <div class="sidebar-section">
-          <h3 class="sidebar-section-title">Percentage</h3>
-          <div class="sidebar-items">
-            <a class="sidebar-item" routerLink="/percentage/add" (click)="toggleSidenav()" [class.active]="isActiveRoute('/percentage/add')">
-              <mat-icon class="item-icon">add</mat-icon>
-              <span class="item-label">Add Percentage</span>
-            </a>
-            <a class="sidebar-item" routerLink="/percentage/discount-calc" (click)="toggleSidenav()" [class.active]="isActiveRoute('/percentage/discount-calc')">
-              <mat-icon class="item-icon">label</mat-icon>
-              <span class="item-label">Discount Calculator</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Geometry & Conversions -->
-        <div class="sidebar-section">
-          <h3 class="sidebar-section-title">Geometry & Conversions</h3>
-          <div class="sidebar-items">
-            <a class="sidebar-item" routerLink="/geometry/polygon-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/geometry/polygon-calculator')">
-              <mat-icon class="item-icon">square</mat-icon>
-              <span class="item-label">Polygon Calculator</span>
-            </a>
-            <a class="sidebar-item" routerLink="/geometry/length-converter" (click)="toggleSidenav()" [class.active]="isActiveRoute('/geometry/length-converter')">
-              <mat-icon class="item-icon">straighten</mat-icon>
-              <span class="item-label">Length Converter</span>
-            </a>
-            <a class="sidebar-item" routerLink="/geometry/weight-converter" (click)="toggleSidenav()" [class.active]="isActiveRoute('/geometry/weight-converter')">
-              <mat-icon class="item-icon">balance</mat-icon>
-              <span class="item-label">Weight Converter</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Trigonometry -->
-        <div class="sidebar-section">
-          <h3 class="sidebar-section-title">Trigonometry</h3>
-          <div class="sidebar-items">
-            <a class="sidebar-item" routerLink="/trigo/calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/trigo/calculator')">
-              <mat-icon class="item-icon">triangle</mat-icon>
-              <span class="item-label">Trig Calculator</span>
-            </a>
-            <a class="sidebar-item" routerLink="/trigo/convertor" (click)="toggleSidenav()" [class.active]="isActiveRoute('/trigo/convertor')">
-              <mat-icon class="item-icon">sync</mat-icon>
-              <span class="item-label">Trig Converter</span>
-            </a>
-            <a class="sidebar-item" routerLink="/trigo/right-triangle" (click)="toggleSidenav()" [class.active]="isActiveRoute('/trigo/right-triangle')">
-              <mat-icon class="item-icon">triangle</mat-icon>
-              <span class="item-label">Right Triangle</span>
-            </a>
-            <a class="sidebar-item" routerLink="/trigo/complementary-angle" (click)="toggleSidenav()" [class.active]="isActiveRoute('/trigo/complementary-angle')">
-              <mat-icon class="item-icon">sync</mat-icon>
-              <span class="item-label">Complementary Angle</span>
-            </a>
-            <a class="sidebar-item" routerLink="/trigo/degrees-to-radians" (click)="toggleSidenav()" [class.active]="isActiveRoute('/trigo/degrees-to-radians')">
-              <mat-icon class="item-icon">sync</mat-icon>
-              <span class="item-label">Degrees to Radians</span>
-            </a>
-            <a class="sidebar-item" routerLink="/trigo/radians-to-degrees" (click)="toggleSidenav()" [class.active]="isActiveRoute('/trigo/radians-to-degrees')">
-              <mat-icon class="item-icon">sync</mat-icon>
-              <span class="item-label">Radians to Degrees</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Health & Utilities -->
-        <div class="sidebar-section">
-          <h3 class="sidebar-section-title">Health & Utilities</h3>
-          <div class="sidebar-items">
-            <a class="sidebar-item" routerLink="/health/ideal-weight-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/health/ideal-weight-calculator')">
-              <mat-icon class="item-icon">fitness_center</mat-icon>
-              <span class="item-label">BMI Calculator</span>
-            </a>
-            <a class="sidebar-item" routerLink="/health/over-weight-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/health/over-weight-calculator')">
-              <mat-icon class="item-icon">balance</mat-icon>
-              <span class="item-label">Overweight Calculator</span>
-            </a>
-            <a class="sidebar-item" routerLink="/matrices-calculator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/matrices-calculator')">
-              <mat-icon class="item-icon">functions</mat-icon>
-              <span class="item-label">Matrix Calculator</span>
-            </a>
-            <a class="sidebar-item" routerLink="/table-generator" (click)="toggleSidenav()" [class.active]="isActiveRoute('/table-generator')">
-              <mat-icon class="item-icon">insert_chart</mat-icon>
-              <span class="item-label">Table Generator</span>
-            </a>
-          </div>
-        </div>
+        </ng-container>
       </div>
-    </div>
     </nav>
 
-    <!-- Main Content Area -->
-    <div class="main-content-area" 
-         [class.sidebar-open]="showSidebar && sidenavOpen && isMobile" 
-         [class.no-sidebar]="!showSidebar">
-      <main class="page-content">
+    <div
+      class="main-content-area"
+      [class.sidebar-open]="showSidebar && sidenavOpen && isMobile"
+      [class.no-sidebar]="!showSidebar"
+    >
+      <main id="main-content" class="page-content">
         <router-outlet></router-outlet>
       </main>
     </div>
   </div>
-  
-  <!-- Footer (Always at bottom) -->
+
   <app-footer></app-footer>
+  <app-command-palette #cmdPalette></app-command-palette>
 </div>

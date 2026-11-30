@@ -1,0 +1,115 @@
+<calc-shell
+  title="Date & Fiscal Year Calculator"
+  subtitle="Date difference, business days & fiscal year identification"
+  icon="calendar_today"
+  category="Conversion"
+  [methodName]="methodName"
+  [methodComplexity]="methodComplexity"
+  [formulaTex]="formulaTex"
+  [substitutedTex]="substitutedTex"
+  [methodExplanation]="methodExplanation"
+  [commonMistake]="commonMistake"
+  [realWorldExample]="realWorldExample"
+  [copyText]="copyText"
+  [shareUrl]="shareUrl"
+  [hasResult]="hasResult"
+  [errorMessage]="errorMessage"
+  (onCalculate)="calculate()"
+  (onReset)="reset()"
+>
+  <ng-template #input>
+    <div class="mb-4">
+      <div class="space-y-4">
+        <!-- Start Date -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Start Date</span>
+          </div>
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <input matInput type="date" [(ngModel)]="startDate" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+
+        <!-- End Date -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>End Date</span>
+          </div>
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <input matInput type="date" [(ngModel)]="endDate" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+
+        <!-- Include Time -->
+        <div class="flex items-center gap-2">
+          <label class="flex items-center gap-2 cursor-pointer text-sm text-slate-600 dark:text-slate-300">
+            <input type="checkbox" [(ngModel)]="includeTime" />
+            <span>Include time component</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #resultTpl>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Days</div>
+        <div class="mt-1 text-base font-bold text-slate-600 dark:text-slate-300">
+          {{ formatNumber(daysDiff) }}
+        </div>
+      </div>
+      <div class="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30">
+        <div class="text-xs text-emerald-700 dark:text-emerald-300">Months</div>
+        <div class="mt-1 text-base font-bold text-emerald-700 dark:text-emerald-400">
+          {{ formatNumber(monthsDiff) }}
+        </div>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Years</div>
+        <div class="mt-1 text-base font-bold text-slate-600 dark:text-slate-300">
+          {{ formatNumber(yearsDiff) }}
+        </div>
+      </div>
+      <div class="rounded-xl bg-amber-50 p-3 dark:bg-amber-950/30">
+        <div class="text-xs text-amber-700 dark:text-amber-300">Business Days</div>
+        <div class="mt-1 text-base font-bold text-amber-700 dark:text-amber-300">
+          {{ formatNumber(businessDays) }}
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
+      <div class="text-xs text-slate-500 mb-1">Fiscal Year (India)</div>
+      <div class="text-sm font-semibold text-slate-600 dark:text-slate-300">
+        {{ fiscalYear }}
+      </div>
+      <div class="text-xs text-slate-500 mt-2">Day of Week: {{ dayOfWeek }}</div>
+    </div>
+  </ng-template>
+
+  <ng-template #steps>
+    <ol class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+      <li>
+        <strong>1. Day Difference:</strong>
+        <span class="mono-num">{{ daysDiff }}</span> days
+      </li>
+      <li>
+        <strong>2. Month Difference:</strong>
+        <span class="mono-num">{{ monthsDiff }}</span> months
+      </li>
+      <li>
+        <strong>3. Year Difference:</strong>
+        <span class="mono-num">{{ yearsDiff }}</span> years
+      </li>
+      <li>
+        <strong>4. Business Days (Mon-Fri):</strong>
+        <span class="mono-num">{{ businessDays }}</span> days
+      </li>
+      <li>
+        <strong>5. Fiscal Year (India):</strong>
+        {{ fiscalYear }}
+      </li>
+    </ol>
+  </ng-template>
+</calc-shell>

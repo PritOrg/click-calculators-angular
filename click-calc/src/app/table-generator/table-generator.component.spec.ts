@@ -10,9 +10,8 @@ describe('TableGeneratorComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [TableGeneratorComponent],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-    .compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(TableGeneratorComponent);
     component = fixture.componentInstance;

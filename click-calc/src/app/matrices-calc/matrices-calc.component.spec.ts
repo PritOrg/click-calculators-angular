@@ -10,9 +10,8 @@ describe('MatricesCalcComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [MatricesCalcComponent],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-    .compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(MatricesCalcComponent);
     component = fixture.componentInstance;

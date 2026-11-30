@@ -1,77 +1,104 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+
+interface FactorStep {
+  value: number;
+  divisor?: number;
+}
 
 @Component({
   selector: 'app-prime-factorization',
   standalone: false,
-  
   templateUrl: './prime-factorization.component.html',
-  styleUrl: './prime-factorization.component.css'
+  styleUrl: './prime-factorization.component.css',
 })
-export class PrimeFactorizationComponent {
-  inputNumber: number = 100;
+export class PrimeFactorizationComponent implements OnInit {
+  inputNumber = 360;
   primeFactors: number[] = [];
-  exponentialForm: string = '';
-  primeTree: any[] = [];
-  showPrimeIndex: boolean = false;
-  primeIndex: number = 0;
-  primeValue: number = 0;
-  inputError: string = '';
-  ngOnInit(){
+  exponentialForm = '';
+  primeTree: FactorStep[] = [];
+  showPrimeIndex = false;
+  primeIndex = 0;
+  primeValue = 0;
+  inputError?: string;
+
+  readonly formulaTex = 'n = p_1^{e_1} \\cdot p_2^{e_2} \\cdots p_k^{e_k}';
+  substitutedTex = '';
+  copyText = '';
+
+  ngOnInit(): void {
     this.calculatePrimeFactors();
   }
-  calculatePrimeFactors(): void {
-    // if (this.inputNumber <= 0 || !Number.isInteger(this.inputNumber)) {
-    //   alert('Please enter a positive integer.');
-    //   return;
-    // }
 
-    if (this.inputNumber > 10_000_000_000_000) {
-      alert('Number exceeds 10 trillion. Please input a smaller number.');
+  applyPreset(n: number): void {
+    this.inputNumber = n;
+    this.calculatePrimeFactors();
+  }
+
+  reset(): void {
+    this.applyPreset(360);
+  }
+
+  calculatePrimeFactors(): void {
+    if (!this.inputNumber || this.inputNumber < 2 || !Number.isInteger(this.inputNumber)) {
+      this.inputError = 'Please enter an integer greater than or equal to 2.';
+      this.primeFactors = [];
+      this.primeTree = [];
       return;
     }
 
-    // Calculate prime factors, exponential form, and tree
+    if (this.inputNumber > 10_000_000_000_000) {
+      this.inputError = 'Number exceeds 10 trillion. Please input a smaller integer.';
+      return;
+    }
+
+    this.inputError = undefined;
     this.primeFactors = this.getPrimeFactors(this.inputNumber);
     this.exponentialForm = this.getExponentialForm(this.primeFactors);
     this.primeTree = this.buildPrimeTree(this.inputNumber, this.primeFactors);
 
-    // Show nth prime value for small input numbers
-    if (this.inputNumber <= 5000) {
+    if (this.inputNumber <= 2000) {
       this.showPrimeIndex = true;
       this.primeIndex = this.inputNumber;
       this.primeValue = this.getNthPrime(this.primeIndex);
     } else {
       this.showPrimeIndex = false;
     }
+
+    this.substitutedTex = `${this.inputNumber} = ${this.exponentialForm.replace(/×/g, '\\cdot')}`;
+    this.copyText = `${this.inputNumber} = ${this.exponentialForm} (Factors: ${this.primeFactors.join(', ')})`;
   }
 
-  getPrimeFactors(number: number): number[] {
+  getPrimeFactors(num: number): number[] {
     const factors: number[] = [];
     let divisor = 2;
-    while (number >= 2) {
-      if (number % divisor === 0) {
+    let remaining = num;
+    while (remaining >= 2 && divisor * divisor <= remaining) {
+      if (remaining % divisor === 0) {
         factors.push(divisor);
-        number = number / divisor;
+        remaining = remaining / divisor;
       } else {
         divisor++;
       }
+    }
+    if (remaining > 1) {
+      factors.push(remaining);
     }
     return factors;
   }
 
   getExponentialForm(factors: number[]): string {
-    const counts: { [key: number]: number } = factors.reduce((acc: { [key: number]: number }, factor: number) => {
+    const counts: Record<number, number> = factors.reduce((acc: Record<number, number>, factor: number) => {
       acc[factor] = (acc[factor] || 0) + 1;
       return acc;
     }, {});
     return Object.entries(counts)
-      .map(([factor, count]) => (count > 1 ? `${factor}^${count}` : `${factor}`))
+      .map(([factor, count]) => (count > 1 ? `${factor}^{${count}}` : `${factor}`))
       .join(' × ');
   }
 
-  buildPrimeTree(number: number, factors: number[]): any[] {
-    const tree = [];
-    let current = number;
+  buildPrimeTree(num: number, factors: number[]): FactorStep[] {
+    const tree: FactorStep[] = [];
+    let current = num;
     for (const factor of factors) {
       tree.push({ value: current, divisor: factor });
       current = current / factor;
@@ -81,18 +108,15 @@ export class PrimeFactorizationComponent {
   }
 
   getNthPrime(n: number): number {
-    // Generate primes dynamically if needed
     if (n <= 0) return -1;
     const primes: number[] = [];
     let candidate = 2;
-
     while (primes.length < n) {
       if (this.isPrime(candidate)) {
         primes.push(candidate);
       }
       candidate++;
     }
-
     return primes[n - 1];
   }
 
@@ -102,34 +126,5 @@ export class PrimeFactorizationComponent {
       if (num % i === 0) return false;
     }
     return true;
-  }
-
-  downloadCSV(): void {
-    const csvContent = 'data:text/csv;charset=utf-8,' + this.primeFactors.join(',');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', 'prime_factors.csv');
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  }
-  validateInput() {
-    if (this.inputNumber < 1 || this.inputNumber > 10000000000000) {
-      this.inputError = 'Please enter a number between 1 and 10 trillion';
-    } else {
-      this.inputError = '';
-      this.calculatePrimeFactors();
-    }
-  }
-  
-  copyResultsToClipboard() {
-    const resultText = `
-      Input: ${this.inputNumber}
-      Prime Factors: ${this.primeFactors.join(' × ')}
-      Exponential Form: ${this.exponentialForm}
-    `;
-    navigator.clipboard.writeText(resultText);
-    // Show a snackbar or toast notification
   }
 }

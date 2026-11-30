@@ -7,14 +7,14 @@ export const CALCULATOR_DEFAULTS = {
   DISCOUNT: {
     originalPrice: 1000,
     discountPercentage: 15,
-    taxRate: 8.5
+    taxRate: 8.5,
   },
 
   // EMI Calculator
   EMI: {
     loanAmount: 500000,
     annualInterestRate: 8.5,
-    loanTenure: 10
+    loanTenure: 10,
   },
 
   // Salary Calculator
@@ -23,55 +23,55 @@ export const CALCULATOR_DEFAULTS = {
     hoursPerWeek: 40,
     weeksPerYear: 52,
     workingDaysPerWeek: 5,
-    workingDaysPerYear: 260
+    workingDaysPerYear: 260,
   },
 
   // Weight Calculators
   WEIGHT: {
     height: 170, // cm
-    weight: 70,  // kg
+    weight: 70, // kg
     age: 30,
-    activityLevel: 'moderate'
+    activityLevel: 'moderate',
   },
 
   // Scientific Calculator
   SCIENTIFIC: {
     number: '123456789',
-    precision: 6
+    precision: 6,
   },
 
   // Prime Factorization
   PRIME: {
     number: 120,
-    maxNumber: 1000000
+    maxNumber: 1000000,
   },
 
   // Percentage Calculator
   PERCENTAGE: {
     value: 250,
     percentage: 20,
-    total: 1000
+    total: 1000,
   },
 
   // Trigonometry
   TRIGONOMETRY: {
     angle: 45,
-    precision: 4
+    precision: 4,
   },
 
   // Length Converter
   LENGTH: {
     value: 100,
     fromUnit: 'cm',
-    toUnit: 'inches'
+    toUnit: 'inches',
   },
 
   // Tax Calculator
   TAX: {
     amount: 10000,
     taxRate: 18,
-    includesTax: false
-  }
+    includesTax: false,
+  },
 } as const;
 
 /**
@@ -90,13 +90,13 @@ export const CONVERSION_FACTORS = {
     FOOT_TO_M: 0.3048,
     YARD_TO_M: 0.9144,
     MILE_TO_M: 1609.344,
-    
+
     // Common direct conversions
     CM_TO_INCH: 0.393701,
     INCH_TO_CM: 2.54,
     KM_TO_MILE: 0.621371,
     MILE_TO_KM: 1.609344,
-    M_TO_FOOT: 3.28084
+    M_TO_FOOT: 3.28084,
   },
 
   // Weight Conversions
@@ -106,31 +106,31 @@ export const CONVERSION_FACTORS = {
     KG_TO_KG: 1,
     LB_TO_KG: 0.453592,
     OZ_TO_KG: 0.0283495,
-    
+
     // Common direct conversions
     KG_TO_LB: 2.20462,
-    KG_TO_OZ: 35.274
+    KG_TO_OZ: 35.274,
   },
 
   // Temperature Conversions
   TEMPERATURE: {
-    CELSIUS_TO_FAHRENHEIT: (c: number) => (c * 9/5) + 32,
-    FAHRENHEIT_TO_CELSIUS: (f: number) => (f - 32) * 5/9,
+    CELSIUS_TO_FAHRENHEIT: (c: number) => (c * 9) / 5 + 32,
+    FAHRENHEIT_TO_CELSIUS: (f: number) => ((f - 32) * 5) / 9,
     CELSIUS_TO_KELVIN: (c: number) => c + 273.15,
     KELVIN_TO_CELSIUS: (k: number) => k - 273.15,
-    FAHRENHEIT_TO_KELVIN: (f: number) => ((f - 32) * 5/9) + 273.15,
-    KELVIN_TO_FAHRENHEIT: (k: number) => ((k - 273.15) * 9/5) + 32
+    FAHRENHEIT_TO_KELVIN: (f: number) => ((f - 32) * 5) / 9 + 273.15,
+    KELVIN_TO_FAHRENHEIT: (k: number) => ((k - 273.15) * 9) / 5 + 32,
   },
 
   // Time Conversions
   TIME: {
-    SECOND_TO_MINUTE: 1/60,
-    MINUTE_TO_HOUR: 1/60,
-    HOUR_TO_DAY: 1/24,
-    DAY_TO_WEEK: 1/7,
-    DAY_TO_MONTH: 1/30.44, // average
-    DAY_TO_YEAR: 1/365.25,
-    
+    SECOND_TO_MINUTE: 1 / 60,
+    MINUTE_TO_HOUR: 1 / 60,
+    HOUR_TO_DAY: 1 / 24,
+    DAY_TO_WEEK: 1 / 7,
+    DAY_TO_MONTH: 1 / 30.44, // average
+    DAY_TO_YEAR: 1 / 365.25,
+
     // Common calculations
     SECONDS_PER_MINUTE: 60,
     MINUTES_PER_HOUR: 60,
@@ -138,7 +138,7 @@ export const CONVERSION_FACTORS = {
     DAYS_PER_WEEK: 7,
     DAYS_PER_MONTH: 30.44,
     DAYS_PER_YEAR: 365.25,
-    WEEKS_PER_YEAR: 52.18
+    WEEKS_PER_YEAR: 52.18,
   },
 
   // Financial Constants
@@ -146,7 +146,7 @@ export const CONVERSION_FACTORS = {
     MONTHS_PER_YEAR: 12,
     DAYS_PER_YEAR: 365,
     TYPICAL_WORKING_DAYS_PER_YEAR: 260,
-    TYPICAL_WORKING_HOURS_PER_WEEK: 40
+    TYPICAL_WORKING_HOURS_PER_WEEK: 40,
   },
 
   // Mathematical Constants
@@ -159,7 +159,7 @@ export const CONVERSION_FACTORS = {
     LN_2: Math.LN2,
     LN_10: Math.LN10,
     LOG_2E: Math.LOG2E,
-    LOG_10E: Math.LOG10E
+    LOG_10E: Math.LOG10E,
   },
 
   // Physical Constants (for scientific calculations)
@@ -169,11 +169,11 @@ export const CONVERSION_FACTORS = {
     PLANCK_CONSTANT: 6.62607015e-34,
     ELEMENTARY_CHARGE: 1.602176634e-19,
     ELECTRON_MASS: 9.1093837015e-31, // kg
-    PROTON_MASS: 1.67262192369e-27,  // kg
+    PROTON_MASS: 1.67262192369e-27, // kg
     NEUTRON_MASS: 1.67492749804e-27, // kg
-    GRAVITATIONAL_CONSTANT: 6.67430e-11, // m³/kg/s²
-    BOLTZMANN_CONSTANT: 1.380649e-23 // J/K
-  }
+    GRAVITATIONAL_CONSTANT: 6.6743e-11, // m³/kg/s²
+    BOLTZMANN_CONSTANT: 1.380649e-23, // J/K
+  },
 } as const;
 
 /**
@@ -186,7 +186,7 @@ export const UI_CONSTANTS = {
     FAST: 200,
     NORMAL: 300,
     SLOW: 500,
-    EXTRA_SLOW: 800
+    EXTRA_SLOW: 800,
   },
 
   // Breakpoints (px)
@@ -196,7 +196,7 @@ export const UI_CONSTANTS = {
     MD: 768,
     LG: 992,
     XL: 1200,
-    XXL: 1400
+    XXL: 1400,
   },
 
   // Z-Index layers
@@ -207,7 +207,7 @@ export const UI_CONSTANTS = {
     MODAL_BACKDROP: 1040,
     MODAL: 1050,
     POPOVER: 1060,
-    TOOLTIP: 1070
+    TOOLTIP: 1070,
   },
 
   // Common margins and paddings
@@ -217,7 +217,7 @@ export const UI_CONSTANTS = {
     MD: 16,
     LG: 24,
     XL: 32,
-    XXL: 48
+    XXL: 48,
   },
 
   // Border radius values
@@ -226,8 +226,8 @@ export const UI_CONSTANTS = {
     MD: 8,
     LG: 12,
     XL: 16,
-    FULL: 9999
-  }
+    FULL: 9999,
+  },
 } as const;
 
 /**
@@ -242,16 +242,15 @@ export const ERROR_MESSAGES = {
   ZERO_NOT_ALLOWED: (field: string) => `${field} cannot be zero`,
   TOO_LARGE: (field: string, max: number) => `${field} cannot be larger than ${max}`,
   TOO_SMALL: (field: string, min: number) => `${field} cannot be smaller than ${min}`,
-  OUT_OF_RANGE: (field: string, min: number, max: number) => 
-    `${field} must be between ${min} and ${max}`,
-  
+  OUT_OF_RANGE: (field: string, min: number, max: number) => `${field} must be between ${min} and ${max}`,
+
   // Specific calculator errors
   DISCOUNT_TOO_HIGH: 'Discount percentage results in negative price',
   INTEREST_RATE_HIGH: 'Interest rate seems unusually high',
   INVALID_SCIENTIFIC_NOTATION: 'Invalid scientific notation format',
   DIVISION_BY_ZERO: 'Division by zero is not allowed',
   CALCULATION_OVERFLOW: 'Calculation result is too large',
-  CALCULATION_UNDERFLOW: 'Calculation result is too small'
+  CALCULATION_UNDERFLOW: 'Calculation result is too small',
 } as const;
 
 /**
@@ -263,7 +262,7 @@ export const SUCCESS_MESSAGES = {
   COPIED_TO_CLIPBOARD: 'Copied to clipboard!',
   DATA_SAVED: 'Data saved successfully',
   EXPORT_COMPLETE: 'Export completed',
-  IMPORT_COMPLETE: 'Import completed'
+  IMPORT_COMPLETE: 'Import completed',
 } as const;
 
 /**
@@ -312,7 +311,7 @@ export const INPUT_LIMITS = {
 
   // Prime factorization limits
   MAX_PRIME_INPUT: 1000000,
-  MIN_PRIME_INPUT: 2
+  MIN_PRIME_INPUT: 2,
 } as const;
 
 /**
@@ -328,7 +327,7 @@ export const UNITS = {
     INCH: { name: 'Inches', symbol: 'in', plural: 'inches' },
     FOOT: { name: 'Feet', symbol: 'ft', plural: 'feet' },
     YARD: { name: 'Yards', symbol: 'yd', plural: 'yards' },
-    MILE: { name: 'Miles', symbol: 'mi', plural: 'miles' }
+    MILE: { name: 'Miles', symbol: 'mi', plural: 'miles' },
   },
 
   WEIGHT: {
@@ -337,13 +336,13 @@ export const UNITS = {
     LB: { name: 'Pounds', symbol: 'lb', plural: 'pounds' },
     OZ: { name: 'Ounces', symbol: 'oz', plural: 'ounces' },
     STONE: { name: 'Stone', symbol: 'st', plural: 'stone' },
-    TON: { name: 'Tons', symbol: 't', plural: 'tons' }
+    TON: { name: 'Tons', symbol: 't', plural: 'tons' },
   },
 
   TEMPERATURE: {
     C: { name: 'Celsius', symbol: '°C', plural: 'degrees Celsius' },
     F: { name: 'Fahrenheit', symbol: '°F', plural: 'degrees Fahrenheit' },
-    K: { name: 'Kelvin', symbol: 'K', plural: 'kelvin' }
+    K: { name: 'Kelvin', symbol: 'K', plural: 'kelvin' },
   },
 
   TIME: {
@@ -353,14 +352,14 @@ export const UNITS = {
     DAY: { name: 'Days', symbol: 'd', plural: 'days' },
     WEEK: { name: 'Weeks', symbol: 'w', plural: 'weeks' },
     MONTH: { name: 'Months', symbol: 'mo', plural: 'months' },
-    YEAR: { name: 'Years', symbol: 'yr', plural: 'years' }
+    YEAR: { name: 'Years', symbol: 'yr', plural: 'years' },
   },
 
   ANGLE: {
     DEGREE: { name: 'Degrees', symbol: '°', plural: 'degrees' },
     RADIAN: { name: 'Radians', symbol: 'rad', plural: 'radians' },
-    GRADIAN: { name: 'Gradians', symbol: 'grad', plural: 'gradians' }
-  }
+    GRADIAN: { name: 'Gradians', symbol: 'grad', plural: 'gradians' },
+  },
 } as const;
 
 /**
@@ -374,14 +373,14 @@ export const VALIDATION_PATTERNS = {
   POSITIVE_INTEGER: /^\d+$/,
   POSITIVE_DECIMAL: /^\d*\.?\d+$/,
   SCIENTIFIC_NOTATION: /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/,
-  
+
   // Currency patterns
   CURRENCY: /^\d+(\.\d{1,2})?$/,
-  
+
   // Percentage patterns
   PERCENTAGE: /^(100(\.0{1,2})?|[1-9]?\d(\.\d{1,2})?)$/,
-  
+
   // Email and other formats
   EMAIL: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-  PHONE: /^[\+]?[\d\s\-\(\)]{10,}$/
+  PHONE: /^[\+]?[\d\s\-\(\)]{10,}$/,
 } as const;

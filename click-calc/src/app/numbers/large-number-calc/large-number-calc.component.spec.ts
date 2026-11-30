@@ -10,9 +10,8 @@ describe('LargeNumberCalcComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [LargeNumberCalcComponent],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-    .compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(LargeNumberCalcComponent);
     component = fixture.componentInstance;

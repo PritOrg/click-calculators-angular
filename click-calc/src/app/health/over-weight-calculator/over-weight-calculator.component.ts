@@ -3,9 +3,9 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'app-over-weight-calculator',
   standalone: false,
-  
+
   templateUrl: './over-weight-calculator.component.html',
-  styleUrl: './over-weight-calculator.component.css'
+  styleUrl: './over-weight-calculator.component.css',
 })
 export class OverWeightCalculatorComponent {
   height: number | null = null;
@@ -67,11 +67,11 @@ export class OverWeightCalculatorComponent {
     else if (this.bmi < 40) this.bmiCategory = 'Class 2 obesity';
     else this.bmiCategory = 'Class 3 obesity';
 
-    // Ponderal Index Calculation
+    // Ponderal Index Calculation (standard normal range: 11 - 14 kg/m^3)
     this.pi = weightInKg / Math.pow(heightInMeters, 3);
     if (this.pi < 11) this.piCategory = 'Underweight';
-    else if (this.pi < 15) this.piCategory = 'Normal weight';
-    else if (this.pi < 17) this.piCategory = 'Overweight';
+    else if (this.pi <= 14) this.piCategory = 'Normal weight';
+    else if (this.pi <= 17) this.piCategory = 'Overweight';
     else this.piCategory = 'Obese';
   }
 }

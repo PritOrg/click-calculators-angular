@@ -1,100 +1,82 @@
-<div class="converter-container fade-in">
-  <div class="calculator-header">
-    <h1>Degrees to Radians Converter</h1>
-    <div class="description">
-      <mat-icon>info</mat-icon>
-      <span>180° = π radian (3.1415926535898 rad)</span>
+<calc-shell
+  title="Degrees to Radians"
+  subtitle="Convert degree angles into exact π-fractions and decimal radians"
+  icon="rotate_right"
+  category="Trigonometry"
+  methodName="π / 180 Scaling"
+  methodComplexity="O(log n) GCD"
+  formulaTex="\\theta_{\\text{rad}} = \\theta^\\circ \\times \\frac{\\pi}{180}"
+  methodExplanation="A full circle is 360° or 2π radians, so 180° equals π radians. Scaling by π/180 and reducing with GCD yields the cleanest exact fraction."
+  commonMistake="Forgetting to set calculators to Radian mode when plugging π-fractions into calculus formulas."
+  realWorldExample="45° = π/4 rad ≈ 0.7854 rad; 90° = π/2 rad ≈ 1.5708 rad."
+  [hasResult]="true"
+  [showSteps]="true"
+  (onCalculate)="calculateRadians()"
+  (onReset)="angle = 180; calculateRadians()"
+>
+  <ng-template #shellInput>
+    <div class="space-y-4">
+      <div>
+        <div class="mb-1 flex justify-between text-xs font-medium">
+          <span>Angle in Degrees</span>
+          <span class="mono-num text-sky-600 dark:text-sky-400">{{ angle }}°</span>
+        </div>
+        <input
+          type="range"
+          min="0"
+          max="360"
+          step="1"
+          [(ngModel)]="angle"
+          (input)="calculateRadians()"
+          class="w-full accent-sky-500"
+          aria-label="Angle in degrees slider"
+        />
+        <mat-form-field appearance="outline" class="mt-2 w-full">
+          <mat-label>Degrees (°)</mat-label>
+          <input matInput type="number" [(ngModel)]="angle" (input)="calculateRadians()" />
+        </mat-form-field>
+      </div>
     </div>
-  </div>
+  </ng-template>
 
-  <div class="input-section">
-    <mat-form-field appearance="outline">
-      <mat-label>Enter angle in degrees</mat-label>
-      <input matInput type="number" [(ngModel)]="angle" (input)="calculateRadians()" placeholder="Ex: 180" id="angle" />
-      <mat-icon matSuffix class="suffix-icon">straighten</mat-icon>
-    </mat-form-field>
-
-    <button mat-raised-button color="primary" (click)="calculateRadians()">
-      <mat-icon>calculate</mat-icon>
-      Convert to Radians
-    </button>
-  </div>
-
-  <div class="result-section" *ngIf="radians">
-    <mat-card class="result-card">
-      <mat-card-header>
-        <mat-icon>check_circle</mat-icon>
-        <mat-card-title>Result</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="result-formula">
-          <span>{{angle}}° = </span>
-          <span class="final-value">{{radians}} radians</span>
-        </div>
-      </mat-card-content>
-    </mat-card>
-  </div>
-  <section class="result-section">
-    <mat-expansion-panel class="steps-panel">
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <mat-icon>school</mat-icon>
-          Step-by-Step Solution
-        </mat-panel-title>
-      </mat-expansion-panel-header>
-
-      <div class="solution-content">
-        <h2>Converting Degrees to Radians</h2>
-
-        <div class="formula-card">
-          <p>Conversion Formula: α rad = α° × π/180</p>
-        </div>
-
-        <mat-vertical-stepper>
-          <mat-step>
-            <ng-template matStepLabel>Understand the Formula</ng-template>
-            <div class="calculation-box">
-              <p>To convert degrees to radians, multiply the angle by π/180</p>
-            </div>
-          </mat-step>
-
-          <mat-step>
-            <ng-template matStepLabel>Plug in the Values</ng-template>
-            <div class="calculation-box">
-              <p>{{angle}}° × π/180</p>
-            </div>
-          </mat-step>
-
-          <mat-step>
-            <ng-template matStepLabel>Calculate the Result</ng-template>
-            <div class="formula-box">
-              <p>= {{radians}} radians</p>
-              <p>≈ {{decimalRadians.toFixed(10)}} radians (decimal form)</p>
-            </div>
-          </mat-step>
-        </mat-vertical-stepper>
+  <ng-template #shellResult>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="rounded-xl bg-sky-50 p-4 dark:bg-sky-950/30">
+        <div class="text-xs font-semibold uppercase text-sky-700 dark:text-sky-300">Exact π-Radians</div>
+        <div class="mono-num mt-1 text-3xl font-extrabold text-sky-600 dark:text-sky-400">{{ radians }}</div>
       </div>
-    </mat-expansion-panel>
-  </section>
-  <section class="result-section">
-    <mat-expansion-panel class="steps-panel">
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <mat-icon>tips_and_updates</mat-icon>
-          Additional Information
-        </mat-panel-title>
-      </mat-expansion-panel-header>
-
-      <div class="solution-content">
-        <h2>Common Angle Conversions</h2>
-        <div class="formula-box">
-          <p>180° = π radians</p>
-          <p>90° = π/2 radians</p>
-          <p>60° = π/3 radians</p>
-          <p>45° = π/4 radians</p>
-          <p>30° = π/6 radians</p>
+      <div class="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
+        <div class="text-xs font-semibold uppercase text-slate-500">Decimal Radians</div>
+        <div class="mt-1 text-3xl font-extrabold">
+          <app-number-ticker [value]="decimalRadians" suffix=" rad" [decimals]="5"></app-number-ticker>
         </div>
       </div>
-    </mat-expansion-panel>
-  </section>
-</div>
+    </div>
+  </ng-template>
+
+  <ng-template #shellVisual>
+    <h3 class="mb-2 text-sm font-semibold">Angle Sweep on Circle</h3>
+    <div class="flex justify-center rounded-xl bg-slate-50/70 p-4 dark:bg-slate-900/40">
+      <svg width="200" height="200" viewBox="0 0 200 200" aria-label="Angle sweep diagram">
+        <circle cx="100" cy="100" r="70" fill="none" stroke="rgba(148,163,184,0.4)" stroke-width="2" />
+        <line x1="100" y1="100" x2="170" y2="100" stroke="#64748b" stroke-width="2" />
+        <line
+          x1="100"
+          y1="100"
+          [attr.x2]="100 + 70 * Math.cos((angle * Math.PI) / 180)"
+          [attr.y2]="100 - 70 * Math.sin((angle * Math.PI) / 180)"
+          stroke="#0ea5e9"
+          stroke-width="3"
+        />
+      </svg>
+    </div>
+  </ng-template>
+
+  <ng-template #shellSteps>
+    <p class="text-sm text-slate-600 dark:text-slate-300">
+      <span class="mono-num"
+        >{{ angle }}° × (π / 180) = {{ radians }} ≈ {{ decimalRadians | number: '1.5-5' }} rad</span
+      >
+    </p>
+  </ng-template>
+</calc-shell>

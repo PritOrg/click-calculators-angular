@@ -49,6 +49,17 @@ $cc-shadow-dark: rgba(0, 0, 0, 0.4);
   --cc-border: #{$cc-border-light};
   --cc-shadow: #{$cc-shadow-light};
 
+  /* Consolidated shell aliases */
+  --text-primary: #{$cc-text-primary-light};
+  --text-secondary: #{$cc-text-secondary-light};
+  --text-accent: #2d3748;
+  --sidebar-bg: rgba(255, 255, 255, 0.95);
+  --header-bg: linear-gradient(135deg, #0ea5e9 0%, #4f46e5 100%);
+  --shadow-primary: rgba(0, 0, 0, 0.1);
+  --shadow-secondary: rgba(0, 0, 0, 0.05);
+  --border-primary: rgba(0, 0, 0, 0.1);
+  --hover-bg: rgba(14, 165, 233, 0.1);
+
   --cc-radius-sm: 4px;
   --cc-radius-md: 8px;
   --cc-radius-lg: 12px;
@@ -74,7 +85,7 @@ $cc-shadow-dark: rgba(0, 0, 0, 0.4);
   --cc-z-tooltip: 1070;
 }
 
-[data-theme="dark"],
+[data-theme='dark'],
 .dark-mode {
   --cc-bg-body: #{$cc-bg-body-dark};
   --cc-bg-surface: #{$cc-bg-surface-dark};
@@ -88,4 +99,15 @@ $cc-shadow-dark: rgba(0, 0, 0, 0.4);
 
   --cc-primary: #{$cc-primary-400};
   --cc-primary-dark: #{$cc-primary-600};
+
+  /* Consolidated dark shell aliases */
+  --text-primary: #{$cc-text-primary-dark};
+  --text-secondary: #{$cc-text-secondary-dark};
+  --text-accent: #cbd5e1;
+  --sidebar-bg: rgba(15, 23, 42, 0.95);
+  --header-bg: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
+  --shadow-primary: rgba(0, 0, 0, 0.4);
+  --shadow-secondary: rgba(0, 0, 0, 0.2);
+  --border-primary: rgba(255, 255, 255, 0.1);
+  --hover-bg: rgba(56, 189, 248, 0.12);
 }

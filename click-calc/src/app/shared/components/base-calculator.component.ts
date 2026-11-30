@@ -20,7 +20,7 @@ import {
 /**
  * Abstract Base Calculator Component
  * Provides common functionality for all calculator components
- * 
+ *
  * Features:
  * - Input validation with debouncing
  * - Loading states management
@@ -33,11 +33,11 @@ import {
  */
 @Component({
   template: '', // Abstract component - no template
-  standalone: false
+  standalone: false,
 })
-export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalculationResult> 
-  implements OnInit, OnDestroy {
-
+export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalculationResult>
+  implements OnInit, OnDestroy
+{
   // Services
   protected validationService = inject(ValidationService);
   protected themeService = inject(ThemeService);
@@ -54,7 +54,7 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
     showHistory: false,
     expandedSections: [],
     errors: [],
-    warnings: []
+    warnings: [],
   });
 
   // Input debouncing
@@ -78,7 +78,7 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
     useHighContrast: false,
     reduceMotion: false,
     fontSize: 'medium',
-    keyboardNavigation: true
+    keyboardNavigation: true,
   });
 
   // Theme integration
@@ -93,13 +93,13 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
   // Optional methods that can be overridden
   protected generateSteps?(input: TInput, result: TResult): CalculationStep[];
   protected formatResult?(result: TResult): string;
-  protected getExportData?(result: TResult): any;
+  protected getExportData?(result: TResult): unknown;
 
   constructor() {
     const config = this.getCalculatorConfig();
     this.historyKey = `calculator_history_${config.id}`;
     this.isDarkMode$ = this.themeService.isDarkMode$;
-    
+
     this.setupInputDebouncing();
     this.loadHistory();
     this.loadAccessibilityPreferences();
@@ -129,7 +129,7 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
         distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr)),
         takeUntil(this.destroy$)
       )
-      .subscribe(input => {
+      .subscribe((input) => {
         this.handleInputChange(input);
       });
   }
@@ -144,11 +144,11 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
 
       // Validate input
       const validation = this.validateInput(input);
-      
+
       if (!validation.valid) {
-        this.updateUIState({ 
-          isLoading: false, 
-          errors: validation.error ? [validation.error] : [] 
+        this.updateUIState({
+          isLoading: false,
+          errors: validation.error ? [validation.error] : [],
         });
         this.isValid$.next(false);
         return;
@@ -190,7 +190,6 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
       if (result.isValid) {
         this.validationService.showSuccess('Calculation completed successfully');
       }
-
     } catch (error) {
       console.error('Calculation error:', error);
       this.handleCalculationError(error);
@@ -243,13 +242,13 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
   public toggleSection(sectionId: string): void {
     const currentState = this.uiState$.value;
     const expandedSections = [...currentState.expandedSections];
-    
+
     if (expandedSections.includes(sectionId)) {
       expandedSections.splice(expandedSections.indexOf(sectionId), 1);
     } else {
       expandedSections.push(sectionId);
     }
-    
+
     this.updateUIState({ expandedSections });
   }
 
@@ -274,11 +273,11 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
     this.inputSubject$.next(defaultInput);
     this.result$.next(null);
     this.steps$.next([]);
-    this.updateUIState({ 
-      errors: [], 
-      warnings: [], 
+    this.updateUIState({
+      errors: [],
+      warnings: [],
       expandedSections: [],
-      showSteps: false
+      showSteps: false,
     });
   }
 
@@ -310,7 +309,7 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
       this.updateUIState({ isLoading: true });
 
       const exportResult = await this.generateExport(result, options);
-      
+
       if (exportResult.success) {
         this.downloadFile(exportResult);
         this.validationService.showSuccess('Export completed successfully');
@@ -328,20 +327,20 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
   /**
    * Handle calculation errors
    */
-  private handleCalculationError(error: any): void {
+  private handleCalculationError(error: unknown): void {
     console.error('Calculation error:', error);
-    
+
     let errorMessage = 'An error occurred during calculation';
-    
+
     if (error?.message) {
       errorMessage = error.message;
     }
 
-    this.updateUIState({ 
-      isLoading: false, 
-      errors: [errorMessage] 
+    this.updateUIState({
+      isLoading: false,
+      errors: [errorMessage],
     });
-    
+
     this.validationService.showError(errorMessage);
     this.isValid$.next(false);
   }
@@ -354,17 +353,17 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
       id: this.generateId(),
       calculatorType: this.getCalculatorConfig().id,
       timestamp: new Date(),
-      inputs: input as Record<string, any>,
+      inputs: input as Record<string, unknown>,
       result,
       metadata: {
         userAgent: navigator.userAgent,
-        sessionId: this.getSessionId()
-      }
+        sessionId: this.getSessionId(),
+      },
     };
 
     const currentHistory = this.history$.value;
     const updatedHistory = [historyItem, ...currentHistory.slice(0, 49)]; // Keep last 50
-    
+
     this.history$.next(updatedHistory);
     this.saveHistory(updatedHistory);
   }
@@ -403,9 +402,9 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
       const saved = localStorage.getItem('accessibility_preferences');
       if (saved) {
         const preferences = JSON.parse(saved);
-        this.accessibilityOptions$.next({ 
-          ...this.accessibilityOptions$.value, 
-          ...preferences 
+        this.accessibilityOptions$.next({
+          ...this.accessibilityOptions$.value,
+          ...preferences,
         });
       }
     } catch (error) {
@@ -419,7 +418,7 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
   public updateAccessibilityOptions(options: Partial<AccessibilityOptions>): void {
     const updated = { ...this.accessibilityOptions$.value, ...options };
     this.accessibilityOptions$.next(updated);
-    
+
     try {
       localStorage.setItem('accessibility_preferences', JSON.stringify(updated));
     } catch (error) {
@@ -433,9 +432,7 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
   private announceResult(result: TResult): void {
     if (!result.isValid) return;
 
-    const announcement = this.formatResult ? 
-      this.formatResult(result) : 
-      'Calculation completed';
+    const announcement = this.formatResult ? this.formatResult(result) : 'Calculation completed';
 
     // Create a live region announcement
     const announcement_element = document.createElement('div');
@@ -444,9 +441,9 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
     announcement_element.style.position = 'absolute';
     announcement_element.style.left = '-10000px';
     announcement_element.textContent = announcement;
-    
+
     document.body.appendChild(announcement_element);
-    
+
     // Remove after announcement
     setTimeout(() => {
       document.body.removeChild(announcement_element);
@@ -458,7 +455,7 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
    */
   private async generateExport(result: TResult, options: ExportOptions): Promise<ExportResult> {
     const data = this.getExportData ? this.getExportData(result) : result;
-    
+
     let exportData: string | Blob;
     let filename: string;
 
@@ -467,12 +464,12 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
         exportData = JSON.stringify(data, null, 2);
         filename = options.filename || `${this.getCalculatorConfig().id}-results.json`;
         break;
-        
+
       case 'csv':
         exportData = this.convertToCSV(data);
         filename = options.filename || `${this.getCalculatorConfig().id}-results.csv`;
         break;
-        
+
       default:
         throw new Error(`Unsupported export format: ${options.format}`);
     }
@@ -482,7 +479,7 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
       format: options.format,
       data: exportData,
       filename,
-      size: typeof exportData === 'string' ? exportData.length : (exportData as Blob).size
+      size: typeof exportData === 'string' ? exportData.length : (exportData as Blob).size,
     };
   }
 
@@ -490,36 +487,35 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
    * Download generated file
    */
   private downloadFile(exportResult: ExportResult): void {
-    const blob = exportResult.data instanceof Blob ? 
-      exportResult.data : 
-      new Blob([exportResult.data], { type: 'text/plain' });
-      
+    const blob =
+      exportResult.data instanceof Blob ? exportResult.data : new Blob([exportResult.data], { type: 'text/plain' });
+
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
     link.download = exportResult.filename;
     link.click();
-    
+
     URL.revokeObjectURL(url);
   }
 
   /**
    * Convert data to CSV format
    */
-  private convertToCSV(data: any): string {
+  private convertToCSV(data: unknown): string {
     // Simple CSV conversion - can be enhanced
     if (Array.isArray(data)) {
       const headers = Object.keys(data[0] || {});
       const csvRows = [headers.join(',')];
-      
+
       for (const row of data) {
-        const values = headers.map(header => {
+        const values = headers.map((header) => {
           const val = row[header];
           return typeof val === 'string' ? `"${val}"` : val;
         });
         csvRows.push(values.join(','));
       }
-      
+
       return csvRows.join('\n');
     } else {
       // Convert object to key-value CSV
@@ -559,7 +555,7 @@ export abstract class BaseCalculatorComponent<TInput, TResult extends BaseCalcul
           this.calculate(this.currentInput);
         }
         break;
-        
+
       case 'Escape':
         if (action === 'reset') {
           this.reset();

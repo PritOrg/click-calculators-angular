@@ -10,9 +10,8 @@ describe('PolygonComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [PolygonComponent],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-    .compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(PolygonComponent);
     component = fixture.componentInstance;

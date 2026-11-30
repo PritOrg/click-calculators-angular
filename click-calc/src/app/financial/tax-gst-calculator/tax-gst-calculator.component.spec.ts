@@ -10,9 +10,8 @@ describe('TaxGstCalculatorComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [TaxGstCalculatorComponent],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-    .compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(TaxGstCalculatorComponent);
     component = fixture.componentInstance;

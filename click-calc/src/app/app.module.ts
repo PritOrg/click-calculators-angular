@@ -68,6 +68,26 @@ import { PageNotFoundComponent } from './page-not-found/page-not-found';
 import { SharedModule } from './shared/shared.module';
 import { OverWeightCalculatorComponent } from './health/over-weight-calculator/over-weight-calculator.component';
 
+// New calculator imports
+import { IncomeTaxCalculatorComponent } from './health/income-tax-calculator/income-tax-calculator.component';
+import { GstCalculatorComponent } from './financial/gst-calculator/gst-calculator.component';
+import { PpfEpfNpsCalculatorComponent } from './health/ppf-epf-nps-calculator/ppf-epf-nps-calculator.component';
+import { GoldLoanCalculatorComponent } from './financial/gold-loan-calculator/gold-loan-calculator.component';
+import { LandAreaConverterComponent } from './conversion/land-area-converter/land-area-converter.component';
+import { BmiCalculatorComponent } from './health/bmi-calculator/bmi-calculator.component';
+import { BmrTdeeCalculatorComponent } from './health/bmr-tdee-calculator/bmr-tdee-calculator.component';
+import { RecipeScalingCalculatorComponent } from './conversion/recipe-scaling-calculator/recipe-scaling-calculator.component';
+import { CoffeeTeaCalculatorComponent } from './conversion/coffee-tea-calculator/coffee-tea-calculator.component';
+import { CreditCardPayoffCalculatorComponent } from './financial/credit-card-payoff-calculator/credit-card-payoff-calculator.component';
+import { InflationCalculatorComponent } from './conversion/inflation-calculator/inflation-calculator.component';
+import { DateFiscalCalculatorComponent } from './conversion/date-fiscal-calculator/date-fiscal-calculator.component';
+import { CarbonFootprintCalculatorComponent } from './conversion/carbon-footprint-calculator/carbon-footprint-calculator.component';
+import { OhmsLawCalculatorComponent } from './conversion/ohms-law-calculator/ohms-law-calculator.component';
+import { ResistorColorCalculatorComponent } from './conversion/resistor-color-calculator/resistor-color-calculator.component';
+import { MarkupMarginCalculatorComponent } from './conversion/markup-margin-calculator/markup-margin-calculator.component';
+import { BreakEvenCalculatorComponent } from './conversion/break-even-calculator/break-even-calculator.component';
+import { UnitPriceCalculatorComponent } from './conversion/unit-price-calculator/unit-price-calculator.component';
+
 @NgModule({
   declarations: [
     AppComponent,
@@ -109,6 +129,25 @@ import { OverWeightCalculatorComponent } from './health/over-weight-calculator/o
     PalindromeCheckerComponent,
     ArmstrongNumberCheckerComponent,
     PageNotFoundComponent,
+    // New calculators
+    IncomeTaxCalculatorComponent,
+    GstCalculatorComponent,
+    PpfEpfNpsCalculatorComponent,
+    GoldLoanCalculatorComponent,
+    LandAreaConverterComponent,
+    BmiCalculatorComponent,
+    BmrTdeeCalculatorComponent,
+    RecipeScalingCalculatorComponent,
+    CoffeeTeaCalculatorComponent,
+    CreditCardPayoffCalculatorComponent,
+    InflationCalculatorComponent,
+    DateFiscalCalculatorComponent,
+    CarbonFootprintCalculatorComponent,
+    OhmsLawCalculatorComponent,
+    ResistorColorCalculatorComponent,
+    MarkupMarginCalculatorComponent,
+    BreakEvenCalculatorComponent,
+    UnitPriceCalculatorComponent,
   ],
   imports: [
     CommonModule,
@@ -136,11 +175,9 @@ import { OverWeightCalculatorComponent } from './health/over-weight-calculator/o
     MatProgressSpinnerModule,
     MatTooltipModule,
     SharedModule,
-    MatChipsModule
+    MatChipsModule,
   ],
-  providers: [
-    provideAnimationsAsync()
-  ],
+  providers: [provideAnimationsAsync()],
   bootstrap: [AppComponent],
 })
-export class AppModule { }
+export class AppModule {}

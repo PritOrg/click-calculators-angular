@@ -1,249 +1,169 @@
-<div class="converter-container fade-in">
-  <div class="calculator-header">
-    <h1>Right Triangle Calculator</h1>
-    <div class="description">
-      <mat-icon>info</mat-icon>
-      <span>Calculate the missing sides, angles, area, and perimeter of a right triangle by entering any two known
-        sides.</span>
+<calc-shell
+  title="Right Triangle Solver"
+  subtitle="Solve missing sides, interior angles & area with live-scaled geometry"
+  icon="change_history"
+  category="Trigonometry"
+  methodName="Pythagorean Solver"
+  methodComplexity="O(1) Closed-form"
+  [formulaTex]="formulaTex"
+  [substitutedTex]="substitutedTex"
+  methodExplanation="Provide any two sides of a right triangle. Using the Pythagorean theorem (a² + b² = c²) and inverse tangent (atan), all remaining sides, angles, area, and perimeter follow uniquely."
+  commonMistake="Entering a leg longer than the hypotenuse c violates c² = a² + b² and cannot form a real right triangle."
+  realWorldExample="A 3-4-5 triangle has legs 3 and 4, hypotenuse 5, area 6, and angles 36.87° and 53.13°."
+  [copyText]="copyText"
+  [hasResult]="isCalculated"
+  [errorMessage]="errorMessage"
+  [showSteps]="isCalculated"
+  (onCalculate)="calculate()"
+  (onReset)="reset()"
+>
+  <ng-template #input>
+    <div class="mb-4 flex flex-wrap gap-2">
+      <button
+        type="button"
+        (click)="applyPreset(3, 4)"
+        class="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium hover:border-sky-400 dark:border-slate-700"
+      >
+        3-4-5 Triple
+      </button>
+      <button
+        type="button"
+        (click)="applyPreset(5, 12)"
+        class="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium hover:border-sky-400 dark:border-slate-700"
+      >
+        5-12-13 Triple
+      </button>
+      <button
+        type="button"
+        (click)="applyPreset(8, 15)"
+        class="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium hover:border-sky-400 dark:border-slate-700"
+      >
+        8-15-17 Triple
+      </button>
     </div>
-  </div>
 
-  <div class="input-section">
-    <mat-form-field appearance="outline">
-      <mat-label>Side a (leg)</mat-label>
-      <input matInput type="number" [(ngModel)]="sideA" id="sideA" (input)="calculate()" placeholder="Enter side a" />
-      <mat-icon matSuffix class="suffix-icon">straighten</mat-icon>
-    </mat-form-field>
+    <div class="space-y-4">
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Side a (vertical leg)</mat-label>
+        <input matInput type="number" [(ngModel)]="sideA" (input)="calculate()" placeholder="Enter side a" />
+      </mat-form-field>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Side b (leg)</mat-label>
-      <input matInput type="number" [(ngModel)]="sideB" id="sideB" (input)="calculate()" placeholder="Enter side b" />
-      <mat-icon matSuffix class="suffix-icon">straighten</mat-icon>
-    </mat-form-field>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Side b (base leg)</mat-label>
+        <input matInput type="number" [(ngModel)]="sideB" (input)="calculate()" placeholder="Enter side b" />
+      </mat-form-field>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Hypotenuse c</mat-label>
-      <input matInput type="number" [(ngModel)]="hypotenuseC" id="hypotenuseC" (input)="calculate()"
-        placeholder="Enter hypotenuse" />
-      <mat-icon matSuffix class="suffix-icon">straighten</mat-icon>
-    </mat-form-field>
-  </div>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Hypotenuse c (optional if a &amp; b set)</mat-label>
+        <input
+          matInput
+          type="number"
+          [(ngModel)]="hypotenuseC"
+          (input)="calculate()"
+          placeholder="Leave blank to solve c"
+        />
+      </mat-form-field>
+    </div>
+  </ng-template>
 
-  <div class="results-section" *ngIf="isCalculated">
-    <mat-card class="result-card">
-      <mat-card-header>
-        <mat-icon>check_circle</mat-icon>
-        <mat-card-title>Results</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="result-formula">
-          <p><strong>Hypotenuse (c):</strong><span class="final-value">{{ calculatedHypotenuse | number:'1.2-2'
-              }}</span> </p>
-          <p><strong>Angle A:</strong><span class="final-value">{{ angleA | number:'1.2-2' }}°</span> </p>
-          <p><strong>Angle B:</strong><span class="final-value">{{ angleB | number:'1.2-2' }}°</span> </p>
-          <p><strong>Area:</strong><span class="final-value">{{ area | number:'1.2-2' }}</span> </p>
-          <p><strong>Perimeter:</strong><span class="final-value">{{ perimeter | number:'1.2-2' }}</span> </p>
-        </div>
-      </mat-card-content>
-    </mat-card>
-    <mat-card class="result-card">
-      <mat-card-header>
-        <mat-icon>auto_graph</mat-icon>
-        <mat-card-title>Interactive Visualization</mat-card-title>
-        
-      </mat-card-header>
-      <mat-card-content>
-        <svg width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" 
-          class="triangle-svg">
-          
-          <!-- Background Grid (Optional) -->
-          <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
-            <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#f0f0f0" stroke-width="0.5"/>
-          </pattern>
-          <rect width="100%" height="100%" fill="url(#grid)" />
-    
-          <!-- Triangle Structure with Animation -->
-          <polygon points="50,250 50,50 250,250" 
-            class="triangle-shape"
-            
-            stroke="#456990" 
-            stroke-width="3">
-            <animate attributeName="opacity" 
-              from="0" to="1" 
-              dur="1s" 
-              begin="0s" 
-              fill="freeze"/>
-          </polygon>
-    
-          <!-- Enhanced Side Labels -->
-          <g class="side-labels">
-            <!-- Side b Label with Background -->
-            <rect x="130" y="255" width="70" height="25" rx="5" 
-              fill="white" fill-opacity="0.9"/>
-            <text x="150" y="270" 
-              class="side-label"
-              text-anchor="middle" 
-              fill="#456990" 
-              font-size="14"
-              font-weight="500">
-              b = {{ sideB || calculatedHypotenuse | number:'1.2-2' }}
-            </text>
-    
-            <!-- Side a Label with Background -->
-            <rect x="5" y="130" width="70" height="25" rx="5" 
-              fill="white" fill-opacity="0.9"
-              transform="rotate(-90,20,150)"/>
-            <text x="20" y="150" 
-              class="side-label"
-              text-anchor="middle" 
-              fill="#456990" 
-              font-size="14"
-              font-weight="500"
-              transform="rotate(-90,20,150)">
-              a = {{ sideA || calculatedHypotenuse | number:'1.2-2' }}
-            </text>
-    
-            <!-- Hypotenuse Label with Background -->
-            <rect x="115" y="125" width="70" height="25" rx="5" 
-              fill="white" fill-opacity="0.9"/>
-            <text x="150" y="140" 
-              class="hypotenuse-label"
-              text-anchor="middle" 
-              fill="#F45B69" 
-              font-size="14"
-              font-weight="500">
-              c = {{ calculatedHypotenuse | number:'1.2-2' }}
-            </text>
-          </g>
-    
-          <!-- Animated Hypotenuse Line -->
-          <line x1="50" y1="50" x2="250" y2="250" 
-            class="hypotenuse-line"
-            stroke="#F45B69" 
-            stroke-width="3">
-            <animate attributeName="stroke-dashoffset" 
-              from="500" to="0" 
-              dur="1.5s" 
-              begin="0s" 
-              fill="freeze"/>
-          </line>
-    
-          <!-- Enhanced Angle Markers -->
-          <g class="angle-markers">
-            <!-- Angle A -->
-            <path d="M50,250 L70,250 A20,20 0 0,1 50,230 Z" 
-              class="angle-highlight"
-              fill="#D7BCE8">
-              <animate attributeName="fill-opacity" 
-                from="0" to="0.6" 
-                dur="0.5s" 
-                begin="1s" 
-                fill="freeze"/>
-            </path>
-            <g class="angle-label">
-              <rect x="75" y="245" width="85" height="20" rx="5" 
-                fill="white" fill-opacity="0.9"/>
-              <text x="90" y="260" 
-                fill="#08090A" 
-                font-size="12"
-                font-weight="500">
-                ∠A = {{ angleA | number:'1.2-2' }}°
-              </text>
-            </g>
-    
-            <!-- Angle B -->
-            <path d="M250,250 L230,250 A20,20 0 0,1 250,230 Z" 
-              class="angle-highlight"
-              fill="#D7BCE8">
-              <animate attributeName="fill-opacity" 
-                from="0" to="0.6" 
-                dur="0.5s" 
-                begin="1s" 
-                fill="freeze"/>
-            </path>
-            <g class="angle-label">
-              <rect x="245" y="205" width="85" height="20" rx="5" 
-                fill="white" fill-opacity="0.9"/>
-              <text x="260" y="220" 
-                fill="#08090A" 
-                font-size="12"
-                font-weight="500">
-                ∠B = {{ angleB | number:'1.2-2' }}°
-              </text>
-            </g>
-          </g>
-    
-          <!-- Enhanced Right Angle Marker -->
-          <g class="right-angle-marker">
-            <rect x="50" y="230" width="20" height="20" 
-              fill="#DCFDD9" 
-              stroke="#456990" 
-              stroke-width="1.5">
-              <animate attributeName="opacity" 
-                from="0" to="1" 
-                dur="0.5s" 
-                begin="1.5s" 
-                fill="freeze"/>
-            </rect>
-            <text x="55" y="245" 
-              fill="#456990" 
-              font-size="10"
-              font-weight="bold">90°</text>
-          </g>
-    
-        </svg>
-      </mat-card-content>
-      
-    </mat-card>
-  </div>
-
-  <mat-expansion-panel class="steps-panel">
-    <mat-expansion-panel-header>
-      <mat-panel-title>
-        <mat-icon>lightbulb</mat-icon>
-        View Step-by-Step Solution
-      </mat-panel-title>
-    </mat-expansion-panel-header>
-
-    <div class="solution-content">
-      <h2>Formula and Steps for Calculation</h2>
-
-      <div class="formula-card">
-        <p>Formula Used: c² = a² + b²</p>
-        <p>Area = (1/2) × a × b</p>
-        <p>Perimeter = a + b + c</p>
+  <ng-template #result>
+    <div class="mb-4">
+      <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Hypotenuse (c)</div>
+      <div class="mt-1 text-3xl font-extrabold text-sky-600 sm:text-4xl dark:text-sky-400">
+        <app-number-ticker [value]="calculatedHypotenuse" [decimals]="3"></app-number-ticker>
       </div>
-
-      <mat-vertical-stepper>
-        <mat-step>
-          <ng-template matStepLabel>Step 1: Identify Known Sides</ng-template>
-          <div class="calculation-box">
-            <p>Input the sides of the triangle you know (e.g., a, b, or c).</p>
-          </div>
-        </mat-step>
-
-        <mat-step>
-          <ng-template matStepLabel>Step 2: Apply the Pythagorean Theorem</ng-template>
-          <div class="calculation-box">
-            <p>If side a and b are known, calculate the hypotenuse (c) using the formula: c² = a² + b².</p>
-          </div>
-        </mat-step>
-
-        <mat-step>
-          <ng-template matStepLabel>Step 3: Calculate Angles</ng-template>
-          <div class="calculation-box">
-            <p>Calculate angles A and B using trigonometric formulas (sin, cos, tan).</p>
-          </div>
-        </mat-step>
-
-        <mat-step>
-          <ng-template matStepLabel>Step 4: Calculate Area and Perimeter</ng-template>
-          <div class="calculation-box">
-            <p>Area = (1/2) × a × b</p>
-            <p>Perimeter = a + b + c</p>
-          </div>
-        </mat-step>
-      </mat-vertical-stepper>
     </div>
-  </mat-expansion-panel>
-</div>
+
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Angle A</div>
+        <div class="mt-1 text-sm font-bold">
+          <app-number-ticker [value]="angleA" suffix="°" [decimals]="2"></app-number-ticker>
+        </div>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Angle B</div>
+        <div class="mt-1 text-sm font-bold">
+          <app-number-ticker [value]="angleB" suffix="°" [decimals]="2"></app-number-ticker>
+        </div>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Area</div>
+        <div class="mt-1 text-sm font-bold"><app-number-ticker [value]="area" [decimals]="2"></app-number-ticker></div>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Perimeter</div>
+        <div class="mt-1 text-sm font-bold">
+          <app-number-ticker [value]="perimeter" [decimals]="2"></app-number-ticker>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #visual>
+    <h3 class="mb-2 text-sm font-semibold">Live-Scaled Right Triangle</h3>
+    <div class="flex justify-center rounded-xl bg-slate-50/70 p-4 dark:bg-slate-900/40">
+      <svg width="320" height="250" viewBox="0 0 320 250" aria-label="Live scaled right triangle">
+        <!-- Right angle square marker -->
+        <rect x="55" y="196" width="14" height="14" fill="none" stroke="#64748b" stroke-width="1.5" />
+        <!-- Proportional triangle -->
+        <polygon
+          [attr.points]="svgPoints"
+          fill="rgba(14, 165, 233, 0.16)"
+          stroke="#0ea5e9"
+          stroke-width="3"
+          stroke-linejoin="round"
+        />
+        <!-- Side labels -->
+        <text
+          x="45"
+          [attr.y]="(svgTopY + 210) / 2"
+          text-anchor="end"
+          fill="currentColor"
+          font-size="12"
+          class="mono-num"
+        >
+          a={{ effectiveA | number: '1.1-2' }}
+        </text>
+        <text
+          [attr.x]="(55 + svgRightX) / 2"
+          y="232"
+          text-anchor="middle"
+          fill="currentColor"
+          font-size="12"
+          class="mono-num"
+        >
+          b={{ effectiveB | number: '1.1-2' }}
+        </text>
+        <text
+          [attr.x]="(55 + svgRightX) / 2 + 16"
+          [attr.y]="(svgTopY + 210) / 2 - 8"
+          text-anchor="start"
+          fill="#0ea5e9"
+          font-size="12"
+          font-weight="600"
+          class="mono-num"
+        >
+          c={{ calculatedHypotenuse | number: '1.2-2' }}
+        </text>
+      </svg>
+    </div>
+  </ng-template>
+
+  <ng-template #steps>
+    <ol class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+      <li>
+        <strong>1. Hypotenuse:</strong> √({{ effectiveA | number: '1.2-2' }}² + {{ effectiveB | number: '1.2-2' }}²) =
+        <span class="mono-num">{{ calculatedHypotenuse | number: '1.4-4' }}</span>
+      </li>
+      <li>
+        <strong>2. Angles:</strong> ∠A = atan(a/b) = <span class="mono-num">{{ angleA | number: '1.2-2' }}°</span>, ∠B =
+        90° - ∠A = <span class="mono-num">{{ angleB | number: '1.2-2' }}°</span>
+      </li>
+      <li>
+        <strong>3. Area &amp; Perimeter:</strong> Area = <span class="mono-num">{{ area | number: '1.2-2' }}</span>,
+        Perimeter = <span class="mono-num">{{ perimeter | number: '1.2-2' }}</span>
+      </li>
+    </ol>
+  </ng-template>
+</calc-shell>

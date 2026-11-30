@@ -4,10 +4,8 @@
   flex-direction: column;
   min-height: 100vh;
   position: relative;
-  background: var(--animated-background);
-  background-size: 400% 400%;
-  animation: gradientShift 20s ease infinite;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  background-color: var(--cc-bg-body, #f8fafc);
+  transition: background-color 0.25s ease;
 }
 
 /* Content Row (Sidebar + Main Content) */
@@ -25,41 +23,7 @@ app-footer {
   margin-top: 0;
 }
 
-/* Background Animation */
-@keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  25% { background-position: 100% 50%; }
-  50% { background-position: 100% 100%; }
-  75% { background-position: 50% 100%; }
-  100% { background-position: 0% 50%; }
-}
-
-/* Additional floating particle animation */
-.app-wrapper::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.1) 0%, transparent 50%),
-              radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.1) 0%, transparent 50%),
-              radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.1) 0%, transparent 50%);
-  animation: floatingParticles 25s ease-in-out infinite;
-  pointer-events: none;
-  z-index: 1;
-}
-
-@keyframes floatingParticles {
-  0%, 100% { 
-    transform: scale(1) rotate(0deg);
-    opacity: 0.3;
-  }
-  50% { 
-    transform: scale(1.1) rotate(180deg);
-    opacity: 0.7;
-  }
-}
+/* Background animations removed for compositor performance */
 
 /* Sidebar Styles */
 .custom-sidebar {
@@ -72,7 +36,9 @@ app-footer {
   height: calc(100vh - 70px);
   overflow-y: auto;
   overflow-x: hidden;
-  box-shadow: 4px 0 20px var(--shadow-primary), 2px 0 8px var(--shadow-secondary);
+  box-shadow:
+    4px 0 20px var(--shadow-primary),
+    2px 0 8px var(--shadow-secondary);
   position: sticky;
   top: 70px;
   left: 0;
@@ -87,22 +53,32 @@ app-footer {
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, 
+  background: linear-gradient(
+    135deg,
     rgba(102, 126, 234, 0.05) 0%,
     rgba(118, 75, 162, 0.05) 25%,
     rgba(255, 154, 158, 0.05) 50%,
     rgba(102, 126, 234, 0.05) 75%,
-    rgba(118, 75, 162, 0.05) 100%);
+    rgba(118, 75, 162, 0.05) 100%
+  );
   background-size: 400% 400%;
-  animation: sidebarGlow 18s ease infinite;
   opacity: 0.6;
   pointer-events: none;
 }
 
 @keyframes sidebarGlow {
-  0% { background-position: 0% 50%; opacity: 0.3; }
-  50% { background-position: 100% 50%; opacity: 0.8; }
-  100% { background-position: 0% 50%; opacity: 0.3; }
+  0% {
+    background-position: 0% 50%;
+    opacity: 0.3;
+  }
+  50% {
+    background-position: 100% 50%;
+    opacity: 0.8;
+  }
+  100% {
+    background-position: 0% 50%;
+    opacity: 0.3;
+  }
 }
 
 .custom-sidebar::-webkit-scrollbar {
@@ -168,12 +144,15 @@ app-footer {
 .sidebar-logo-icon {
   font-size: 2rem;
   filter: drop-shadow(0 2px 8px var(--shadow-primary));
-  animation: logoGlow 2s ease-in-out infinite alternate;
 }
 
 @keyframes logoGlow {
-  from { filter: drop-shadow(0 2px 8px var(--shadow-primary)) hue-rotate(0deg); }
-  to { filter: drop-shadow(0 2px 12px var(--shadow-primary)) hue-rotate(30deg); }
+  from {
+    filter: drop-shadow(0 2px 8px var(--shadow-primary)) hue-rotate(0deg);
+  }
+  to {
+    filter: drop-shadow(0 2px 12px var(--shadow-primary)) hue-rotate(30deg);
+  }
 }
 
 .sidebar-logo-text {
@@ -397,19 +376,26 @@ app-footer {
   color: #667eea;
   border-color: rgba(102, 126, 234, 0.2);
   transform: translateX(8px) scale(1.02);
-  box-shadow: 0 4px 12px var(--shadow-secondary), 0 0 20px rgba(102, 126, 234, 0.2);
+  box-shadow:
+    0 4px 12px var(--shadow-secondary),
+    0 0 20px rgba(102, 126, 234, 0.2);
 }
 
 .sidebar-item:hover::before {
   width: 4px;
-  background: linear-gradient(135deg, #667eea, #764ba2, #ff9a9e);
-  animation: colorShift 2s ease infinite;
+  background: linear-gradient(135deg, #0ea5e9, #6366f1);
 }
 
 @keyframes colorShift {
-  0% { background: linear-gradient(135deg, #667eea, #764ba2); }
-  50% { background: linear-gradient(135deg, #764ba2, #ff9a9e); }
-  100% { background: linear-gradient(135deg, #667eea, #764ba2); }
+  0% {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+  }
+  50% {
+    background: linear-gradient(135deg, #764ba2, #ff9a9e);
+  }
+  100% {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+  }
 }
 
 .sidebar-item.popular {
@@ -516,7 +502,7 @@ app-footer {
   .content-row {
     margin-top: 60px;
   }
-  
+
   .custom-sidebar {
     width: min(85vw, 320px);
     --sidebar-width: min(85vw, 320px);
@@ -527,54 +513,54 @@ app-footer {
     transform: translateX(-100%);
     z-index: 1200;
   }
-  
+
   .custom-sidebar.open {
     transform: translateX(0);
   }
-  
+
   .main-content-area {
     margin-left: 0 !important;
     width: 100%;
   }
-  
+
   .main-content-area.sidebar-open {
     filter: blur(4px);
     pointer-events: none;
   }
-  
+
   .sidebar-overlay {
     top: 60px;
     height: calc(100% - 60px);
   }
-  
+
   .page-content {
     padding: var(--spacing-md);
   }
-  
+
   .sidebar-item {
     padding: var(--spacing-md);
     font-size: 1rem;
   }
-  
+
   .item-icon {
     font-size: 1.5rem;
     min-width: 2rem;
   }
-  
+
   .sidebar-header {
     padding: var(--spacing-md);
     height: 60px;
   }
-  
+
   .sidebar-search {
     top: 120px;
     width: min(85vw, 320px);
   }
-  
+
   .sidebar-logo-icon {
     font-size: 1.75rem;
   }
-  
+
   .sidebar-logo-text {
     font-size: 1.125rem;
   }
@@ -588,15 +574,15 @@ app-footer {
   .content-row {
     margin-top: 56px;
   }
-  
+
   .page-content {
     padding: var(--spacing-sm);
   }
-  
+
   .sidebar-content {
     padding: var(--spacing-sm);
   }
-  
+
   .sidebar-section-title {
     font-size: 0.8rem;
   }
@@ -607,14 +593,14 @@ app-footer {
   .sidebar-overlay {
     display: none;
   }
-  
+
   .custom-sidebar {
     position: sticky;
     top: 70px;
     transform: translateX(0) !important;
     height: calc(100vh - 70px);
   }
-  
+
   .main-content-area {
     flex: 1;
     width: 100%;
@@ -631,11 +617,11 @@ app-footer {
     --sidebar-width: 300px;
     width: 300px;
   }
-  
+
   .page-content {
     padding: var(--spacing-xl);
   }
-  
+
   .sidebar-content {
     padding: var(--spacing-lg);
   }
@@ -690,7 +676,7 @@ app-footer {
   .sidebar-item {
     border: 2px solid var(--border-color);
   }
-  
+
   .sidebar-item:hover,
   .sidebar-item.active {
     border-color: var(--primary-color);
@@ -705,18 +691,16 @@ app-footer {
   .sidebar-overlay {
     transition: none;
   }
-  
+
   .sidebar-item:hover {
     transform: none;
   }
-  
+
   .custom-sidebar.animating-in,
   .custom-sidebar.animating-out {
     animation: none;
   }
 }
-
-
 
 /* Print Styles */
 @media print {
@@ -724,7 +708,7 @@ app-footer {
   .sidebar-overlay {
     display: none;
   }
-  
+
   .main-content-area {
     margin-left: 0 !important;
   }

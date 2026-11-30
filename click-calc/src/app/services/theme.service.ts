@@ -4,14 +4,14 @@ import { BehaviorSubject } from 'rxjs';
 import { OverlayContainer } from '@angular/cdk/overlay';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ThemeService {
   private isDarkModeSubject = new BehaviorSubject<boolean>(false);
   public isDarkMode$ = this.isDarkModeSubject.asObservable();
 
   constructor(
-    @Inject(PLATFORM_ID) private platformId: Object,
+    @Inject(PLATFORM_ID) private platformId: object,
     private overlayContainer: OverlayContainer
   ) {
     if (isPlatformBrowser(this.platformId)) {
@@ -61,8 +61,8 @@ export class ThemeService {
       }
 
       // Dispatch custom event for any components that need to listen
-      const themeChangeEvent = new CustomEvent('themechange', { 
-        detail: { isDarkMode } 
+      const themeChangeEvent = new CustomEvent('themechange', {
+        detail: { isDarkMode },
       });
       window.dispatchEvent(themeChangeEvent);
     }

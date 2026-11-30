@@ -1,0 +1,213 @@
+<calc-shell
+  title="Gold Loan Calculator"
+  subtitle="Loan eligibility based on pure gold weight & current market rate (RBI LTV 75%)"
+  icon="savings"
+  category="Loan"
+  [methodName]="methodName"
+  [methodComplexity]="methodComplexity"
+  [formulaTex]="formulaTex"
+  [substitutedTex]="substitutedTex"
+  [methodExplanation]="methodExplanation"
+  [commonMistake]="commonMistake"
+  [realWorldExample]="realWorldExample"
+  [copyText]="copyText"
+  [shareUrl]="shareUrl"
+  [hasResult]="hasResult"
+  [errorMessage]="errorMessage"
+  (onCalculate)="calculate()"
+  (onReset)="reset()"
+>
+  <ng-template #input>
+    <div class="mb-4">
+      <div class="space-y-4">
+        <!-- Weight -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Gold Weight</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ weight }} {{ weightUnit }}</span>
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="10000"
+            step="1"
+            [(ngModel)]="weight"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Gold weight slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Gold Weight</mat-label>
+            <input matInput type="number" [(ngModel)]="weight" (input)="onInputChange()" />
+            <mat-select [(ngModel)]="weightUnit" (selectionChange)="onInputChange()">
+              <mat-option value="grams">Grams</mat-option>
+              <mat-option value="tola">Tola (11.66g)</mat-option>
+              <mat-option value="bhori">Bhori (11.66g)</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Purity -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Purity</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ getPurityLabel() }}</span>
+          </div>
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Gold Purity</mat-label>
+            <mat-select [(ngModel)]="purity" (selectionChange)="onInputChange()">
+              <mat-option *ngFor="let p of purityOptions" [value]="p.value">{{ p.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Gold Rate -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Gold Rate (per gram)</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ formatCurrency(goldRatePerGram) }}</span>
+          </div>
+          <input
+            type="range"
+            min="1000"
+            max="100000"
+            step="100"
+            [(ngModel)]="goldRatePerGram"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Gold rate slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>24K Gold Rate per Gram (₹)</mat-label>
+            <input matInput type="number" [(ngModel)]="goldRatePerGram" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+
+        <!-- LTV -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>LTV Ratio</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ ltvPercent }}%</span>
+          </div>
+          <div class="text-xs text-slate-500">RBI maximum LTV: 75%</div>
+        </div>
+
+        <!-- Interest Rate -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Interest Rate (p.a.)</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ interestRate }}%</span>
+          </div>
+          <input
+            type="range"
+            min="5"
+            max="24"
+            step="0.5"
+            [(ngModel)]="interestRate"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Interest rate slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Interest Rate (%)</mat-label>
+            <input matInput type="number" step="0.5" [(ngModel)]="interestRate" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+
+        <!-- Tenure -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Tenure</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ tenureMonths }} months</span>
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="36"
+            step="1"
+            [(ngModel)]="tenureMonths"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Tenure slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Loan Tenure (Months)</mat-label>
+            <input matInput type="number" [(ngModel)]="tenureMonths" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #resultTpl>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Pure Gold Weight</div>
+        <div class="mt-1 text-base font-bold text-slate-600 dark:text-slate-300">{{ pureGoldWeight.toFixed(2) }} g</div>
+      </div>
+      <div class="rounded-xl bg-amber-50 p-3 dark:bg-amber-950/30">
+        <div class="text-xs text-amber-700 dark:text-amber-300">Gold Value</div>
+        <div class="mt-1 text-base font-bold text-amber-700 dark:text-amber-300">
+          <app-number-ticker [value]="goldValue" [prefix]="currency.symbol" [decimals]="0"></app-number-ticker>
+        </div>
+      </div>
+      <div class="rounded-xl bg-sky-50 p-3 dark:bg-sky-950/20">
+        <div class="text-xs text-sky-700 dark:text-sky-300">Loan Eligible</div>
+        <div class="mt-1 text-base font-bold text-sky-600 dark:text-sky-400">
+          <app-number-ticker [value]="loanEligible" [prefix]="currency.symbol" [decimals]="0"></app-number-ticker>
+        </div>
+      </div>
+      <div class="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30">
+        <div class="text-xs text-emerald-700 dark:text-emerald-300">Monthly EMI</div>
+        <div class="mt-1 text-base font-bold text-emerald-700 dark:text-emerald-300">
+          <app-number-ticker [value]="emi" [prefix]="currency.symbol" [decimals]="2"></app-number-ticker>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 mt-4">
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Total Interest</div>
+        <div class="mt-1 text-base font-bold text-slate-600 dark:text-slate-300">
+          {{ formatCurrency(totalInterest) }}
+        </div>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Total Repayment</div>
+        <div class="mt-1 text-base font-bold text-slate-600 dark:text-slate-300">
+          {{ formatCurrency(totalRepayment) }}
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #steps>
+    <ol class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+      <li>
+        <strong>1. Weight in grams:</strong>
+        <span class="mono-num">{{ (weightUnit === 'grams' ? weight : weight * 11.6638).toFixed(2) }}</span> g
+      </li>
+      <li>
+        <strong>2. Pure gold weight:</strong>
+        <span class="mono-num">{{ weightUnit === 'grams' ? weight : weight * 11.6638 }}</span> g ×
+        <span class="mono-num">{{ (getPurityFactor() * 100).toFixed(1) }}%</span> =
+        <span class="mono-num">{{ pureGoldWeight.toFixed(2) }}</span> g
+      </li>
+      <li>
+        <strong>3. Gold value:</strong>
+        <span class="mono-num">{{ pureGoldWeight.toFixed(2) }}</span> g × ₹{{ goldRatePerGram }} =
+        <span class="mono-num">{{ formatCurrency(goldValue) }}</span>
+      </li>
+      <li>
+        <strong>4. Loan eligible ({{ ltvPercent }}% LTV):</strong>
+        <span class="mono-num">{{ formatCurrency(goldValue) }}</span> × {{ ltvPercent }}% =
+        <span class="mono-num">{{ formatCurrency(loanEligible) }}</span>
+      </li>
+      <li>
+        <strong>5. Monthly EMI:</strong>
+        <span class="mono-num">{{ formatCurrency(emi) }}</span> × {{ tenureMonths }} months =
+        <span class="mono-num">{{ formatCurrency(totalRepayment) }}</span>
+      </li>
+    </ol>
+  </ng-template>
+</calc-shell>

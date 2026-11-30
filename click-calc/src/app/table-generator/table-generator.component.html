@@ -1,91 +1,65 @@
-<div class="converter-container fade-in">
-  <div class="calculator-header">
-    <h1>Math Table Generator</h1>
-    <div class="description">
-      <mat-icon>info</mat-icon>
-      <span>Generate customizable math tables for practice</span>
-    </div>
-  </div>
-
-  <!-- Selection Menu -->
-  <div class="input-section">
-    <mat-form-field appearance="outline">
-      <mat-label>Select Operation</mat-label>
-      <mat-select [(ngModel)]="selectedOperation" (selectionChange)="onOperationChange()">
-        <mat-option value="addition">Addition</mat-option>
-        <mat-option value="subtraction">Subtraction</mat-option>
-        <mat-option value="multiplication">Multiplication</mat-option>
-        <mat-option value="division">Division</mat-option>
-        <mat-option value="mix">Mix All</mat-option>
-      </mat-select>
-    </mat-form-field>
-  </div>
-
-  <!-- Input Fields -->
-  <div class="input-section">
-    <mat-form-field appearance="outline">
-      <mat-label>Base Number</mat-label>
-      <input matInput type="number" [(ngModel)]="baseNumber" placeholder="Enter base number" />
-      <mat-icon matSuffix class="suffix-icon">looks_one</mat-icon>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline">
-      <mat-label>Number of Lines</mat-label>
-      <input matInput type="number" [(ngModel)]="numberOfLines" placeholder="Enter number of lines" />
-      <mat-icon matSuffix class="suffix-icon">format_list_numbered</mat-icon>
-    </mat-form-field>
-
-    <!-- Random Numbers Checkbox -->
-    <div class="random-numbers-section">
-      <mat-checkbox [(ngModel)]="randomNumbers">Generate random numbers</mat-checkbox>
-      <mat-form-field appearance="outline" *ngIf="randomNumbers">
-        <mat-label>Random numbers start at:</mat-label>
-        <input matInput type="number" [(ngModel)]="randomStart" />
-        <mat-icon matSuffix class="suffix-icon">shuffle</mat-icon>
+<calc-shell
+  title="Interactive Math Table Studio"
+  subtitle="Practice multiplication, division, addition & subtraction tables with instant checks"
+  icon="table_chart"
+  category="Utilities"
+  methodName="Tabular Practice"
+  methodComplexity="O(n)"
+  formulaTex="f(k) = b \\circ k, \\quad k \\in [1, 10]"
+  methodExplanation="Generates structured arithmetic drills for any base number and validates user answers with floating-point tolerance for division."
+  commonMistake="For division tables, rounding early can cause a mismatch — enter values to 2 decimal places."
+  realWorldExample="Base 12 multiplication gives 12×1=12 up to 12×10=120."
+  [hasResult]="generatedTable.length > 0"
+  [showSteps]="false"
+  (onCalculate)="generateTable()"
+  (onReset)="baseNumber = 12; selectedOperation = 'multiplication'; regenerateTable()"
+>
+  <ng-template #shellInput>
+    <div class="space-y-4">
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Base Number</mat-label>
+        <input matInput type="number" [(ngModel)]="baseNumber" (input)="generateTable()" />
       </mat-form-field>
+
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Operation</mat-label>
+        <mat-select [(ngModel)]="selectedOperation" (selectionChange)="onOperationChange()">
+          <mat-option value="multiplication">Multiplication (×)</mat-option>
+          <mat-option value="division">Division (÷)</mat-option>
+          <mat-option value="addition">Addition (+)</mat-option>
+          <mat-option value="subtraction">Subtraction (−)</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <button mat-stroked-button type="button" (click)="toggleAnswers()" class="w-full">
+        {{ showAnswers ? 'Hide Answers' : 'Reveal All Answers' }}
+      </button>
     </div>
+  </ng-template>
 
-    <div class="action-buttons">
-      <button mat-raised-button color="primary" (click)="generateTable()">
-        <mat-icon>table_chart</mat-icon>
-        Generate Table
-      </button>
-      <button mat-raised-button color="accent" (click)="toggleAnswers()">
-        <mat-icon>{{ showAnswers ? 'visibility_off' : 'visibility' }}</mat-icon>
-        {{ showAnswers ? 'Hide Answers' : 'Show Answers' }}
-      </button>
-      <button mat-raised-button color="warn" (click)="regenerateTable()">
-        <mat-icon>autorenew</mat-icon>
-        Regenerate Table
-      </button>
+  <ng-template #shellResult>
+    <div class="space-y-2">
+      <div
+        *ngFor="let row of generatedTable"
+        class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700"
+      >
+        <span class="mono-num text-sm font-semibold">{{ baseNumber }} {{ row.operator }} {{ row.num }} =</span>
+        <div class="flex items-center gap-2">
+          <input
+            type="number"
+            [(ngModel)]="row.userInput"
+            (input)="validateInput(row)"
+            placeholder="?"
+            class="mono-num w-24 rounded-lg border border-slate-300 bg-transparent px-2 py-1 text-sm outline-none dark:border-slate-600"
+            aria-label="Answer input"
+          />
+          <mat-icon *ngIf="row.isCorrect === true" class="text-emerald-500" aria-hidden="true">check_circle</mat-icon>
+          <mat-icon *ngIf="row.isCorrect === false" class="text-rose-500" aria-hidden="true">cancel</mat-icon>
+          <span *ngIf="showAnswers" class="mono-num text-xs font-bold text-sky-600 dark:text-sky-400">{{
+            row.result
+          }}</span>
+        </div>
+      </div>
     </div>
-  </div>
-
-  <!-- Display Generated Table -->
-  <div class="table-section" *ngIf="generatedTable.length">
-    <h2>Generated Table</h2>
-    <table mat-table [dataSource]="generatedTable" class="mat-elevation-z8">
-      <!-- Operation Column -->
-      <ng-container matColumnDef="operation">
-        <th mat-header-cell *matHeaderCellDef> Operation </th>
-        <td mat-cell *matCellDef="let row">
-          {{ baseNumber }} {{ row.operator }} {{ row.num }} =
-        </td>
-      </ng-container>
-
-      <!-- Input Result Column -->
-      <ng-container matColumnDef="input">
-        <th mat-header-cell *matHeaderCellDef> Enter Result </th>
-        <td mat-cell *matCellDef="let row">
-          <input matInput class="answer-input" type="number" [(ngModel)]="row.userInput" (ngModelChange)="validateInput(row)" [ngClass]="{ 'correct': row.isCorrect, 'incorrect': row.isCorrect === false }" [readonly]="showAnswers" />
-          <mat-icon *ngIf="row.isCorrect" color="primary">check</mat-icon>
-          <mat-icon *ngIf="row.isCorrect === false" color="warn">close</mat-icon>
-        </td>
-      </ng-container>
-
-      <!-- Header and Row Definition -->
-      <tr mat-header-row *matHeaderRowDef="['operation', 'input']"></tr>
-      <tr mat-row *matRowDef="let row; columns: ['operation', 'input'];"></tr>
-    </table>
-  </div>
-</div>
+  </ng-template>
+</calc-shell>

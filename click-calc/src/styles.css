@@ -2,7 +2,8 @@
 @import './themes.scss';
 
 /* Global Reset and Base Styles */
-html, body {
+html,
+body {
   height: 100%;
   margin: 0;
   padding: 0;
@@ -11,85 +12,34 @@ html, body {
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    'Roboto',
+    'Oxygen',
+    'Ubuntu',
+    'Cantarell',
+    sans-serif;
   line-height: 1.6;
-  color: var(--color-text-primary);
+  color: var(--cc-text-primary, var(--color-text-primary));
   font-size: 16px;
   font-weight: 400;
   letter-spacing: -0.01em;
-  background: var(--animated-background);
-  background-size: 400% 400%;
-  animation: gradientShift 20s ease infinite;
+  background-color: var(--cc-bg-body, #ffffff);
   position: relative;
 }
 
-/* Add floating particle effects */
-body::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: 
-    radial-gradient(circle at 25% 25%, rgba(102, 126, 234, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 75% 75%, rgba(118, 75, 162, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 50% 50%, rgba(255, 154, 158, 0.1) 0%, transparent 50%);
-  animation: particleFloat 25s ease-in-out infinite;
-  pointer-events: none;
-  z-index: -1;
-}
-
-/* Enhanced Animations */
-@keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  25% { background-position: 100% 50%; }
-  50% { background-position: 100% 100%; }
-  75% { background-position: 50% 100%; }
-  100% { background-position: 0% 50%; }
-}
-
-@keyframes particleFloat {
-  0%, 100% { 
-    transform: scale(1) rotate(0deg);
-    opacity: 0.3;
-  }
-  33% { 
-    transform: scale(1.1) rotate(120deg);
-    opacity: 0.6;
-  }
-  66% { 
-    transform: scale(1.05) rotate(240deg);
-    opacity: 0.5;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
-/* Enhanced Light/Dark Mode Variables */
-:root {
-  --text-primary: #1a202c;
-  --text-secondary: #4a5568;
-  --text-accent: #2d3748;
-  --animated-background: linear-gradient(-45deg, #ffffff, #f7fafc, #edf2f7, #ffffff, #f0fff4);
-  --sidebar-bg: rgba(255, 255, 255, 0.95);
-  --header-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  --shadow-primary: rgba(0, 0, 0, 0.1);
-  --shadow-secondary: rgba(0, 0, 0, 0.05);
-  --border-primary: rgba(0, 0, 0, 0.1);
-  --hover-bg: rgba(102, 126, 234, 0.1);
-}
-
-[data-theme="dark"], .dark-mode {
-  --text-primary: #f7fafc;
-  --text-secondary: #e2e8f0;
-  --text-accent: #cbd5e1;
-  --animated-background: linear-gradient(-45deg, #1a202c, #2d3748, #4a5568, #1a202c, #2c5530);
-  --sidebar-bg: rgba(26, 32, 44, 0.95);
-  --header-bg: linear-gradient(135deg, #4c51bf 0%, #553c9a 100%);
-  --shadow-primary: rgba(0, 0, 0, 0.4);
-  --shadow-secondary: rgba(0, 0, 0, 0.2);
-  --border-primary: rgba(255, 255, 255, 0.1);
-  --hover-bg: rgba(139, 92, 246, 0.1);
-}
+/* Theme tokens consolidated in _theme-colors.scss */
 
 /* Main Container Styles */
 .main-content-container,
@@ -166,7 +116,9 @@ mat-form-field {
   background-color: var(--color-primary);
   color: var(--color-primary-contrast);
   height: 56px;
-  transition: background-color 0.3s ease, transform 0.2s ease;
+  transition:
+    background-color 0.3s ease,
+    transform 0.2s ease;
 }
 
 .mat-raised-button.mat-primary:hover {
@@ -555,6 +507,23 @@ mat-icon {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Global tabular-nums & monospace numeric precision */
+input[type='number'],
+.final-value,
+.mono-num,
+td,
+th,
+code,
+pre {
+  font-variant-numeric: tabular-nums;
+}
+
+.final-value,
+code,
+pre {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
 }
 
 /* Material CDK Overlay Z-Index Fix - CRITICAL FOR SELECT VISIBILITY */

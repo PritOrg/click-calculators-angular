@@ -1,196 +1,322 @@
-<div class="calculator-hub">
-  <!-- Enhanced Header with Gradient Overlay -->
-  <header class="hub-header">
-    <div class="header-content glass-effect">
-      <h1 class="hub-title animate-fade-in">
-        <span class="gradient-text">Calculator Hub</span>
-      </h1>
-      <p class="hub-subtitle animate-fade-in-delay">
-        <span class="highlight">Unlock Mathematical Potential</span> 
-        <span class="subtitle-accent">with Precision Tools</span>
-      </p>
+<div class="min-h-screen pb-16">
+  <!-- Interactive Three.js Mathematical Hero -->
+  <section
+    class="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-br from-slate-50 via-sky-50/40 to-indigo-50/40 dark:border-slate-800 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/40"
+  >
+    <app-three-hero></app-three-hero>
 
-      <!-- Enhanced Search Bar -->
-      <div class="search-container animate-fade-in-delay">
-        <mat-form-field appearance="outline" class="search-field">
-          <mat-icon matPrefix class="search-icon">search</mat-icon>
-          <input matInput 
-                 placeholder="Discover calculators..." 
-                 (input)="searchCalculators($event)" 
-                 class="search-input"
-                 #searchInput>
-          <button matSuffix 
-                  mat-icon-button 
-                  *ngIf="searchInput.value" 
-                  (click)="searchInput.value=''; searchCalculators({target: {value: ''}})"
-                  class="clear-search-btn">
-            <mat-icon>clear</mat-icon>
-          </button>
-        </mat-form-field>
-      </div>
-    </div>
-  </header>
+    <div class="relative z-10 mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+      <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <div
+            class="mb-4 inline-flex items-center gap-2 rounded-full border border-sky-500/25 bg-sky-500/10 px-3 py-1 text-xs font-semibold text-sky-700 dark:text-sky-300"
+          >
+            <mat-icon class="!h-[15px] !w-[15px] !text-[15px]" aria-hidden="true">auto_awesome</mat-icon>
+            <span>Swiss-Army-Knife Studio • {{ totalCalculators }} Precision Tools</span>
+          </div>
 
-  <main class="calculator-workspace">
-    <!--  Search Results Section -->
-    <section *ngIf="searchResults.length > 0" class="search-results-section animate-fade-in">
-      <div class="search-results-header">
-        <h2 class="search-results-title gradient-text">
-          <mat-icon class="results-icon">search</mat-icon>
-          Search Results ({{searchResults.length}})
-        </h2>
-        <button mat-button 
-                class="clear-results-btn" 
-                (click)="searchResults = []">
-          <mat-icon>close</mat-icon>
-          Clear Search
-        </button>
-      </div>
-      
-      <div class="search-grid">
-        <article *ngFor="let item of searchResults; let i = index" 
-                 class="calculator-card search-result-card"
-                 [style.--animation-order]="i"
-                 [routerLink]="item.link"
-                 role="button"
-                 [attr.aria-label]="'Navigate to ' + item.title + ' calculator'"
-                 tabindex="0">
-          
-          <div class="calculator-card-inner">
-            <div class="card-header">
-              <div class="calculator-icon" [attr.aria-label]="item.title + ' icon'">
-                <mat-icon [attr.aria-hidden]="true">{{ item.icon }}</mat-icon>
-              </div>
-              <div class="tag-container" *ngIf="item.tags?.length">
-                <span *ngFor="let tag of item.tags" 
-                      class="tag"
-                      [attr.aria-label]="'Tag: ' + tag">{{tag}}</span>
-              </div>
-              
-            </div>
+          <h1 class="m-0 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl dark:text-white">
+            Calculate with
+            <span class="bg-gradient-to-r from-sky-500 to-indigo-500 bg-clip-text text-transparent">
+              Clarity, 3D &amp; Intuition
+            </span>
+          </h1>
 
-            <div class="calculator-content">
-              <h3>{{ item.title }}</h3>
-              <p>{{ item.description }}</p>
+          <p class="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
+            Every tool pairs exact computation with live KaTeX formulas, 3D Three.js &amp; Chart.js visualizers,
+            step-by-step derivations, and real-world intuition.
+          </p>
 
-              <ul class="features-list" *ngIf="item.features?.length" role="list">
-                <li *ngFor="let feature of item.features" role="listitem">
-                  <mat-icon class="feature-icon" [attr.aria-hidden]="true">check_circle</mat-icon>
-                  <span>{{feature}}</span>
-                </li>
-              </ul>
-            </div>
+          <!-- Search Bar -->
+          <div
+            class="mt-7 flex items-center gap-2 rounded-2xl border border-slate-200 bg-white/90 p-2 shadow-lg backdrop-blur dark:border-slate-700 dark:bg-slate-900/90"
+          >
+            <mat-icon class="ml-2 text-slate-400" aria-hidden="true">search</mat-icon>
+            <input
+              type="text"
+              [ngModel]="searchQuery"
+              (ngModelChange)="onSearchInput($event)"
+              placeholder="Search calculators, formulas, or methods (e.g. EMI, Sieve, Matrix)..."
+              class="w-full bg-transparent px-2 py-2 text-sm outline-none placeholder:text-slate-400"
+              aria-label="Discover calculators"
+            />
+            <button *ngIf="searchQuery" mat-icon-button type="button" (click)="clearSearch()" aria-label="Clear search">
+              <mat-icon aria-hidden="true">close</mat-icon>
+            </button>
+            <kbd
+              class="mr-2 hidden rounded-md border border-slate-300 px-2 py-1 text-xs text-slate-500 sm:inline dark:border-slate-600"
+            >
+              ⌘K
+            </kbd>
+          </div>
 
-            <div class="calculator-actions">
-              <button mat-icon-button 
-                      class="info-button"
-                      [matTooltip]="'Learn more about ' + item.title"
-                      [attr.aria-label]="'Get more information about ' + item.title"
-                      (click)="$event.stopPropagation();">
-                <mat-icon>info</mat-icon>
+          <!-- Quick-Try Instant Evaluator -->
+          <div
+            class="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200/80 bg-white/80 p-2.5 backdrop-blur dark:border-slate-700/80 dark:bg-slate-900/80"
+          >
+            <span class="text-xs font-semibold text-sky-600 dark:text-sky-400">Quick Try:</span>
+            <input
+              type="text"
+              [ngModel]="quickExpr"
+              (ngModelChange)="evaluateQuickExpr($event)"
+              class="mono-num min-w-[160px] flex-1 bg-transparent text-xs outline-none"
+              aria-label="Quick math expression evaluator"
+            />
+            <span
+              class="mono-num rounded-lg bg-sky-500/10 px-2.5 py-1 text-xs font-bold text-sky-700 dark:text-sky-300"
+            >
+              = {{ quickResult }}
+            </span>
+            <div class="flex flex-wrap gap-1.5">
+              <button
+                *ngFor="let chip of quickChips"
+                type="button"
+                (click)="evaluateQuickExpr(chip)"
+                class="mono-num rounded-full border border-slate-200 px-2 py-0.5 text-[11px] text-slate-600 hover:border-sky-400 dark:border-slate-700 dark:text-slate-300"
+              >
+                {{ chip }}
               </button>
             </div>
           </div>
-        </article>
+        </div>
+
+        <!-- Studio Capability Pillars -->
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-5">
+          <div class="studio-card studio-enter p-4">
+            <mat-icon class="mb-2 text-sky-500" aria-hidden="true">functions</mat-icon>
+            <h2 class="m-0 text-sm font-bold">Live KaTeX Math</h2>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              General equations paired with your substituted values in real time.
+            </p>
+          </div>
+          <div class="studio-card studio-enter p-4">
+            <mat-icon class="mb-2 text-indigo-500" aria-hidden="true">view_in_ar</mat-icon>
+            <h2 class="m-0 text-sm font-bold">3D &amp; Visual Labs</h2>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Lazy Three.js polyhedra &amp; matrices, unit circles, and Chart.js curves.
+            </p>
+          </div>
+          <div class="studio-card studio-enter p-4">
+            <mat-icon class="mb-2 text-emerald-500" aria-hidden="true">verified</mat-icon>
+            <h2 class="m-0 text-sm font-bold">Grain Accuracy</h2>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              BigInt integer math, continued fractions, and zero-rate edge guards.
+            </p>
+          </div>
+          <div class="studio-card studio-enter p-4">
+            <mat-icon class="mb-2 text-amber-500" aria-hidden="true">school</mat-icon>
+            <h2 class="m-0 text-sm font-bold">Educate Every Step</h2>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Step-by-step walkthroughs, common mistakes, and real-world examples.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-6xl px-4 pt-8 sm:px-6 lg:px-8">
+    <!-- Search Results -->
+    <section *ngIf="searchQuery" class="mb-12">
+      <div class="mb-4 flex items-center justify-between">
+        <h2 class="text-lg font-bold">Search Results ({{ searchResults.length }})</h2>
+        <button mat-button type="button" (click)="clearSearch()">Clear</button>
+      </div>
+
+      <div *ngIf="searchResults.length === 0" class="studio-card p-10 text-center text-slate-500">
+        No calculators matched "{{ searchQuery }}". Try another keyword.
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <a
+          *ngFor="let item of searchResults"
+          [routerLink]="item.route"
+          class="studio-card group flex flex-col justify-between p-5 no-underline"
+        >
+          <div>
+            <div class="mb-3 flex items-center justify-between">
+              <div
+                class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400"
+              >
+                <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+              </div>
+              <span
+                *ngIf="item.method"
+                class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+              >
+                {{ item.method }}
+              </span>
+            </div>
+            <h3
+              class="text-base font-semibold text-slate-900 group-hover:text-sky-600 dark:text-white dark:group-hover:text-sky-400"
+            >
+              {{ item.name }}
+            </h3>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ item.description }}</p>
+          </div>
+        </a>
       </div>
     </section>
 
-    <!-- Show main content only if no search results -->
-    <ng-container *ngIf="searchResults.length === 0">
-      <!-- Quick Navigation with improved accessibility -->
-      <nav class="quick-nav" 
-           aria-label="Calculator categories" 
-           role="navigation">
-        <div class="nav-scroll">
-          <button mat-button 
-                  *ngFor="let section of calculatorSections; let i = index" 
-                  class="nav-item"
-                  [style.--animation-order]="i"
-                  [attr.aria-label]="'Jump to ' + section.title + ' section'"
-                  (click)="scrollToSection('section-' + section.id)">
-            <div class="nav-item-icon">
-              <mat-icon class="nav-icon" [attr.aria-hidden]="true">{{section.icon}}</mat-icon>
+    <!-- Main Studio Directory -->
+    <ng-container *ngIf="!searchQuery">
+      <!-- Industry Persona Tracks -->
+      <section class="mb-10">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="text-lg font-bold tracking-tight">Built for Every Industry</h2>
+          <span class="text-xs text-slate-500">Filter by workflow</span>
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <button
+            *ngFor="let p of personas"
+            type="button"
+            (click)="selectPersona(p)"
+            [class]="
+              activePersonaId === p.id
+                ? 'studio-card border-sky-500 bg-sky-50/50 p-4 text-left ring-2 ring-sky-500/30 dark:bg-sky-950/30'
+                : 'studio-card p-4 text-left'
+            "
+          >
+            <div class="mb-2 flex items-center justify-between">
+              <mat-icon class="text-sky-600 dark:text-sky-400" aria-hidden="true">{{ p.icon }}</mat-icon>
+              <a
+                [routerLink]="p.sampleRoute"
+                (click)="$event.stopPropagation()"
+                class="text-[11px] font-semibold text-sky-600 no-underline hover:underline dark:text-sky-400"
+              >
+                Try {{ p.sampleName }} →
+              </a>
             </div>
-            <span>{{section.title}}</span>
+            <div class="text-sm font-bold">{{ p.label }}</div>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ p.tagline }}</p>
           </button>
         </div>
+      </section>
+
+      <!-- Featured Interactive Studios -->
+      <section class="mb-10">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="text-lg font-bold tracking-tight">Featured Interactive Studios</h2>
+          <span class="text-xs text-slate-500">Visual &amp; Educational</span>
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <a
+            *ngFor="let item of featuredCalculators"
+            [routerLink]="item.route"
+            class="studio-card group flex flex-col justify-between p-5 no-underline"
+          >
+            <div>
+              <div class="mb-3 flex items-center justify-between">
+                <div
+                  class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 transition-transform group-hover:scale-105 dark:text-sky-400"
+                >
+                  <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+                </div>
+                <span
+                  *ngIf="item.method"
+                  class="rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-medium text-sky-700 dark:bg-sky-900/40 dark:text-sky-300"
+                >
+                  {{ item.method }}
+                </span>
+              </div>
+              <h3
+                class="text-base font-semibold text-slate-900 group-hover:text-sky-600 dark:text-white dark:group-hover:text-sky-400"
+              >
+                {{ item.name }}
+              </h3>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ item.description }}</p>
+            </div>
+            <div class="mt-4 flex items-center gap-1 text-xs font-medium text-sky-600 dark:text-sky-400">
+              <span>Open Studio</span>
+              <mat-icon class="!h-[14px] !w-[14px] !text-[14px]" aria-hidden="true">arrow_forward</mat-icon>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Category Filter Pills -->
+      <nav class="mb-8 flex flex-wrap items-center gap-2" aria-label="Filter by category">
+        <button
+          type="button"
+          (click)="selectCategory(null)"
+          [class]="
+            !activeCategoryKey && !activePersonaId
+              ? 'rounded-full bg-sky-600 px-4 py-1.5 text-xs font-semibold text-white shadow-sm'
+              : 'rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-medium text-slate-600 hover:border-sky-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+          "
+        >
+          All ({{ totalCalculators }})
+        </button>
+        <button
+          *ngFor="let cat of categories"
+          type="button"
+          (click)="selectCategory(cat.key)"
+          [class]="
+            activeCategoryKey === cat.key
+              ? 'flex items-center gap-1.5 rounded-full bg-sky-600 px-4 py-1.5 text-xs font-semibold text-white shadow-sm'
+              : 'flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-medium text-slate-600 hover:border-sky-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+          "
+        >
+          <mat-icon class="!h-[15px] !w-[15px] !text-[15px]" aria-hidden="true">{{ cat.icon }}</mat-icon>
+          <span>{{ cat.title }}</span>
+        </button>
       </nav>
 
-      <!-- Enhanced Section Grid with better semantic structure -->
-      <div class="section-grid" role="main">
-        <section *ngFor="let section of calculatorSections; let i = index" 
-                 [id]="'section-' + section.id"
-                 class="section-card"
-                 [style.--animation-order]="i"
-                 [attr.aria-labelledby]="'section-title-' + section.id"
-                 role="region">
-          
-          <header class="section-header">
-            <div class="section-icon" [attr.aria-label]="section.title + ' category icon'">
-              <mat-icon [attr.aria-hidden]="true">{{ section.icon }}</mat-icon>
-            </div>
-            <h2 [id]="'section-title-' + section.id">{{ section.title }}</h2>
-            <span class="calculator-count" [attr.aria-label]="section.items.length + ' calculators in this category'">
-              {{section.items.length}} calculator{{section.items.length !== 1 ? 's' : ''}}
-            </span>
-          </header>
-
-          <div class="calculator-grid" role="list" [attr.aria-label]="section.title + ' calculators'">
-            <article *ngFor="let item of section.items; let j = index" 
-                     class="calculator-card"
-                     [style.--animation-order]="j"
-                     [routerLink]="item.link"
-                     role="listitem"
-                     [attr.aria-label]="'Navigate to ' + item.title + ' calculator'"
-                     tabindex="0">
-              
-              <div class="calculator-card-inner">
-                <div class="card-header">
-                  <div class="calculator-icon" [attr.aria-label]="item.title + ' icon'">
-                    <mat-icon [attr.aria-hidden]="true">{{ item.icon }}</mat-icon>
-                  </div>
-                  <div class="tag-container" *ngIf="item.tags?.length">
-                    <span *ngFor="let tag of item.tags" 
-                          class="tag"
-                          [attr.aria-label]="'Tag: ' + tag">{{tag}}</span>
-                  </div>
-                </div>
-
-                <div class="calculator-content">
-                  <h3>{{ item.title }}</h3>
-                  <p>{{ item.description }}</p>
-
-                  <ul class="features-list" *ngIf="item.features?.length" role="list">
-                    <li *ngFor="let feature of item.features" role="listitem">
-                      <mat-icon class="feature-icon" [attr.aria-hidden]="true">check_circle</mat-icon>
-                      <span>{{feature}}</span>
-                    </li>
-                  </ul>
-                </div>
-
-                <div class="calculator-actions">
-                  <button mat-icon-button 
-                          class="info-button"
-                          [matTooltip]="'Learn more about ' + item.title"
-                          [attr.aria-label]="'Get more information about ' + item.title"
-                          (click)="$event.stopPropagation();">
-                    <mat-icon>info</mat-icon>
-                  </button>
-                </div>
+      <!-- Category Sections -->
+      <div class="space-y-10">
+        <section *ngFor="let cat of visibleCategories">
+          <div class="mb-4 flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
+            <div class="flex items-center gap-3">
+              <div
+                class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                <mat-icon class="!h-[20px] !w-[20px] !text-[20px]" aria-hidden="true">{{ cat.icon }}</mat-icon>
               </div>
-            </article>
+              <div>
+                <h2 class="m-0 text-lg font-bold">{{ cat.title }}</h2>
+                <p class="m-0 text-xs text-slate-500 dark:text-slate-400">{{ cat.description }}</p>
+              </div>
+            </div>
+            <span
+              class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+            >
+              {{ registry.getByCategory(cat.key).length }} tools
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <a
+              *ngFor="let item of registry.getByCategory(cat.key)"
+              [routerLink]="item.route"
+              class="studio-card group flex items-start gap-3.5 p-4 no-underline"
+            >
+              <div
+                class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400"
+              >
+                <mat-icon class="!h-[19px] !w-[19px] !text-[19px]" aria-hidden="true">{{ item.icon }}</mat-icon>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3
+                    class="truncate text-sm font-semibold text-slate-900 group-hover:text-sky-600 dark:text-white dark:group-hover:text-sky-400"
+                  >
+                    {{ item.name }}
+                  </h3>
+                </div>
+                <p class="mt-0.5 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
+                  {{ item.description }}
+                </p>
+                <span
+                  *ngIf="item.method"
+                  class="mt-2 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                >
+                  {{ item.method }}
+                </span>
+              </div>
+            </a>
           </div>
         </section>
       </div>
     </ng-container>
-
-    <!-- Enhanced Floating Action Button -->
-    <button mat-fab 
-            class="scroll-to-top pulse-animation"
-            (click)="scrollToTop()"
-            [attr.aria-label]="'Scroll to top of page'"
-            matTooltip="Scroll to top">
-      <mat-icon [attr.aria-hidden]="true">keyboard_arrow_up</mat-icon>
-    </button>
-  </main>
+  </div>
 </div>

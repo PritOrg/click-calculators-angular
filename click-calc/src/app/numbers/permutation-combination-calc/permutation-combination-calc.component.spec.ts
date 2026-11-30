@@ -10,9 +10,8 @@ describe('PermutationCombinationCalcComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [PermutationCombinationCalcComponent],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-    .compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(PermutationCombinationCalcComponent);
     component = fixture.componentInstance;

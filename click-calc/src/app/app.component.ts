@@ -1,7 +1,8 @@
-import { Component, OnInit, HostListener } from '@angular/core';
+import { Component, OnInit, HostListener, ViewChild } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
-import { CalculatorRegistryService, CalculatorItem } from './services/calculator-registry.service';
+import { CalculatorCategory, CalculatorItem, CalculatorRegistryService } from './services/calculator-registry.service';
+import { CommandPaletteComponent } from './shared/components/command-palette.component';
 
 @Component({
   selector: 'app-root',
@@ -10,36 +11,45 @@ import { CalculatorRegistryService, CalculatorItem } from './services/calculator
   styleUrl: './app.component.css',
 })
 export class AppComponent implements OnInit {
+  @ViewChild('cmdPalette') cmdPalette?: CommandPaletteComponent;
+
   title = 'calc';
   sidenavOpen = false;
   isMobile = false;
   showSidebar = true;
   searchQuery = '';
   filteredCalculators: CalculatorItem[] = [];
+  categories: CalculatorCategory[] = [];
+  featuredCalculators: CalculatorItem[] = [];
 
-  constructor(private router: Router, public registry: CalculatorRegistryService) {}
+  constructor(
+    private router: Router,
+    public registry: CalculatorRegistryService
+  ) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
+    this.categories = this.registry.getCategories();
+    this.featuredCalculators = this.registry.getFeatured();
     this.checkScreenSize();
 
-    this.router.events
-      .pipe(filter((event) => event instanceof NavigationEnd))
-      .subscribe((event: NavigationEnd) => {
-        this.checkSidebarVisibility(event.url);
-        window.scrollTo(0, 0);
-      });
+    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
+      this.checkSidebarVisibility(event.urlAfterRedirects || event.url);
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
 
     this.checkSidebarVisibility(this.router.url);
   }
 
-  private checkSidebarVisibility(url: string) {
+  private checkSidebarVisibility(url: string): void {
     this.showSidebar = url !== '/';
     if (!this.isMobile && this.showSidebar) {
       this.sidenavOpen = true;
     }
   }
 
-  private checkScreenSize() {
+  private checkScreenSize(): void {
     this.isMobile = window.innerWidth <= 768;
     if (!this.isMobile && this.showSidebar) {
       this.sidenavOpen = true;
@@ -48,21 +58,25 @@ export class AppComponent implements OnInit {
     }
   }
 
-  toggleSidenav() {
+  toggleSidenav(): void {
     this.sidenavOpen = !this.sidenavOpen;
   }
 
-  closeSidenavOnMobile() {
+  closeSidenavOnMobile(): void {
     if (this.isMobile) {
       this.sidenavOpen = false;
     }
   }
 
-  filterCalculators() {
+  openCommandPalette(): void {
+    this.cmdPalette?.open();
+  }
+
+  filterCalculators(): void {
     this.filteredCalculators = this.registry.search(this.searchQuery);
   }
 
-  clearSearch() {
+  clearSearch(): void {
     this.searchQuery = '';
     this.filteredCalculators = [];
   }
@@ -72,7 +86,7 @@ export class AppComponent implements OnInit {
   }
 
   @HostListener('window:resize')
-  onResize() {
+  onResize(): void {
     this.checkScreenSize();
   }
 }

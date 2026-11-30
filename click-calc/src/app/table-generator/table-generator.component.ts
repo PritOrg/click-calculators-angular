@@ -10,7 +10,7 @@ interface TableRow {
 
 @Component({
   selector: 'app-table-generator',
-  standalone:false,
+  standalone: false,
   templateUrl: './table-generator.component.html',
   styleUrls: ['./table-generator.component.css'],
 })
@@ -27,15 +27,13 @@ export class TableGeneratorComponent {
     addition: '+',
     subtraction: '-',
     multiplication: '×',
-    division: '÷'
+    division: '÷',
   };
 
   generateTable(): void {
     this.generatedTable = [];
     for (let i = 0; i < this.numberOfLines; i++) {
-      const randomNum = this.randomNumbers
-        ? Math.floor(Math.random() * 10) + this.randomStart
-        : i + 1;
+      const randomNum = this.randomNumbers ? Math.floor(Math.random() * 10) + this.randomStart : i + 1;
 
       let operation: string = this.selectedOperation;
       let result: number | string = 0;
@@ -67,13 +65,19 @@ export class TableGeneratorComponent {
         num: randomNum,
         result,
         userInput: null,
-        isCorrect: null
+        isCorrect: null,
       });
     }
   }
 
   validateInput(row: TableRow): void {
-    row.isCorrect = row.userInput === row.result;
+    if (row.userInput === null || row.userInput === undefined || String(row.userInput).trim() === '') {
+      row.isCorrect = null;
+      return;
+    }
+    const userVal = Number(row.userInput);
+    const expectedVal = Number(row.result);
+    row.isCorrect = Number.isFinite(userVal) && Number.isFinite(expectedVal) && Math.abs(userVal - expectedVal) < 0.015;
   }
 
   toggleAnswers(): void {

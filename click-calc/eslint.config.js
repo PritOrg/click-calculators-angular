@@ -44,8 +44,15 @@ export default [
       'prettier/prettier': 'error',
     },
   },
-  // Ignore dist, node_modules, Angular cache
+  // Ignore dist, node_modules, Angular cache, root index.html, and simple component templates
   {
-    ignores: ['dist/**', 'node_modules/**', '.angular/**', 'out-tsc/**'],
+    ignores: [
+      'dist/**',
+      'node_modules/**',
+      '.angular/**',
+      'out-tsc/**',
+      'src/index.html',
+      'src/app/page-not-found/page-not-found.html',
+    ],
   },
 ];

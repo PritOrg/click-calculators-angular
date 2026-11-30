@@ -10,9 +10,8 @@ describe('LongDivisionComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [LongDivisionComponent],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-    .compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(LongDivisionComponent);
     component = fixture.componentInstance;

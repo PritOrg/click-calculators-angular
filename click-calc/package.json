@@ -3,10 +3,14 @@
   "version": "1.0.0",
   "scripts": {
     "ng": "ng",
+    "build:css": "tailwindcss -i src/tailwind.css -o src/tailwind.generated.css --minify",
+    "prestart": "npm run build:css",
     "start": "ng serve",
+    "prebuild": "npm run build:css",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "vite": "vite",
+    "pretest": "npm run build:css",
     "test": "ng test",
     "test:coverage": "ng test --watch=false --code-coverage",
     "lint": "eslint src --ext .ts,.html",
@@ -30,8 +34,10 @@
     "@angular/router": "^20.3.35",
     "chart.js": "^4.4.8",
     "fuse.js": "^7.1.0",
+    "katex": "^0.19.1",
     "mathjs": "^14.2.1",
     "rxjs": "~7.8.0",
+    "three": "^0.187.0",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.0"
   },
@@ -42,7 +48,11 @@
     "@angular-eslint/template-parser": "^19.8.1",
     "@angular/cli": "^20.3.43",
     "@angular/compiler-cli": "^20.3.35",
+    "@tailwindcss/cli": "^4.3.5",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/jasmine": "~5.1.0",
+    "@types/katex": "^0.16.8",
+    "@types/three": "^0.187.0",
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.74.0",
     "eslint": "^9.39.5",
@@ -57,13 +67,22 @@
     "karma-jasmine-html-reporter": "~2.1.0",
     "lint-staged": "^15.5.2",
     "prettier": "^3.10.1",
+    "tailwindcss": "^4.3.5",
     "typescript": "~5.9.3",
     "vite": "^8.4.0",
     "webpack-bundle-analyzer": "^4.10.0"
   },
   "lint-staged": {
-    "*.ts": ["eslint --fix", "prettier --write"],
-    "*.html": ["eslint --fix", "prettier --write"],
-    "*.{scss,css,json}": ["prettier --write"]
+    "*.ts": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.html": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{scss,css,json}": [
+      "prettier --write"
+    ]
   }
 }

@@ -337,7 +337,7 @@ mat-chip-list,
   .preset-buttons {
     justify-content: center;
   }
-  
+
   .generated-list {
     grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
   }

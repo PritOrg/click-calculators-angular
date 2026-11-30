@@ -1,0 +1,123 @@
+<calc-shell
+  title="Resistor Color Code Calculator"
+  subtitle="4-band resistor value & tolerance from color bands"
+  icon="electric_bolt"
+  category="Electronics"
+  [methodName]="methodName"
+  [methodComplexity]="methodComplexity"
+  [formulaTex]="formulaTex"
+  [substitutedTex]="substitutedTex"
+  [methodExplanation]="methodExplanation"
+  [commonMistake]="commonMistake"
+  [realWorldExample]="realWorldExample"
+  [copyText]="copyText"
+  [shareUrl]="shareUrl"
+  [hasResult]="hasResult"
+  [errorMessage]="errorMessage"
+  (onCalculate)="calculate()"
+  (onReset)="reset()"
+>
+  <ng-template #input>
+    <div class="mb-4">
+      <div class="space-y-4">
+        <!-- Band 1 -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Band 1 (1st Digit)</span>
+          </div>
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>1st Digit</mat-label>
+            <mat-select [(ngModel)]="band1" (selectionChange)="onInputChange()">
+              <mat-option *ngFor="let c of colors" [value]="c.value">{{ c.label }} ({{ c.digit }})</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Band 2 -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Band 2 (2nd Digit)</span>
+          </div>
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>2nd Digit</mat-label>
+            <mat-select [(ngModel)]="band2" (selectionChange)="onInputChange()">
+              <mat-option *ngFor="let c of colors" [value]="c.value">{{ c.label }} ({{ c.digit }})</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Band 3 -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Band 3 (Multiplier)</span>
+          </div>
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Multiplier</mat-label>
+            <mat-select [(ngModel)]="band3" (selectionChange)="onInputChange()">
+              <mat-option *ngFor="let c of colors" [value]="c.value">{{ c.label }} (×{{ c.multiplier }})</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Band 4 -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Band 4 (Tolerance)</span>
+          </div>
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Tolerance</mat-label>
+            <mat-select [(ngModel)]="band4" (selectionChange)="onInputChange()">
+              <mat-option *ngFor="let t of toleranceOptions" [value]="t.value">{{ t.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #resultTpl>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Resistance</div>
+        <div class="mt-1 text-base font-bold text-slate-600 dark:text-slate-300">
+          {{ formatResistance() }}
+        </div>
+      </div>
+      <div class="rounded-xl bg-amber-50 p-3 dark:bg-amber-950/30">
+        <div class="text-xs text-amber-700 dark:text-amber-300">Tolerance</div>
+        <div class="mt-1 text-base font-bold text-amber-700 dark:text-amber-300">± {{ tolerance }}%</div>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+        <div class="text-xs text-slate-500">Min Value</div>
+        <div class="mt-1 text-base font-bold text-slate-600 dark:text-slate-300">{{ formatNumber(minValue) }} Ω</div>
+      </div>
+      <div class="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30">
+        <div class="text-xs text-emerald-700 dark:text-emerald-300">Max Value</div>
+        <div class="mt-1 text-base font-bold text-emerald-700 dark:text-emerald-400">
+          {{ formatNumber(maxValue) }} Ω
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #steps>
+    <ol class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+      <li>
+        <strong>1. Digits:</strong>
+        <span class="mono-num">{{ band1 }}</span> and <span class="mono-num">{{ band2 }}</span>
+      </li>
+      <li>
+        <strong>2. Multiplier Band:</strong>
+        <span class="mono-num">{{ band3 }}</span>
+      </li>
+      <li>
+        <strong>3. Resistance:</strong>
+        <span class="mono-num">{{ formatResistance() }}</span>
+      </li>
+      <li>
+        <strong>4. Tolerance:</strong>
+        <span class="mono-num">±{{ tolerance }}%</span>
+      </li>
+    </ol>
+  </ng-template>
+</calc-shell>

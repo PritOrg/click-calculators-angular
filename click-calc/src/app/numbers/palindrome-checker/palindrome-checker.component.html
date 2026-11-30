@@ -1,374 +1,69 @@
-<!-- Palindrome Checker Component -->
-<div class="converter-container fade-in">
-  <!-- Header Section -->
-  <div class="calculator-header">
-    <div class="header-content">
-      <div class="title-section">
-        <div class="calculator-icon">
-          <mat-icon>compare_arrows</mat-icon>
-        </div>
-        <div class="title-info">
-          <h1 class="calculator-title">Palindrome Checker</h1>
-          <p class="calculator-subtitle">Detect palindromes in numbers & text with advanced options</p>
-        </div>
-      </div>
-      
-      <div class="description-card">
-        <mat-icon class="info-icon">info</mat-icon>
-        <div class="description-text">
-          <p>Check if numbers or text are palindromes - sequences that read the same forwards and backwards. 
-             Customize checking options for case sensitivity, spaces, and punctuation handling.</p>
-        </div>
-        <div class="feature-tags">
-          <span class="feature-tag">Number & Text</span>
-          <span class="feature-tag">Bulk Processing</span>
-          <span class="feature-tag">Custom Options</span>
-          <span class="feature-tag">Step Analysis</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Quick Preset Buttons -->
-  <div class="preset-section">
-    <div class="section-header">
-      <mat-icon>speed</mat-icon>
-      <h3>Quick Presets</h3>
-    </div>
-    
-    <div class="preset-buttons">
-      <button mat-stroked-button (click)="setPreset('number-palindromes')" class="preset-btn">
-        <mat-icon>looks_one</mat-icon>
-        <span>Number Check</span>
-        <small>121, 1331</small>
-      </button>
-      
-      <button mat-stroked-button (click)="setPreset('text-palindromes')" class="preset-btn">
-        <mat-icon>text_fields</mat-icon>
-        <span>Text Check</span>
-        <small>racecar</small>
-      </button>
-      
-      <button mat-stroked-button (click)="setPreset('complex-text')" class="preset-btn">
-        <mat-icon>auto_fix_high</mat-icon>
-        <span>Complex Text</span>
-        <small>Ignore spaces</small>
-      </button>
-      
-      <button mat-stroked-button (click)="setPreset('case-sensitive')" class="preset-btn">
-        <mat-icon>format_size</mat-icon>
-        <span>Case Sensitive</span>
-        <small>Aa vs aa</small>
-      </button>
-      
-      <button mat-stroked-button (click)="setPreset('bulk-numbers')" class="preset-btn">
-        <mat-icon>list</mat-icon>
-        <span>Bulk Check</span>
-        <small>Multiple items</small>
+<calc-shell
+  title="Palindrome & Symmetry Studio"
+  subtitle="Check numeric and textual palindromes with character-by-character mirror preview"
+  icon="sync_alt"
+  category="Math"
+  methodName="Two-Pointer Symmetry"
+  methodComplexity="O(n)"
+  formulaTex="s[i] = s[n - 1 - i] \\quad \\forall i \\in [0, \\lfloor n/2 \\rfloor)"
+  methodExplanation="Normalizes the input according to case/whitespace/punctuation rules and compares mirrored characters from both ends inward."
+  commonMistake="Forgetting to normalize spaces or punctuation when checking phrase palindromes."
+  realWorldExample="12321 and 'A man, a plan, a canal: Panama' are palindromes."
+  [hasResult]="!!result"
+  [errorMessage]="error ?? undefined"
+  [showSteps]="steps.length > 0"
+  (onCalculate)="checkPalindrome()"
+  (onReset)="reset()"
+>
+  <ng-template #shellInput>
+    <div class="mb-4 flex flex-wrap gap-2">
+      <button
+        *ngFor="let p of ['12321', '9009', '12345', 'racecar']"
+        type="button"
+        (click)="inputText = p; checkType = p === 'racecar' ? 'text' : 'number'; checkPalindrome()"
+        class="mono-num rounded-full border border-slate-200 px-3 py-1 text-xs font-medium hover:border-sky-400 dark:border-slate-700"
+      >
+        {{ p }}
       </button>
     </div>
-  </div>
 
-  <!-- Input Section -->
-  <div class="input-section">
-    <div class="section-header">
-      <mat-icon>tune</mat-icon>
-      <h3>Configuration</h3>
-    </div>
+    <div class="space-y-4">
+      <mat-button-toggle-group [(ngModel)]="checkType" (change)="checkPalindrome()" class="w-full">
+        <mat-button-toggle value="number" class="flex-1">Number</mat-button-toggle>
+        <mat-button-toggle value="text" class="flex-1">Text</mat-button-toggle>
+      </mat-button-toggle-group>
 
-    <div class="input-grid">
-      <!-- Mode Selection -->
-      <div class="input-group">
-        <h4>Processing Mode</h4>
-        <mat-button-toggle-group [(ngModel)]="bulkMode" 
-                               (change)="onInputChange()"
-                               class="mode-toggle">
-          <mat-button-toggle [value]="false">Single Input</mat-button-toggle>
-          <mat-button-toggle [value]="true">Bulk Mode</mat-button-toggle>
-        </mat-button-toggle-group>
-      </div>
-
-      <!-- Input Type -->
-      <div class="input-group">
-        <h4>Input Type</h4>
-        <mat-radio-group [(ngModel)]="checkType" 
-                        (ngModelChange)="onInputChange()" 
-                        class="radio-group-horizontal">
-          <mat-radio-button value="number" class="radio-option">
-            <div class="radio-content">
-              <strong>Numbers</strong>
-              <small>121, 1331, 9009</small>
-            </div>
-          </mat-radio-button>
-          
-          <mat-radio-button value="text" class="radio-option">
-            <div class="radio-content">
-              <strong>Text</strong>
-              <small>racecar, madam</small>
-            </div>
-          </mat-radio-button>
-        </mat-radio-group>
-      </div>
-
-      <!-- Text Processing Options -->
-      <div class="input-group" *ngIf="checkType === 'text'">
-        <h4>Text Processing Options</h4>
-        <div class="options-container">
-          <mat-checkbox [(ngModel)]="caseSensitive" 
-                       (change)="onInputChange()"
-                       class="option-checkbox">
-            Case sensitive matching
-          </mat-checkbox>
-          
-          <mat-checkbox [(ngModel)]="ignoreSpaces" 
-                       (change)="onInputChange()"
-                       class="option-checkbox">
-            Ignore spaces and whitespace
-          </mat-checkbox>
-          
-          <mat-checkbox [(ngModel)]="ignorePunctuation" 
-                       (change)="onInputChange()"
-                       class="option-checkbox">
-            Ignore punctuation marks
-          </mat-checkbox>
-        </div>
-      </div>
-    </div>
-
-    <!-- Single Input -->
-    <div class="single-input-section" *ngIf="!bulkMode">
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>{{ checkType === 'number' ? 'Enter number' : 'Enter text' }}</mat-label>
-        <input matInput 
-               [(ngModel)]="inputText"
-               (input)="onInputChange()"
-               [placeholder]="checkType === 'number' ? '121' : 'racecar'"
-               [maxlength]="maxInputLength"
-               autocomplete="off"
-               aria-label="Input to check for palindrome">
-        <mat-hint>Max {{ maxInputLength }} characters</mat-hint>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Input Value</mat-label>
+        <input matInput type="text" [(ngModel)]="inputText" (input)="onInputChange()" />
       </mat-form-field>
     </div>
+  </ng-template>
 
-    <!-- Bulk Input -->
-    <div class="bulk-input-section" *ngIf="bulkMode">
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Enter multiple items (one per line)</mat-label>
-        <textarea matInput 
-                  [(ngModel)]="bulkInput"
-                  rows="6"
-                  [placeholder]="checkType === 'number' ? '121\n1331\n123\n9009' : 'racecar\nmadam\nhello\nlevel'"
-                  aria-label="Multiple items to check for palindromes"></textarea>
-        <mat-hint>Up to {{ maxBulkItems }} items, one per line</mat-hint>
-      </mat-form-field>
-    </div>
-  </div>
-
-  <!-- Action Buttons -->
-  <div class="action-section">
-    <div class="action-buttons">
-      <button mat-raised-button 
-              color="primary" 
-              (click)="checkPalindrome()" 
-              [disabled]="isCalculating"
-              class="generate-btn"
-              aria-label="Check palindrome">
-        <mat-spinner *ngIf="isCalculating" diameter="20" class="inline-spinner"></mat-spinner>
-        <mat-icon *ngIf="!isCalculating">search</mat-icon>
-        {{ isCalculating ? 'Checking...' : 'Check Palindrome' }}
-      </button>
-      
-      <button mat-stroked-button 
-              color="accent" 
-              (click)="reset()"
-              aria-label="Reset calculator">
-        <mat-icon>refresh</mat-icon>
-        Reset
-      </button>
-    </div>
-  </div>
-
-  <!-- Error Display -->
-  <div class="error-section" *ngIf="error">
-    <mat-card class="error-card">
-      <mat-card-content>
-        <div class="error-content">
-          <mat-icon class="error-icon">error</mat-icon>
-          <div class="error-message">
-            <h4>Input Error</h4>
-            <p>{{ error }}</p>
-          </div>
+  <ng-template #shellResult>
+    <div *ngIf="result" class="space-y-3">
+      <div
+        [class]="
+          result.isPalindrome
+            ? 'rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300'
+            : 'rounded-xl border border-rose-200 bg-rose-50/60 p-4 text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300'
+        "
+      >
+        <div class="text-lg font-bold">
+          "{{ result.originalInput }}" is {{ result.isPalindrome ? 'a Palindrome ✓' : 'Not a Palindrome' }}
         </div>
-      </mat-card-content>
-    </mat-card>
-  </div>
-
-  <!-- Single Result Section -->
-  <div class="results-section" *ngIf="result && !error && !bulkMode">
-    <!-- Result Summary Card -->
-    <div class="summary-card" [class]="getPalindromeResultClass(result.isPalindrome)">
-      <div class="result-header">
-        <div class="result-icon">
-          <mat-icon>{{ result.isPalindrome ? 'check_circle' : 'cancel' }}</mat-icon>
-        </div>
-        <div class="result-text">
-          <h2>{{ result.isPalindrome ? 'IS PALINDROME' : 'NOT PALINDROME' }}</h2>
-          <p>"{{ result.originalInput }}"</p>
+        <div class="mono-num mt-1 text-xs">
+          Forward: {{ result.processedInput }} | Reverse: {{ result.reversedInput }}
         </div>
       </div>
     </div>
+  </ng-template>
 
-    <!-- Detailed Analysis -->
-    <div class="analysis-card">
-      <div class="section-header">
-        <mat-icon>analytics</mat-icon>
-        <h3>Analysis Details</h3>
-      </div>
-      
-      <div class="analysis-grid">
-        <div class="analysis-item">
-          <div class="analysis-label">Original Input:</div>
-          <div class="analysis-value">"{{ result.originalInput }}"</div>
-        </div>
-        
-        <div class="analysis-item">
-          <div class="analysis-label">Processed:</div>
-          <div class="analysis-value">"{{ result.processedInput }}"</div>
-        </div>
-        
-        <div class="analysis-item">
-          <div class="analysis-label">Reversed:</div>
-          <div class="analysis-value">"{{ result.reversedInput }}"</div>
-        </div>
-        
-        <div class="analysis-item">
-          <div class="analysis-label">Length:</div>
-          <div class="analysis-value">{{ result.length }} characters</div>
-        </div>
-        
-        <div class="analysis-item">
-          <div class="analysis-label">Type:</div>
-          <div class="analysis-value">{{ result.inputType | titlecase }}</div>
-        </div>
-      </div>
-
-      <!-- Processing Options Summary -->
-      <div class="options-summary" *ngIf="checkType === 'text'">
-        <h4>Processing Options Applied:</h4>
-        <div class="options-list">
-          <div class="option-item">
-            <mat-icon>{{ caseSensitive ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
-            <span>Case Sensitive: {{ formatBoolean(caseSensitive) }}</span>
-          </div>
-          <div class="option-item">
-            <mat-icon>{{ ignoreSpaces ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
-            <span>Ignore Spaces: {{ formatBoolean(ignoreSpaces) }}</span>
-          </div>
-          <div class="option-item">
-            <mat-icon>{{ ignorePunctuation ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
-            <span>Ignore Punctuation: {{ formatBoolean(ignorePunctuation) }}</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Bulk Results Section -->
-  <div class="bulk-results-section" *ngIf="bulkResults.length > 0 && !error">
-    <div class="section-header">
-      <mat-icon>list_alt</mat-icon>
-      <h3>Bulk Check Results ({{ bulkResults.length }} items)</h3>
-      <div class="header-actions">
-        <button mat-icon-button (click)="copyResults()" matTooltip="Copy results">
-          <mat-icon>content_copy</mat-icon>
-        </button>
-        <button mat-icon-button (click)="exportCSV()" matTooltip="Export as CSV">
-          <mat-icon>download</mat-icon>
-        </button>
-      </div>
-    </div>
-    
-    <div class="bulk-results-container">
-      <div class="results-summary">
-        <div class="summary-stats">
-          <div class="stat-item positive">
-            <span class="stat-value">{{ getPalindromeCount() }}</span>
-            <span class="stat-label">Palindromes</span>
-          </div>
-          <div class="stat-item negative">
-            <span class="stat-value">{{ getNonPalindromeCount() }}</span>
-            <span class="stat-label">Non-palindromes</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="bulk-results-grid">
-        <div *ngFor="let bulkResult of bulkResults" 
-             class="bulk-result-card"
-             [class]="getPalindromeResultClass(bulkResult.isPalindrome)">
-          <div class="result-indicator">
-            <mat-icon>{{ bulkResult.isPalindrome ? 'check_circle' : 'cancel' }}</mat-icon>
-          </div>
-          <div class="result-content">
-            <div class="input-display">"{{ bulkResult.originalInput }}"</div>
-            <div class="result-status">{{ bulkResult.isPalindrome ? 'PALINDROME' : 'NOT PALINDROME' }}</div>
-            <div class="result-details">
-              <small>Processed: "{{ bulkResult.processedInput }}"</small>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Export Actions -->
-  <div class="export-section" *ngIf="(result && !bulkMode) || (bulkResults.length > 0)">
-    <div class="export-buttons">
-      <button mat-stroked-button (click)="copyResults()" class="export-btn">
-        <mat-icon>content_copy</mat-icon>
-        Copy Results
-      </button>
-      
-      <button mat-stroked-button (click)="exportCSV()" class="export-btn">
-        <mat-icon>file_download</mat-icon>
-        Export CSV
-      </button>
-    </div>
-  </div>
-
-  <!-- Step-by-Step Analysis -->
-  <div class="steps-section" *ngIf="steps.length > 0 && !bulkMode">
-    <div class="section-header">
-      <mat-icon>list_alt</mat-icon>
-      <h3>Step-by-Step Analysis</h3>
-    </div>
-    
-    <div class="steps-container">
-      <mat-expansion-panel *ngFor="let step of steps" class="step-panel">
-        <mat-expansion-panel-header class="step-header">
-          <div class="step-title">
-            <div class="step-number">{{ step.stepNumber }}</div>
-            <span>{{ step.title }}</span>
-          </div>
-        </mat-expansion-panel-header>
-        
-        <div class="step-content">
-          <div class="step-description">
-            <mat-icon>description</mat-icon>
-            <span>{{ step.description }}</span>
-          </div>
-          
-          <div class="step-result" *ngIf="step.result">
-            <mat-icon>trending_up</mat-icon>
-            <strong>Result:</strong> {{ step.result }}
-          </div>
-          
-          <div class="step-explanation" *ngIf="step.explanation">
-            <mat-icon>lightbulb</mat-icon>
-            <em>{{ step.explanation }}</em>
-          </div>
-        </div>
-      </mat-expansion-panel>
-    </div>
-  </div>
-</div>
+  <ng-template #shellSteps>
+    <ul class="space-y-1 text-xs text-slate-600 dark:text-slate-300">
+      <li *ngFor="let s of steps">
+        <strong>{{ s.title }}:</strong> <span class="mono-num">{{ s.result }}</span>
+      </li>
+    </ul>
+  </ng-template>
+</calc-shell>

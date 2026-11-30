@@ -1,108 +1,70 @@
 <header class="custom-header">
   <div class="header-container">
-    <!-- Mobile Menu & Logo Section -->
     <div class="logo-section">
-      <button *ngIf="isMobile && !isIndexPage" 
-              class="menu-toggle-btn" 
-              (click)="toggleSidenav()" 
-              aria-label="Open navigation menu">
-        <span class="hamburger-icon">
-          <span></span>
-          <span></span>
-          <span></span>
-        </span>
+      <button
+        *ngIf="isMobile && !isIndexPage"
+        class="menu-toggle-btn"
+        (click)="toggleSidenav()"
+        aria-label="Open navigation menu"
+      >
+        <mat-icon aria-hidden="true">menu</mat-icon>
       </button>
-      
-      <div class="logo-container" (click)="navigateHome()">
-        <div class="logo-icon">🧮</div>
+
+      <div class="logo-container" (click)="navigateHome()" role="button" tabindex="0" (keydown.enter)="navigateHome()">
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
+          <mat-icon class="!text-[20px] !w-[20px] !h-[20px]" aria-hidden="true">calculate</mat-icon>
+        </div>
         <span class="logo-text">Click Calc</span>
-        <span class="logo-badge">PRO</span>
+        <span class="logo-badge">STUDIO</span>
       </div>
     </div>
 
-    <!-- Desktop Navigation (Only on Index Page) -->
-    <nav class="desktop-nav" *ngIf="!isMobile && isIndexPage">
+    <nav class="desktop-nav" *ngIf="!isMobile && isIndexPage" aria-label="Primary categories">
       <div class="nav-group">
-        <!-- Numbers & Math -->
-        <div class="nav-item-wrapper">
-          <button class="nav-item" (click)="toggleDropdown('math')">
-            <span class="nav-icon">🔢</span>
-            <span>Math</span>
-            <span class="dropdown-arrow" [class.rotated]="activeDropdown === 'math'">▼</span>
+        <div *ngFor="let cat of navCategories" class="nav-item-wrapper">
+          <button class="nav-item" (click)="toggleDropdown(cat.id)">
+            <mat-icon class="!text-[18px] !w-[18px] !h-[18px]" aria-hidden="true">{{ cat.icon }}</mat-icon>
+            <span>{{ cat.title }}</span>
+            <mat-icon class="!text-[16px] !w-[16px] !h-[16px]" aria-hidden="true">expand_more</mat-icon>
           </button>
-          <div class="dropdown-menu" [class.active]="activeDropdown === 'math'">
-            <a class="dropdown-item" routerLink="/number/prime-number-generator">Prime Generator</a>
-            <a class="dropdown-item" routerLink="/number/fibonacci-series-generator">Fibonacci Generator</a>
-            <a class="dropdown-item" routerLink="/number/palindrome-checker">Palindrome Checker</a>
-            <a class="dropdown-item" routerLink="/number/armstrong-number-checker">Armstrong Numbers</a>
-            <a class="dropdown-item" routerLink="/number/factorial-calculator">Factorial Calculator</a>
-            <a class="dropdown-item" routerLink="/number/lcm-gcd-calculator">LCM & GCD</a>
-          </div>
-        </div>
-
-        <!-- Finance -->
-        <div class="nav-item-wrapper">
-          <button class="nav-item" (click)="toggleDropdown('finance')">
-            <span class="nav-icon">💰</span>
-            <span>Finance</span>
-            <span class="dropdown-arrow" [class.rotated]="activeDropdown === 'finance'">▼</span>
-          </button>
-          <div class="dropdown-menu" [class.active]="activeDropdown === 'finance'">
-            <a class="dropdown-item" routerLink="/financial/sip-calculator">SIP Calculator</a>
-            <a class="dropdown-item" routerLink="/financial/emi-calculator">EMI Calculator</a>
-            <a class="dropdown-item" routerLink="/financial/interest-calculator">Interest Calculator</a>
-            <a class="dropdown-item" routerLink="/financial/tax-gst-calculator">Tax & GST</a>
-          </div>
-        </div>
-
-        <!-- Geometry & Units -->
-        <div class="nav-item-wrapper">
-          <button class="nav-item" (click)="toggleDropdown('geometry')">
-            <span class="nav-icon">📐</span>
-            <span>Geometry</span>
-            <span class="dropdown-arrow" [class.rotated]="activeDropdown === 'geometry'">▼</span>
-          </button>
-          <div class="dropdown-menu" [class.active]="activeDropdown === 'geometry'">
-            <a class="dropdown-item" routerLink="/geometry/polygon-calculator">Polygon Calculator</a>
-            <a class="dropdown-item" routerLink="/geometry/length-converter">Length Converter</a>
-            <a class="dropdown-item" routerLink="/geometry/weight-converter">Weight Converter</a>
-            <a class="dropdown-item" routerLink="/trigo/calculator">Trigonometry</a>
-          </div>
-        </div>
-
-        <!-- Health & Utilities -->
-        <div class="nav-item-wrapper">
-          <button class="nav-item" (click)="toggleDropdown('more')">
-            <span class="nav-icon">⚡</span>
-            <span>More</span>
-            <span class="dropdown-arrow" [class.rotated]="activeDropdown === 'more'">▼</span>
-          </button>
-          <div class="dropdown-menu" [class.active]="activeDropdown === 'more'">
-            <a class="dropdown-item" routerLink="/health/ideal-weight-calculator">BMI Calculator</a>
-            <a class="dropdown-item" routerLink="/matrices-calculator">Matrix Calculator</a>
-            <a class="dropdown-item" routerLink="/table-generator">Table Generator</a>
-            <a class="dropdown-item" routerLink="/salary-calculator">Salary Calculator</a>
+          <div class="dropdown-menu" [class.active]="activeDropdown === cat.id">
+            <a
+              *ngFor="let calc of registry.getByCategory(cat.key).slice(0, 6)"
+              class="dropdown-item flex items-center gap-2"
+              [routerLink]="calc.route"
+              (click)="activeDropdown = null"
+            >
+              <mat-icon class="!text-[16px] !w-[16px] !h-[16px] text-sky-500" aria-hidden="true">{{
+                calc.icon
+              }}</mat-icon>
+              <span>{{ calc.name }}</span>
+            </a>
           </div>
         </div>
       </div>
     </nav>
 
-    <!-- Right Side Actions -->
     <div class="header-actions">
-      <!-- Search Button (Only on Index) -->
-      <button *ngIf="isIndexPage" class="action-button" aria-label="Search calculators">
-        <span class="action-icon">🔍</span>
+      <button
+        type="button"
+        class="flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-white/20"
+        (click)="openSearch()"
+        aria-label="Open quick search (Ctrl+K)"
+      >
+        <mat-icon class="!text-[16px] !w-[16px] !h-[16px]" aria-hidden="true">search</mat-icon>
+        <span class="hidden sm:inline">Quick Jump</span>
+        <kbd class="hidden rounded bg-black/20 px-1.5 py-0.5 text-[10px] sm:inline">⌘K</kbd>
       </button>
 
-      <!-- Theme Toggle -->
-      <button class="theme-toggle-btn" 
-              (click)="toggleTheme()"
-              [attr.aria-label]="isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'">
-        <span class="theme-icon">
-          {{ isDarkMode ? '☀️' : '🌙' }}
-        </span>
+      <button
+        class="theme-toggle-btn"
+        (click)="toggleTheme()"
+        [attr.aria-label]="isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'"
+      >
+        <mat-icon class="!text-[18px] !w-[18px] !h-[18px]" aria-hidden="true">
+          {{ isDarkMode ? 'light_mode' : 'dark_mode' }}
+        </mat-icon>
       </button>
     </div>
   </div>
 </header>
-

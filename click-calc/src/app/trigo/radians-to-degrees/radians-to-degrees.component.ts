@@ -4,8 +4,7 @@ import { Component } from '@angular/core';
   selector: 'app-radians-to-degrees',
   templateUrl: './radians-to-degrees.component.html',
   styleUrls: ['./radians-to-degrees.component.css'],
-  standalone:false
-  
+  standalone: false,
 })
 export class RadiansToDegreesComponent {
   angle: string = 'π';
@@ -42,7 +41,7 @@ export class RadiansToDegreesComponent {
       }
 
       this.degrees = `${numerator}°`;
-    } catch (error) {
+    } catch {
       this.degrees = 'Invalid input';
     }
   }

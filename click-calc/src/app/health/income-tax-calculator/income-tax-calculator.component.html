@@ -1,0 +1,249 @@
+<calc-shell
+  title="Income Tax Calculator (India)"
+  subtitle="Old Regime vs New Regime comparison with FY 2024-25 slabs"
+  icon="receipt_long"
+  category="Tax"
+  [methodName]="methodName"
+  [methodComplexity]="methodComplexity"
+  [formulaTex]="formulaTex"
+  [substitutedTex]="substitutedTex"
+  [methodExplanation]="methodExplanation"
+  [commonMistake]="commonMistake"
+  [realWorldExample]="realWorldExample"
+  [copyText]="copyText"
+  [shareUrl]="shareUrl"
+  [hasResult]="true"
+  [showSteps]="true"
+  (onCalculate)="calculateTax()"
+  (onReset)="reset()"
+>
+  <ng-template #input>
+    <div class="mb-4">
+      <div class="space-y-4">
+        <!-- Gross Income -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Gross Annual Income</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ formatLargeNumber(grossIncome, 0) }}</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="50000000"
+            step="10000"
+            [(ngModel)]="grossIncome"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Gross income slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Gross Annual Income (₹)</mat-label>
+            <input matInput type="number" [(ngModel)]="grossIncome" (input)="onInputChange()" />
+            <mat-hint>{{ currency.symbol }} {{ numberSystemHint() }}</mat-hint>
+          </mat-form-field>
+        </div>
+
+        <!-- Section 80C -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Section 80C Deduction</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ formatCurrency(deductions80C) }}</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="150000"
+            step="1000"
+            [(ngModel)]="deductions80C"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="80C deduction slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Section 80C (max ₹1,50,000)</mat-label>
+            <input matInput type="number" [(ngModel)]="deductions80C" (input)="onInputChange()" />
+          </mat-form-field>
+          <mat-hint class="text-xs text-slate-500">EPF, PPF, ELSS, life insurance, tuition fees</mat-hint>
+        </div>
+
+        <!-- Section 80D -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Section 80D (Health Insurance)</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ formatCurrency(deductions80D) }}</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="50000"
+            step="1000"
+            [(ngModel)]="deductions80D"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="80D deduction slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Section 80D (max ₹25,000 / ₹50,000 senior)</mat-label>
+            <input matInput type="number" [(ngModel)]="deductions80D" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+
+        <!-- HRA -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>HRA Exemption</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ formatCurrency(hra) }}</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="600000"
+            step="1000"
+            [(ngModel)]="hra"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="HRA slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>HRA (House Rent Allowance)</mat-label>
+            <input matInput type="number" [(ngModel)]="hra" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+
+        <!-- LTA -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>LTA Exemption</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ formatCurrency(lta) }}</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="100000"
+            step="1000"
+            [(ngModel)]="lta"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="LTA slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>LTA (Leave Travel Allowance)</mat-label>
+            <input matInput type="number" [(ngModel)]="lta" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+
+        <!-- Professional Tax -->
+        <div>
+          <div class="mb-1 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Professional Tax</span>
+            <span class="mono-num text-sky-600 dark:text-slate-400">{{ formatCurrency(professionalTax) }}</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="2500"
+            step="100"
+            [(ngModel)]="professionalTax"
+            (input)="onInputChange()"
+            class="w-full accent-sky-500"
+            aria-label="Professional tax slider"
+          />
+          <mat-form-field appearance="outline" class="mt-2 w-full">
+            <mat-label>Professional Tax (state-wise)</mat-label>
+            <input matInput type="number" [(ngModel)]="professionalTax" (input)="onInputChange()" />
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #resultTpl>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <!-- Old Regime Card -->
+      <div
+        class="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800"
+        [class.border-blue-500/50]="recommended === 'old'"
+        [class.bg-blue-50/20]="recommended === 'old'"
+      >
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-semibold text-slate-600 dark:text-slate-300">Old Regime</h3>
+          <span
+            *ngIf="recommended === 'old'"
+            class="text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 px-2 py-0.5 rounded"
+            >RECOMMENDED</span
+          >
+        </div>
+        <div class="text-2xl font-bold text-slate-600 dark:text-slate-300 mb-1">
+          {{ formatCurrency(oldTax) }}
+        </div>
+        <div class="text-xs text-slate-500 mb-2">
+          Effective rate: <span class="font-semibold">{{ oldEffectiveRate.toFixed(2) }}%</span>
+        </div>
+        <div class="text-xs text-slate-500 mb-1">Monthly tax: {{ formatCurrency(oldMonthlyTax) }}</div>
+        <div class="text-xs text-slate-500">Net income: {{ formatCurrency(oldNetIncome) }}</div>
+      </div>
+
+      <!-- New Regime Card -->
+      <div
+        class="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800"
+        [class.border-blue-500/50]="recommended === 'new'"
+        [class.bg-blue-50/20]="recommended === 'new'"
+      >
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-semibold text-slate-600 dark:text-slate-300">New Regime</h3>
+          <span
+            *ngIf="recommended === 'new'"
+            class="text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 px-2 py-0.5 rounded"
+            >RECOMMENDED</span
+          >
+        </div>
+        <div class="text-2xl font-bold text-slate-600 dark:text-slate-300 mb-1">
+          {{ formatCurrency(newTax) }}
+        </div>
+        <div class="text-xs text-slate-500 mb-2">
+          Effective rate: <span class="font-semibold">{{ newEffectiveRate.toFixed(2) }}%</span>
+        </div>
+        <div class="text-xs text-slate-500 mb-1">Monthly tax: {{ formatCurrency(newMonthlyTax) }}</div>
+        <div class="text-xs text-slate-500">Net income: {{ formatCurrency(newNetIncome) }}</div>
+      </div>
+    </div>
+
+    <div class="mt-4 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-sm font-medium text-slate-600 dark:text-slate-300">Tax Savings</span>
+        <span class="text-lg font-bold text-green-600 dark:text-green-400">
+          {{ formatCurrency(savings) }}
+        </span>
+      </div>
+      <p class="text-xs text-slate-500">
+        Choose the {{ recommended }} regime to save ₹{{ formatCurrency(savings) }} per year.
+      </p>
+    </div>
+  </ng-template>
+
+  <ng-template #steps>
+    <div class="space-y-3 text-sm text-slate-600 dark:text-slate-300">
+      <div class="bg-slate-50 p-3 rounded-lg dark:bg-slate-800/60">
+        <h4 class="text-xs font-semibold text-slate-500 uppercase mb-2">Old Regime Calculation</h4>
+        <p class="text-xs">Gross Income: {{ formatCurrency(grossIncome) }}</p>
+        <p class="text-xs">Standard Deduction: ₹50,000</p>
+        <p class="text-xs">80C Deduction: {{ formatCurrency(deductions80C) }}</p>
+        <p class="text-xs">80D Deduction: {{ formatCurrency(deductions80D) }}</p>
+        <p class="text-xs">HRA: {{ formatCurrency(hra) }}</p>
+        <p class="text-xs">LTA: {{ formatCurrency(lta) }}</p>
+        <p class="text-xs">Professional Tax: {{ formatCurrency(professionalTax) }}</p>
+        <p class="text-xs font-semibold">Tax Payable: {{ formatCurrency(oldTax) }}</p>
+        <p class="text-xs font-semibold">Effective Rate: {{ oldEffectiveRate.toFixed(2) }}%</p>
+      </div>
+
+      <div class="bg-slate-50 p-3 rounded-lg dark:bg-slate-800/60">
+        <h4 class="text-xs font-semibold text-slate-500 uppercase mb-2">New Regime Calculation</h4>
+        <p class="text-xs">Gross Income: {{ formatCurrency(grossIncome) }}</p>
+        <p class="text-xs">Standard Deduction: ₹50,000</p>
+        <p class="text-xs">No 80C/80D/HRA/LTA deductions</p>
+        <p class="text-xs font-semibold">Tax Payable: {{ formatCurrency(newTax) }}</p>
+        <p class="text-xs font-semibold">Effective Rate: {{ newEffectiveRate.toFixed(2) }}%</p>
+      </div>
+    </div>
+  </ng-template>
+</calc-shell>

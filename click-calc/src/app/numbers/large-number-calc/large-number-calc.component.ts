@@ -4,8 +4,7 @@ import { Component } from '@angular/core';
   selector: 'app-large-number-calc',
   templateUrl: './large-number-calc.component.html',
   styleUrl: './large-number-calc.component.css',
-  standalone:false
-
+  standalone: false,
 })
 export class LargeNumberCalcComponent {
   firstNumber: string = '1'; // First number input
@@ -14,7 +13,7 @@ export class LargeNumberCalcComponent {
   result: string | null = ''; // Result of calculation
   isCollapsed: boolean = true; // Collapsed state of result
 
-  ngOnInit(){
+  ngOnInit() {
     this.calculate();
   }
   calculate() {
@@ -26,7 +25,7 @@ export class LargeNumberCalcComponent {
     try {
       const a = BigInt(this.firstNumber);
       const b = BigInt(this.secondNumber);
-      let calculationResult: BigInt;
+      let calculationResult: bigint;
 
       switch (this.operation) {
         case '+':

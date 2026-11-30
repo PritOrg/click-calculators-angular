@@ -1,10 +1,6 @@
 import { Injectable } from '@angular/core';
 
-import {
-  BaseCalculationResult,
-  CalculationStep,
-  ValidationResult,
-} from '../shared/interfaces/calculator-interfaces';
+import { BaseCalculationResult, CalculationStep, ValidationResult } from '../shared/interfaces/calculator-interfaces';
 import { CalculatorService } from '../shared/interfaces/calculator-interfaces';
 
 export interface PrimeNumberInput {
@@ -28,9 +24,7 @@ export interface PrimeNumberResult extends BaseCalculationResult {
 @Injectable({
   providedIn: 'root',
 })
-export class PrimeNumberService
-  implements CalculatorService<PrimeNumberInput, PrimeNumberResult>
-{
+export class PrimeNumberService implements CalculatorService<PrimeNumberInput, PrimeNumberResult> {
   /**
    * Efficient Sieve of Eratosthenes algorithm
    */
@@ -156,11 +150,7 @@ export class PrimeNumberService
       timestamp: new Date(),
       primes,
       totalCount: primes.length,
-      density: this.calculateDensity(
-        primes.length,
-        input.startRange,
-        input.endRange
-      ),
+      density: this.calculateDensity(primes.length, input.startRange, input.endRange),
       largestPrime: primes.length > 0 ? primes[primes.length - 1] : 0,
       smallestPrime: primes.length > 0 ? primes[0] : 0,
       gaps: input.showGaps ? this.calculatePrimeGaps(primes) : [],
@@ -178,8 +168,7 @@ export class PrimeNumberService
         title: 'Range Validation',
         description: `Checking range: ${input.startRange} to ${input.endRange}`,
         result: `Range contains ${input.endRange - input.startRange + 1} numbers`,
-        explanation:
-          'First, we validate the input range and count total numbers to check',
+        explanation: 'First, we validate the input range and count total numbers to check',
       },
       {
         stepNumber: 2,
@@ -193,9 +182,7 @@ export class PrimeNumberService
         stepNumber: 3,
         title: 'Prime Collection',
         description: 'Collect all unmarked numbers as primes',
-        result: `Found primes: ${result.primes
-          .slice(0, 10)
-          .join(', ')}${result.primes.length > 10 ? '...' : ''}`,
+        result: `Found primes: ${result.primes.slice(0, 10).join(', ')}${result.primes.length > 10 ? '...' : ''}`,
         explanation: 'Numbers not marked as composite are prime numbers',
       },
       {
@@ -203,8 +190,7 @@ export class PrimeNumberService
         title: 'Statistical Analysis',
         description: 'Calculate prime density and distribution',
         result: `Density: ${result.density.toFixed(2)}%, Execution time: ${result.executionTime.toFixed(2)}ms`,
-        explanation:
-          'Prime density decreases as numbers get larger (Prime Number Theorem)',
+        explanation: 'Prime density decreases as numbers get larger (Prime Number Theorem)',
       },
     ];
 
@@ -214,8 +200,7 @@ export class PrimeNumberService
         title: 'Prime Gap Analysis',
         description: 'Analyze gaps between consecutive primes',
         result: `Largest gap: ${result.gaps[0].gap} (between ${result.gaps[0].startPrime} and ${result.gaps[0].endPrime})`,
-        explanation:
-          'Prime gaps tend to increase as numbers get larger, though irregularly',
+        explanation: 'Prime gaps tend to increase as numbers get larger, though irregularly',
       });
     }
 

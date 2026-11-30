@@ -10,9 +10,8 @@ describe('RightTriangleComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [RightTriangleComponent],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-    .compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(RightTriangleComponent);
     component = fixture.componentInstance;

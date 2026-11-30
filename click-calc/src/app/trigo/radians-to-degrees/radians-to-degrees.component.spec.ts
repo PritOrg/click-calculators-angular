@@ -10,9 +10,8 @@ describe('RadiansToDegreesComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [RadiansToDegreesComponent],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-    .compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(RadiansToDegreesComponent);
     component = fixture.componentInstance;

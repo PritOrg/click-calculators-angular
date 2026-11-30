@@ -1,371 +1,135 @@
-<!-- Fibonacci Series Generator Component -->
-<div class="converter-container fade-in">
-  <!-- Header Section -->
-  <div class="calculator-header">
-    <div class="header-content">
-      <div class="title-section">
-        <div class="calculator-icon">
-          <mat-icon>auto_graph</mat-icon>
-        </div>
-        <div class="title-info">
-          <h1 class="calculator-title">Fibonacci Series Generator</h1>
-          <p class="calculator-subtitle">Generate Fibonacci sequences & analyze golden ratio convergence</p>
-        </div>
-      </div>
-      
-      <div class="description-card">
-        <mat-icon class="info-icon">info</mat-icon>
-        <div class="description-text">
-          <p>Generate Fibonacci sequences with configurable starting values and analyze their mathematical properties. 
-             Observe the golden ratio convergence and explore the fascinating patterns in nature's favorite sequence.</p>
-        </div>
-        <div class="feature-tags">
-          <span class="feature-tag">Golden Ratio</span>
-          <span class="feature-tag">Convergence Analysis</span>
-          <span class="feature-tag">Visualization</span>
-          <span class="feature-tag">Export Options</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Quick Preset Buttons -->
-  <div class="preset-section">
-    <div class="section-header">
-      <mat-icon>speed</mat-icon>
-      <h3>Quick Presets</h3>
-    </div>
-    
-    <div class="preset-buttons">
-      <button mat-stroked-button (click)="setPreset('quick')" class="preset-btn">
-        <mat-icon>flash_on</mat-icon>
-        <span>Quick Demo</span>
-        <small>5 Terms</small>
+<calc-shell
+  title="Fibonacci & Golden Ratio Studio"
+  subtitle="Generate Fibonacci sequences and explore Golden Angle phyllotaxis"
+  icon="all_inclusive"
+  category="Math"
+  methodName="Recurrence + Phi Convergence"
+  methodComplexity="O(n)"
+  [formulaTex]="fibFormulaTex"
+  methodExplanation="Each Fibonacci term is the sum of the two preceding terms. As n grows, the ratio of consecutive terms converges to the Golden Ratio φ ≈ 1.6180339887, which governs spiral phyllotaxis in nature."
+  [hasResult]="!!result"
+  [errorMessage]="error ?? undefined"
+  [showSteps]="steps.length > 0"
+  (onCalculate)="generateFibonacci()"
+  (onReset)="reset()"
+>
+  <ng-template #shellInput>
+    <div class="mb-4 flex flex-wrap gap-2">
+      <button
+        type="button"
+        (click)="setPreset('quick')"
+        class="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium hover:border-sky-400 dark:border-slate-700"
+      >
+        5 Terms
       </button>
-      
-      <button mat-stroked-button (click)="setPreset('basic')" class="preset-btn">
-        <mat-icon>trending_up</mat-icon>
-        <span>Basic Series</span>
-        <small>10 Terms</small>
+      <button
+        type="button"
+        (click)="setPreset('basic')"
+        class="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium hover:border-sky-400 dark:border-slate-700"
+      >
+        10 Terms
       </button>
-      
-      <button mat-stroked-button (click)="setPreset('golden-ratio')" class="preset-btn">
-        <mat-icon>track_changes</mat-icon>
-        <span>Golden Ratio</span>
-        <small>20 Terms</small>
+      <button
+        type="button"
+        (click)="setPreset('golden')"
+        class="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium hover:border-sky-400 dark:border-slate-700"
+      >
+        20 Terms
       </button>
-      
-      <button mat-stroked-button (click)="setPreset('high-precision')" class="preset-btn">
-        <mat-icon>precision_manufacturing</mat-icon>
-        <span>High Precision</span>
-        <small>50 Terms</small>
-      </button>
-      
-      <button mat-stroked-button (click)="setPreset('alternative-start')" class="preset-btn">
-        <mat-icon>alt_route</mat-icon>
-        <span>Alternative Start</span>
-        <small>1,1 Sequence</small>
-      </button>
-    </div>
-  </div>
-
-  <!-- Input Section -->
-  <div class="input-section">
-    <div class="section-header">
-      <mat-icon>tune</mat-icon>
-      <h3>Configuration</h3>
     </div>
 
-    <div class="input-grid">
-      <!-- Basic Configuration -->
-      <div class="input-group">
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Number of Terms</mat-label>
-          <input matInput 
-                 type="number" 
-                 [(ngModel)]="numberOfTerms"
-                 (input)="onInputChange()"
-                 [min]="minTerms"
-                 [max]="maxTerms"
-                 placeholder="10"
-                 aria-label="Number of Fibonacci terms to generate">
-          <mat-hint>Range: {{minTerms}} - {{maxTerms}}</mat-hint>
+    <div class="space-y-4">
+      <div>
+        <div class="mb-1 flex justify-between text-xs font-medium">
+          <span>Number of Terms</span>
+          <span class="mono-num text-sky-600 dark:text-sky-400">{{ numberOfTerms }}</span>
+        </div>
+        <input
+          type="range"
+          min="1"
+          max="50"
+          step="1"
+          [(ngModel)]="numberOfTerms"
+          (input)="onInputChange()"
+          class="w-full accent-sky-500"
+          aria-label="Number of terms slider"
+        />
+        <mat-form-field appearance="outline" class="mt-2 w-full">
+          <mat-label>Terms (n)</mat-label>
+          <input matInput type="number" [(ngModel)]="numberOfTerms" (input)="onInputChange()" min="1" max="1000" />
         </mat-form-field>
       </div>
 
-      <!-- Start Options -->
-      <div class="input-group">
-        <h4>Starting Sequence</h4>
-        <mat-radio-group [(ngModel)]="startOption" 
-                        (ngModelChange)="onInputChange()" 
-                        class="radio-group-vertical">
-          <mat-radio-button value="standard" class="radio-option">
-            <div class="radio-content">
-              <strong>Standard (0, 1)</strong>
-              <small>Traditional Fibonacci: 0, 1, 1, 2, 3, 5...</small>
-            </div>
-          </mat-radio-button>
-          
-          <mat-radio-button value="alternative" class="radio-option">
-            <div class="radio-content">
-              <strong>Alternative (1, 1)</strong>
-              <small>Lucas-like sequence: 1, 1, 2, 3, 5, 8...</small>
-            </div>
-          </mat-radio-button>
-        </mat-radio-group>
+      <mat-button-toggle-group [(ngModel)]="startOption" (change)="onInputChange()" class="w-full">
+        <mat-button-toggle value="standard" class="flex-1">Start (0, 1)</mat-button-toggle>
+        <mat-button-toggle value="alternative" class="flex-1">Start (1, 1)</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+  </ng-template>
+
+  <ng-template #shellResult>
+    <div *ngIf="result" class="space-y-4">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div class="rounded-xl bg-sky-50 p-3 dark:bg-sky-950/30">
+          <div class="text-xs text-sky-700 dark:text-sky-300">Last Term F(n)</div>
+          <div class="mt-1 text-2xl font-extrabold text-sky-600 dark:text-sky-400">
+            <app-number-ticker
+              [value]="result.series[result.series.length - 1] || 0"
+              [decimals]="0"
+            ></app-number-ticker>
+          </div>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+          <div class="text-xs text-slate-500">Series Sum</div>
+          <div class="mt-1 text-2xl font-bold">
+            <app-number-ticker [value]="result.sum" [decimals]="0"></app-number-ticker>
+          </div>
+        </div>
+        <div class="rounded-xl bg-indigo-50 p-3 dark:bg-indigo-950/30">
+          <div class="text-xs text-indigo-700 dark:text-indigo-300">Golden Ratio (φ)</div>
+          <div class="mt-1 text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+            <app-number-ticker
+              [value]="result.ratios[result.ratios.length - 1] || goldenRatio"
+              [decimals]="5"
+            ></app-number-ticker>
+          </div>
+        </div>
       </div>
 
-      <!-- Display Options -->
-      <div class="input-group">
-        <h4>Display & Analysis Options</h4>
-        <div class="options-container">
-          <mat-checkbox [(ngModel)]="showSum" 
-                       (change)="onInputChange()"
-                       class="option-checkbox">
-            Calculate series sum
-          </mat-checkbox>
-          
-          <mat-checkbox [(ngModel)]="showGoldenRatio" 
-                       (change)="onInputChange()"
-                       class="option-checkbox">
-            Golden ratio analysis
-          </mat-checkbox>
-          
-          <mat-checkbox [(ngModel)]="showGraph" 
-                       (change)="onInputChange()"
-                       class="option-checkbox">
-            Show visualization
-          </mat-checkbox>
-
-          <div class="display-mode-group">
-            <label class="display-mode-label">Display Order:</label>
-            <mat-button-toggle-group [(ngModel)]="displayMode" 
-                                   (change)="onInputChange()"
-                                   class="display-toggle">
-              <mat-button-toggle value="linear">Linear</mat-button-toggle>
-              <mat-button-toggle value="reversed">Reversed</mat-button-toggle>
-            </mat-button-toggle-group>
-          </div>
+      <div class="max-h-48 overflow-y-auto rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+        <div class="flex flex-wrap gap-1.5">
+          <span
+            *ngFor="let val of result.series.slice(0, 60)"
+            class="mono-num rounded bg-sky-500/10 px-2 py-0.5 text-xs font-semibold text-sky-700 dark:text-sky-300"
+          >
+            {{ val | number }}
+          </span>
         </div>
       </div>
     </div>
-  </div>
+  </ng-template>
 
-  <!-- Action Buttons -->
-  <div class="action-section">
-    <div class="action-buttons">
-      <button mat-raised-button 
-              color="primary" 
-              (click)="generateFibonacci()" 
-              [disabled]="isCalculating"
-              class="generate-btn"
-              aria-label="Generate Fibonacci series">
-        <mat-spinner *ngIf="isCalculating" diameter="20" class="inline-spinner"></mat-spinner>
-        <mat-icon *ngIf="!isCalculating">play_arrow</mat-icon>
-        {{ isCalculating ? 'Generating...' : 'Generate Series' }}
-      </button>
-      
-      <button mat-stroked-button 
-              color="accent" 
-              (click)="reset()"
-              aria-label="Reset calculator">
-        <mat-icon>refresh</mat-icon>
-        Reset
-      </button>
+  <ng-template #shellVisual>
+    <h3 class="mb-2 text-sm font-semibold">Golden-Angle Phyllotaxis Spiral (137.508°)</h3>
+    <div class="flex justify-center rounded-xl bg-slate-50/70 p-4 dark:bg-slate-900/40">
+      <svg width="260" height="260" viewBox="0 0 260 260" aria-label="Golden angle phyllotaxis spiral">
+        <circle
+          *ngFor="let pt of phyllotaxisPoints"
+          [attr.cx]="pt.cx"
+          [attr.cy]="pt.cy"
+          [attr.r]="pt.r"
+          [attr.fill]="pt.fill"
+          opacity="0.85"
+        />
+      </svg>
     </div>
-  </div>
+  </ng-template>
 
-  <!-- Error Display -->
-  <div class="error-section" *ngIf="error">
-    <mat-card class="error-card">
-      <mat-card-content>
-        <div class="error-content">
-          <mat-icon class="error-icon">error</mat-icon>
-          <div class="error-message">
-            <h4>Calculation Error</h4>
-            <p>{{ error }}</p>
-          </div>
-        </div>
-      </mat-card-content>
-    </mat-card>
-  </div>
-
-  <!-- Results Section -->
-  <div class="results-section" *ngIf="result && !error">
-    <!-- Summary Card -->
-    <div class="summary-card">
-      <div class="section-header">
-        <mat-icon>assessment</mat-icon>
-        <h3>Series Analysis Summary</h3>
-      </div>
-      
-      <div class="summary-grid">
-        <div class="summary-item">
-          <div class="summary-value">{{ result.series.length }}</div>
-          <div class="summary-label">Terms Generated</div>
-        </div>
-        
-        <div class="summary-item" *ngIf="showSum">
-          <div class="summary-value">{{ formatNumber(result.sum) }}</div>
-          <div class="summary-label">Series Sum</div>
-        </div>
-        
-        <div class="summary-item" *ngIf="result.series.length > 0">
-          <div class="summary-value">{{ formatNumber(result.largestTerm) }}</div>
-          <div class="summary-label">Largest Term</div>
-        </div>
-        
-        <div class="summary-item">
-          <div class="summary-value">{{ result.executionTime.toFixed(2) }}ms</div>
-          <div class="summary-label">Execution Time</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Golden Ratio Analysis -->
-    <div class="golden-ratio-section" *ngIf="showGoldenRatio && result.ratios.length > 0">
-      <div class="section-header">
-        <mat-icon>track_changes</mat-icon>
-        <h3>Golden Ratio Convergence Analysis</h3>
-      </div>
-      
-      <div class="convergence-info">
-        <div class="convergence-summary">
-          <div class="convergence-item">
-            <div class="convergence-label">Target (φ):</div>
-            <div class="convergence-value golden-target">{{ goldenRatio.toFixed(10) }}</div>
-          </div>
-          
-          <div class="convergence-item">
-            <div class="convergence-label">Final Ratio:</div>
-            <div class="convergence-value">{{ result.convergenceValue.toFixed(10) }}</div>
-          </div>
-          
-          <div class="convergence-item">
-            <div class="convergence-label">Convergence Error:</div>
-            <div class="convergence-value error-value">{{ result.convergenceError.toFixed(10) }}</div>
-          </div>
-          
-          <div class="convergence-item">
-            <div class="convergence-label">Status:</div>
-            <div class="convergence-value" 
-                 [style.color]="getConvergenceColor()">
-              {{ getConvergenceStatus() }}
-            </div>
-          </div>
-        </div>
-        
-        <div class="convergence-chart" *ngIf="result.ratios.length > 2">
-          <h4>Ratio Progression</h4>
-          <div class="ratio-visualization">
-            <div *ngFor="let ratio of result.ratios.slice(0, 10); let i = index" 
-                 class="ratio-bar">
-              <div class="ratio-label">F({{i+2}})/F({{i+1}})</div>
-              <div class="ratio-bar-container">
-                <div class="ratio-bar-fill" 
-                     [style.width.%]="(ratio / goldenRatio) * 100"
-                     [class.converging]="i > 0 && Math.abs(ratio - goldenRatio) < Math.abs(result.ratios[i-1] - goldenRatio)">
-                </div>
-              </div>
-              <div class="ratio-value">{{ ratio.toFixed(6) }}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Fibonacci Series Display -->
-    <div class="series-display">
-      <div class="section-header">
-        <mat-icon>list</mat-icon>
-        <h3>Fibonacci Series</h3>
-        <div class="header-actions">
-          <button mat-icon-button (click)="copySeries()" matTooltip="Copy to clipboard">
-            <mat-icon>content_copy</mat-icon>
-          </button>
-          <button mat-icon-button (click)="exportCSV()" matTooltip="Export as CSV">
-            <mat-icon>download</mat-icon>
-          </button>
-        </div>
-      </div>
-      
-      <div class="series-container">
-        <div class="series-grid">
-          <div *ngFor="let term of result.series; let i = index" 
-               class="fibonacci-term"
-               [class]="getFibonacciNumberClass(i)"
-               matTooltip="F({{displayMode === 'reversed' ? result.series.length - i - 1 : i}}) = {{term}}">
-            <div class="term-index">{{ displayMode === 'reversed' ? result.series.length - i : i + 1 }}</div>
-            <div class="term-value">{{ formatNumber(term) }}</div>
-          </div>
-        </div>
-        
-        <div class="series-pattern" *ngIf="result.series.length > 3">
-          <h4>Pattern Recognition</h4>
-          <div class="pattern-info">
-            <div class="pattern-item">
-              <strong>Average:</strong> {{ result.averageValue.toFixed(2) }}
-            </div>
-            <div class="pattern-item" *ngIf="result.startOption === 'standard'">
-              <strong>Start Pattern:</strong> Standard (0, 1, 1, 2, 3, 5...)
-            </div>
-            <div class="pattern-item" *ngIf="result.startOption === 'alternative'">
-              <strong>Start Pattern:</strong> Alternative (1, 1, 2, 3, 5, 8...)
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Export Actions -->
-    <div class="export-section">
-      <div class="export-buttons">
-        <button mat-stroked-button (click)="copySeries()" class="export-btn">
-          <mat-icon>content_copy</mat-icon>
-          Copy Series
-        </button>
-        
-        <button mat-stroked-button (click)="exportCSV()" class="export-btn">
-          <mat-icon>file_download</mat-icon>
-          Export CSV
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Step-by-Step Solution -->
-  <div class="steps-section" *ngIf="steps.length > 0">
-    <div class="section-header">
-      <mat-icon>list_alt</mat-icon>
-      <h3>Step-by-Step Generation</h3>
-    </div>
-    
-    <div class="steps-container">
-      <mat-expansion-panel *ngFor="let step of steps" class="step-panel">
-        <mat-expansion-panel-header class="step-header">
-          <div class="step-title">
-            <div class="step-number">{{ step.stepNumber }}</div>
-            <span>{{ step.title }}</span>
-          </div>
-        </mat-expansion-panel-header>
-        
-        <div class="step-content">
-          <div class="step-description">
-            <mat-icon>description</mat-icon>
-            <span>{{ step.description }}</span>
-          </div>
-          
-          <div class="step-result" *ngIf="step.result">
-            <mat-icon>trending_up</mat-icon>
-            <strong>Result:</strong> {{ step.result }}
-          </div>
-          
-          <div class="step-explanation" *ngIf="step.explanation">
-            <mat-icon>lightbulb</mat-icon>
-            <em>{{ step.explanation }}</em>
-          </div>
-        </div>
-      </mat-expansion-panel>
-    </div>
-  </div>
-</div>
+  <ng-template #shellSteps>
+    <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+      <li *ngFor="let step of steps">
+        <strong>{{ step.title }}:</strong> <span class="mono-num">{{ step.result }}</span>
+      </li>
+    </ul>
+  </ng-template>
+</calc-shell>

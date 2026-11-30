@@ -10,9 +10,8 @@ describe('SipCalcComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SipCalcComponent],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-    .compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(SipCalcComponent);
     component = fixture.componentInstance;

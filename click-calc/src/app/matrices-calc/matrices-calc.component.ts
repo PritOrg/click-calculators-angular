@@ -1,9 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ValidationService } from '../shared/services/validation.service';
-import { 
-  BaseCalculationResult,
-  ValidationResult 
-} from '../shared/interfaces/calculator-interfaces';
+import { BaseCalculationResult, ValidationResult } from '../shared/interfaces/calculator-interfaces';
 
 // Matrix-specific interfaces
 export interface MatrixCalculatorInput {
@@ -48,9 +45,20 @@ export class MatricesCalcComponent implements OnInit {
   maxSize = 5; // Maximum matrix size
   minSize = 1; // Minimum matrix size
 
-  constructor(
-    private validationService: ValidationService,
-  ) {}
+  constructor(private validationService: ValidationService) {}
+
+  reset(): void {
+    this.operation = 'add';
+    this.matrixA = [
+      [1, 1],
+      [1, 1],
+    ];
+    this.matrixB = [
+      [1, 1],
+      [1, 1],
+    ];
+    this.calculateResult();
+  }
 
   ngOnInit() {
     // Fix: Move calculation to ngOnInit instead of constructor to ensure data binding is ready
@@ -67,15 +75,15 @@ export class MatricesCalcComponent implements OnInit {
       try {
         this.validateMatrices();
         this.performCalculation();
-        
+
         // Show success message using ValidationService
         this.validationService.showSuccess('Matrix calculation completed successfully!');
-      } catch (err: any) {
-        this.error = err.message;
+      } catch (err: unknown) {
+        this.error = (err as Error)?.message || 'Matrix calculation failed';
         this.result = [];
-        
+
         // Show error message using ValidationService
-        this.validationService.showError(err.message);
+        this.validationService.showError(this.error);
       } finally {
         this.isCalculating = false;
       }
@@ -104,21 +112,18 @@ export class MatricesCalcComponent implements OnInit {
     }
 
     if (this.operation === 'add' || this.operation === 'subtract') {
-      if (
-        this.matrixA.length !== this.matrixB.length ||
-        this.matrixA[0].length !== this.matrixB[0].length
-      ) {
+      if (this.matrixA.length !== this.matrixB.length || this.matrixA[0].length !== this.matrixB[0].length) {
         throw new Error(
           `For ${this.operation === 'add' ? 'addition' : 'subtraction'}, matrices must have identical dimensions. ` +
-          `Matrix A is ${this.matrixA.length}×${this.matrixA[0].length}, ` +
-          `Matrix B is ${this.matrixB.length}×${this.matrixB[0].length}.`
+            `Matrix A is ${this.matrixA.length}×${this.matrixA[0].length}, ` +
+            `Matrix B is ${this.matrixB.length}×${this.matrixB[0].length}.`
         );
       }
     } else if (this.operation === 'multiply') {
       if (this.matrixA[0].length !== this.matrixB.length) {
         throw new Error(
           `For multiplication, the number of columns in Matrix A (${this.matrixA[0].length}) ` +
-          `must equal the number of rows in Matrix B (${this.matrixB.length}).`
+            `must equal the number of rows in Matrix B (${this.matrixB.length}).`
         );
       }
     }
@@ -129,10 +134,16 @@ export class MatricesCalcComponent implements OnInit {
       for (let j = 0; j < matrix[i].length; j++) {
         const value = matrix[i][j];
         if (value === null || value === undefined || isNaN(value)) {
-          return { valid: false, error: `${name} contains invalid values at position [${i+1}, ${j+1}]. Please enter valid numbers.` };
+          return {
+            valid: false,
+            error: `${name} contains invalid values at position [${i + 1}, ${j + 1}]. Please enter valid numbers.`,
+          };
         }
         if (!isFinite(value)) {
-          return { valid: false, error: `${name} contains infinite values at position [${i+1}, ${j+1}]. Please enter finite numbers.` };
+          return {
+            valid: false,
+            error: `${name} contains infinite values at position [${i + 1}, ${j + 1}]. Please enter finite numbers.`,
+          };
         }
       }
     }

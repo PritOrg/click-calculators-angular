@@ -1,167 +1,127 @@
-<div class="converter-container">
-  <!-- Header Section -->
-  <header class="calculator-header">
-    <div class="header-content">
-      <h1>
-        <mat-icon aria-hidden="true">fitness_center</mat-icon>
-        Ideal Weight Calculator
-      </h1>
-      <p class="description">
-        Calculate your ideal weight using scientific formulas
-      </p>
-    </div>
-  </header>
+<calc-shell
+  title="BMI & Ideal Weight Studio"
+  subtitle="Compare clinical ideal-weight formulas and visualize your WHO BMI spectrum"
+  icon="monitor_weight"
+  category="Health"
+  methodName="WHO BMI + Clinical Formulas"
+  methodComplexity="Closed-form"
+  [formulaTex]="formulaTex"
+  [substitutedTex]="substitutedTex"
+  methodExplanation="BMI (Quetelet Index) scales mass by height squared, while clinical formulas (Devine, Robinson, Miller, Hamwi) estimate frame-based ideal weight from height above 5 feet."
+  commonMistake="BMI does not distinguish muscle mass from fat mass — athletic individuals may read as Overweight despite low body fat."
+  realWorldExample="A 175 cm (1.75 m) adult weighing 70 kg has BMI = 70 / 1.75² = 22.9 (Healthy Weight)."
+  [copyText]="copyText"
+  [hasResult]="idealWeight !== null"
+  [errorMessage]="errorMessage"
+  [warningMessage]="warningMessage"
+  [showSteps]="calculationSteps.length > 0"
+  (onCalculate)="calculateIdealWeight()"
+  (onReset)="reset()"
+>
+  <ng-template #input>
+    <div class="space-y-4">
+      <mat-button-toggle-group [(ngModel)]="gender" (change)="calculateIdealWeight()" class="w-full">
+        <mat-button-toggle value="male" class="flex-1">Male</mat-button-toggle>
+        <mat-button-toggle value="female" class="flex-1">Female</mat-button-toggle>
+      </mat-button-toggle-group>
 
-  <!-- Personal Details Section -->
-  <mat-expansion-panel expanded class="personal-details-panel">
-    <mat-expansion-panel-header>
-      <mat-panel-title>
-        <mat-icon aria-hidden="true">person</mat-icon>
-        Personal Details
-      </mat-panel-title>
-    </mat-expansion-panel-header>
-
-    <div class="input-section">
-      <!-- Gender Selection -->
-      <div class="gender-selection">
-        <label for="gender">Sex:</label>
-        <mat-radio-group
-          [(ngModel)]="gender"
-          id="gender"
-          (ngModelChange)="calculateIdealWeight()"
-        >
-          <mat-radio-button value="female" aria-label="Female">Female</mat-radio-button>
-          <mat-radio-button value="male" aria-label="Male">Male</mat-radio-button>
-        </mat-radio-group>
+      <div class="grid grid-cols-3 gap-2">
+        <mat-form-field appearance="outline" class="col-span-2">
+          <mat-label>Height</mat-label>
+          <input matInput type="number" [(ngModel)]="height" (input)="calculateIdealWeight()" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Unit</mat-label>
+          <mat-select [(ngModel)]="heightUnit" (selectionChange)="calculateIdealWeight()">
+            <mat-option value="cm">cm</mat-option>
+            <mat-option value="inches">in</mat-option>
+          </mat-select>
+        </mat-form-field>
       </div>
 
-      <!-- Height Input -->
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Height</mat-label>
-        <input
-          matInput
-          [(ngModel)]="height"
-          placeholder="Enter your height"
-          type="number"
-          min="0"
-          required
-          aria-label="Height"
-          (ngModelChange)="calculateIdealWeight()"
-        />
-        <mat-select
-          [(ngModel)]="heightUnit"
-          aria-label="Height Unit"
-          (ngModelChange)="calculateIdealWeight()"
-        >
-          <mat-option value="cm">cm</mat-option>
-          <mat-option value="inches">inches</mat-option>
+      <div class="grid grid-cols-3 gap-2">
+        <mat-form-field appearance="outline" class="col-span-2">
+          <mat-label>Current Weight</mat-label>
+          <input matInput type="number" [(ngModel)]="currentWeight" (input)="calculateIdealWeight()" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Unit</mat-label>
+          <mat-select [(ngModel)]="weightUnit" (selectionChange)="calculateIdealWeight()">
+            <mat-option value="kg">kg</mat-option>
+            <mat-option value="lbs">lbs</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Clinical Formula</mat-label>
+        <mat-select [(ngModel)]="selectedFormula" (selectionChange)="onFormulaChange()">
+          <mat-option *ngFor="let f of formulas" [value]="f">{{ f.name }}</mat-option>
         </mat-select>
-        <mat-error *ngIf="!height">Height is required</mat-error>
       </mat-form-field>
-
-      <!-- Current Weight -->
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Current Weight</mat-label>
-        <input
-          matInput
-          [(ngModel)]="currentWeight"
-          placeholder="Enter your weight"
-          type="number"
-          min="0"
-          required
-          aria-label="Current Weight"
-          (ngModelChange)="calculateIdealWeight()"
-        />
-        <mat-select
-          [(ngModel)]="weightUnit"
-          aria-label="Weight Unit"
-          (ngModelChange)="calculateIdealWeight()"
-        >
-          <mat-option value="kg">kg</mat-option>
-          <mat-option value="lbs">lbs</mat-option>
-        </mat-select>
-        <mat-error *ngIf="!currentWeight">Weight is required</mat-error>
-      </mat-form-field>
-
-      <!-- BMI Checkbox -->
-      <mat-checkbox
-        [(ngModel)]="defaultBMI"
-        (change)="onDefaultBMIChecked($event.checked)"
-        aria-label="Default BMI"
-      >
-        Use default target BMI of 22
-      </mat-checkbox>
     </div>
-  </mat-expansion-panel>
+  </ng-template>
 
-  <!-- Ideal Weight Calculation Section -->
-  <section class="result-section">
-    <mat-form-field appearance="outline" class="full-width">
-      <mat-label>Ideal Weight Formula</mat-label>
-      <mat-select
-        [(ngModel)]="selectedFormula"
-        (ngModelChange)="calculateIdealWeight()"
-        aria-label="Ideal Weight Formula"
-      >
-        <mat-option *ngFor="let formula of formulas" [value]="formula">
-          {{ formula.name }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
-
-    <!-- Results Display -->
-    <mat-card class="result-card">
-      <mat-card-content>
-        <div *ngIf="loading" class="loading-spinner">
-          <mat-spinner diameter="40"></mat-spinner>
+  <ng-template #result>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          Ideal Weight ({{ selectedFormula?.name }})
         </div>
-        <div class="result-content" *ngIf="!loading">
-          <p>
-            Your Ideal Weight:
-            <span class="final-value">
-              {{ idealWeight !== null ? (idealWeight | number: '1.1-2') : 'Calculate to see results' }}
-            </span>
-            {{ weightUnit }}
-          </p>
-          <p *ngIf="healthyRange">
-            Healthy Weight Range:
-            <span class="final-value">
-              {{ healthyRange.min | number: '1.1-2' }} - {{ healthyRange.max | number: '1.1-2' }}
-              {{ weightUnit }}
-            </span>
-          </p>
+        <div class="mt-1 text-3xl font-extrabold text-sky-600 dark:text-sky-400">
+          <app-number-ticker [value]="idealWeight ?? 0" [suffix]="' ' + weightUnit" [decimals]="1"></app-number-ticker>
         </div>
-      </mat-card-content>
-    </mat-card>
-  </section>
-
-  <!-- Calculation Steps -->
-  <mat-expansion-panel class="steps-panel">
-    <mat-expansion-panel-header>
-      <mat-panel-title>
-        <mat-icon aria-hidden="true">lightbulb</mat-icon>
-        Calculation Steps
-      </mat-panel-title>
-    </mat-expansion-panel-header>
-
-    <div class="calculation-steps">
-      <h3>Steps for {{ selectedFormula?.name || 'Selected Formula' }}</h3>
-      <ol>
-        <li *ngFor="let step of calculationSteps">{{ step }}</li>
-      </ol>
+      </div>
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Current BMI</div>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold">
+            <app-number-ticker [value]="currentBmi" [decimals]="1"></app-number-ticker>
+          </span>
+          <span
+            class="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
+          >
+            {{ bmiCategory }}
+          </span>
+        </div>
+      </div>
     </div>
-  </mat-expansion-panel>
 
-  <!-- Information Section -->
-  <section class="information-section">
-    <mat-card>
-      <mat-card-content>
-        <h2>About This Calculator</h2>
-        <p>
-          This ideal weight calculator uses six scientific formulas to determine your ideal body weight based on your height, gender, and age.
-          Each formula provides a different perspective, allowing you to select the one most suited to your goals or doctor's recommendations.
-        </p>
-      </mat-card-content>
-    </mat-card>
-  </section>
-</div>
+    <div *ngIf="healthyRange" class="mt-4 rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800/60">
+      Healthy WHO BMI Range (18.5–24.9):
+      <strong class="mono-num"
+        >{{ healthyRange.min | number: '1.1-1' }} – {{ healthyRange.max | number: '1.1-1' }} {{ weightUnit }}</strong
+      >
+    </div>
+  </ng-template>
+
+  <ng-template #visual>
+    <h3 class="mb-3 text-sm font-semibold">WHO BMI Spectrum</h3>
+    <div class="relative pt-6 pb-2">
+      <div
+        class="mono-num absolute top-0 -translate-x-1/2 rounded bg-slate-900 px-2 py-0.5 text-xs font-bold text-white dark:bg-white dark:text-slate-900"
+        [style.left.%]="bmiMarkerPercent"
+      >
+        {{ currentBmi | number: '1.1-1' }}
+      </div>
+      <div class="flex h-4 w-full overflow-hidden rounded-full">
+        <div class="w-[20%] bg-sky-400" title="Underweight (<18.5)"></div>
+        <div class="w-[30%] bg-emerald-500" title="Healthy (18.5-24.9)"></div>
+        <div class="w-[22%] bg-amber-400" title="Overweight (25-29.9)"></div>
+        <div class="w-[28%] bg-rose-500" title="Obese (30+)"></div>
+      </div>
+      <div class="mt-2 flex justify-between text-[11px] text-slate-500">
+        <span>Underweight (&lt;18.5)</span>
+        <span>Healthy (18.5–24.9)</span>
+        <span>Overweight (25–29.9)</span>
+        <span>Obese (30+)</span>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #steps>
+    <ul class="space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+      <li *ngFor="let step of calculationSteps">{{ step }}</li>
+    </ul>
+  </ng-template>
+</calc-shell>

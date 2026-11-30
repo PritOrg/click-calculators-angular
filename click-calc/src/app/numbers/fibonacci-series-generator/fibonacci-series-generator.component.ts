@@ -4,7 +4,7 @@ import { CalculationStep, FibonacciResult } from '../../shared/interfaces/calcul
 
 /**
  * Fibonacci Series Generator Component
- * 
+ *
  * Features:
  * - Generate Fibonacci series with specified number of terms
  * - Standard (0,1) or Alternative (1,1) starting values
@@ -12,7 +12,7 @@ import { CalculationStep, FibonacciResult } from '../../shared/interfaces/calcul
  * - Golden ratio convergence analysis
  * - Visual representation and sum calculation
  * - Export functionality for the series
- * 
+ *
  * Mathematical Background:
  * F(n) = F(n-1) + F(n-2), where F(0)=0, F(1)=1 (standard)
  * Golden Ratio = lim(F(n+1)/F(n)) as n approaches infinity ≈ 1.6180339887...
@@ -21,7 +21,7 @@ import { CalculationStep, FibonacciResult } from '../../shared/interfaces/calcul
   selector: 'app-fibonacci-series-generator',
   standalone: false,
   templateUrl: './fibonacci-series-generator.component.html',
-  styleUrl: './fibonacci-series-generator.component.css'
+  styleUrl: './fibonacci-series-generator.component.css',
 })
 export class FibonacciSeriesGeneratorComponent implements OnInit {
   // Input Properties
@@ -51,12 +51,10 @@ export class FibonacciSeriesGeneratorComponent implements OnInit {
     { terms: 5, label: 'Quick Demo' },
     { terms: 10, label: 'Basic Series' },
     { terms: 20, label: 'Golden Ratio' },
-    { terms: 50, label: 'High Precision' }
+    { terms: 50, label: 'High Precision' },
   ];
 
-  constructor(
-    private validationService: ValidationService
-  ) {}
+  constructor(private validationService: ValidationService) {}
 
   ngOnInit(): void {
     // Initialize with default calculation
@@ -129,9 +127,12 @@ export class FibonacciSeriesGeneratorComponent implements OnInit {
       let a = this.startOption === 'standard' ? 0 : 1;
       let b = 1;
 
-      this.addStep(1, 'Initialize Series', 
+      this.addStep(
+        1,
+        'Initialize Series',
         `Starting with ${this.startOption} sequence: F(0)=${a}, F(1)=${b}`,
-        `First two terms: ${a}, ${b}`);
+        `First two terms: ${a}, ${b}`
+      );
 
       // Generate the series
       series.push(a);
@@ -142,11 +143,15 @@ export class FibonacciSeriesGeneratorComponent implements OnInit {
       for (let i = 2; i < this.numberOfTerms; i++) {
         const next = a + b;
         series.push(next);
-        
-        if (i < 6) { // Show first few steps
-          this.addStep(i + 1, `Calculate F(${i})`,
-            `F(${i}) = F(${i-1}) + F(${i-2}) = ${a} + ${b} = ${next}`,
-            `Term ${i + 1}: ${next}`);
+
+        if (i < 6) {
+          // Show first few steps
+          this.addStep(
+            i + 1,
+            `Calculate F(${i})`,
+            `F(${i}) = F(${i - 1}) + F(${i - 2}) = ${a} + ${b} = ${next}`,
+            `Term ${i + 1}: ${next}`
+          );
         }
 
         a = b;
@@ -154,15 +159,13 @@ export class FibonacciSeriesGeneratorComponent implements OnInit {
       }
 
       // Apply display mode
-      const displaySeries = this.displayMode === 'reversed' 
-        ? [...series].reverse() 
-        : series;
+      const displaySeries = this.displayMode === 'reversed' ? [...series].reverse() : series;
 
       // Calculate additional properties
       const sum = series.reduce((acc, val) => acc + val, 0);
       const ratios = this.calculateGoldenRatios(series);
       const convergenceAnalysis = this.analyzeConvergence(ratios);
-      
+
       // Performance metrics
       const endTime = performance.now();
       const executionTime = endTime - startTime;
@@ -183,21 +186,26 @@ export class FibonacciSeriesGeneratorComponent implements OnInit {
         displayMode: this.displayMode,
         isValid: true,
         hasError: false,
-        timestamp: new Date()
+        timestamp: new Date(),
       };
 
       // Add summary steps
-      this.addStep(this.steps.length + 1, 'Calculate Sum',
+      this.addStep(
+        this.steps.length + 1,
+        'Calculate Sum',
         `Sum = ${series.join(' + ')} = ${sum}`,
-        `Total sum: ${sum.toLocaleString()}`);
+        `Total sum: ${sum.toLocaleString()}`
+      );
 
       if (this.showGoldenRatio && ratios.length > 0) {
         const finalRatio = ratios[ratios.length - 1];
-        this.addStep(this.steps.length + 1, 'Golden Ratio Analysis',
+        this.addStep(
+          this.steps.length + 1,
+          'Golden Ratio Analysis',
           `Final ratio F(${series.length})/F(${series.length - 1}) = ${series[series.length - 1]}/${series[series.length - 2]} = ${finalRatio.toFixed(10)}`,
-          `Convergence: ${finalRatio.toFixed(10)} (Error: ${this.result.convergenceError.toFixed(10)})`);
+          `Convergence: ${finalRatio.toFixed(10)} (Error: ${this.result.convergenceError.toFixed(10)})`
+        );
       }
-
     } catch (error) {
       this.error = `Failed to generate Fibonacci series: ${error}`;
     } finally {
@@ -210,13 +218,13 @@ export class FibonacciSeriesGeneratorComponent implements OnInit {
    */
   private calculateGoldenRatios(series: number[]): number[] {
     const ratios: number[] = [];
-    
+
     for (let i = 1; i < series.length; i++) {
       if (series[i - 1] !== 0) {
         ratios.push(series[i] / series[i - 1]);
       }
     }
-    
+
     return ratios;
   }
 
@@ -233,21 +241,16 @@ export class FibonacciSeriesGeneratorComponent implements OnInit {
     }
 
     // Check if ratios are getting closer to golden ratio
-    const errors = ratios.map(ratio => Math.abs(ratio - this.goldenRatio));
+    const errors = ratios.map((ratio) => Math.abs(ratio - this.goldenRatio));
     const recentErrors = errors.slice(-5); // Last 5 ratios
-    
-    const isConverging = recentErrors.length > 1 && 
-      recentErrors[recentErrors.length - 1] < recentErrors[0];
-    
+
+    const isConverging = recentErrors.length > 1 && recentErrors[recentErrors.length - 1] < recentErrors[0];
+
     // Calculate convergence rate
-    const convergenceRate = errors.length > 1 
-      ? (errors[0] - errors[errors.length - 1]) / errors[0] * 100
-      : 0;
+    const convergenceRate = errors.length > 1 ? ((errors[0] - errors[errors.length - 1]) / errors[0]) * 100 : 0;
 
     // Stability index (how stable are recent ratios)
-    const stabilityIndex = recentErrors.length > 0
-      ? 1 - (Math.max(...recentErrors) - Math.min(...recentErrors))
-      : 0;
+    const stabilityIndex = recentErrors.length > 0 ? 1 - (Math.max(...recentErrors) - Math.min(...recentErrors)) : 0;
 
     return { isConverging, convergenceRate, stabilityIndex };
   }
@@ -258,9 +261,12 @@ export class FibonacciSeriesGeneratorComponent implements OnInit {
   private validateInputs(): boolean {
     // Validate number of terms
     const termsValidation = this.validationService.validateRange(
-      this.numberOfTerms, this.minTerms, this.maxTerms, 'Number of terms'
+      this.numberOfTerms,
+      this.minTerms,
+      this.maxTerms,
+      'Number of terms'
     );
-    
+
     if (!termsValidation.valid) {
       this.error = termsValidation.error || 'Invalid input';
       return false;
@@ -284,7 +290,7 @@ export class FibonacciSeriesGeneratorComponent implements OnInit {
       title,
       description,
       result,
-      explanation
+      explanation,
     });
   }
 
@@ -309,7 +315,7 @@ export class FibonacciSeriesGeneratorComponent implements OnInit {
     this.steps = [];
     this.error = null;
     this.isCalculating = false;
-    
+
     // Regenerate with default values
     this.generateFibonacci();
   }
@@ -319,7 +325,7 @@ export class FibonacciSeriesGeneratorComponent implements OnInit {
    */
   copySeries(): void {
     if (!this.result) return;
-    
+
     try {
       const seriesText = this.result.series.join(', ');
       navigator.clipboard.writeText(seriesText).then(() => {
@@ -340,16 +346,11 @@ export class FibonacciSeriesGeneratorComponent implements OnInit {
     try {
       const headers = ['Term Number', 'Fibonacci Value', 'Ratio to Previous'];
       const rows = this.result.originalSeries.map((value: number, index: number) => {
-        const ratio = index > 0 && this.result?.ratios[index - 1] 
-          ? this.result.ratios[index - 1].toFixed(10) 
-          : 'N/A';
+        const ratio = index > 0 && this.result?.ratios[index - 1] ? this.result.ratios[index - 1].toFixed(10) : 'N/A';
         return [index + 1, value, ratio];
       });
 
-      const csvContent = [
-        headers.join(','),
-        ...rows.map((row: (string | number)[]) => row.join(','))
-      ].join('\n');
+      const csvContent = [headers.join(','), ...rows.map((row: (string | number)[]) => row.join(','))].join('\n');
 
       const blob = new Blob([csvContent], { type: 'text/csv' });
       const link = document.createElement('a');
@@ -357,8 +358,7 @@ export class FibonacciSeriesGeneratorComponent implements OnInit {
       link.download = `fibonacci_series_${this.numberOfTerms}_terms_${this.startOption}.csv`;
       link.click();
       URL.revokeObjectURL(link.href);
-
-    } catch (error) {
+    } catch {
       this.error = 'Failed to export CSV file.';
     }
   }
@@ -371,7 +371,7 @@ export class FibonacciSeriesGeneratorComponent implements OnInit {
 
     return {
       labels: this.result.originalSeries.map((_: number, index: number) => `F(${index})`),
-      values: this.result.originalSeries
+      values: this.result.originalSeries,
     };
   }
 
@@ -401,9 +401,9 @@ export class FibonacciSeriesGeneratorComponent implements OnInit {
    */
   getConvergenceStatus(): string {
     if (!this.result?.convergenceAnalysis) return 'Unknown';
-    
+
     const { isConverging, convergenceRate, stabilityIndex } = this.result.convergenceAnalysis;
-    
+
     if (!isConverging) return 'Not Converging';
     if (convergenceRate > 80) return 'Rapidly Converging';
     if (convergenceRate > 50) return 'Moderately Converging';
@@ -414,11 +414,38 @@ export class FibonacciSeriesGeneratorComponent implements OnInit {
   /**
    * Get convergence color for status display
    */
+  get convergenceStatusColor(): string {
+    return this.getConvergenceColor();
+  }
+
+  get phyllotaxisPoints(): { cx: number; cy: number; r: number; fill: string }[] {
+    const count = Math.min(180, Math.max(12, this.numberOfTerms * 8));
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+    const pts: { cx: number; cy: number; r: number; fill: string }[] = [];
+    for (let i = 0; i < count; i++) {
+      const radius = 6.5 * Math.sqrt(i);
+      const theta = i * goldenAngle;
+      const cx = 130 + radius * Math.cos(theta);
+      const cy = 130 + radius * Math.sin(theta);
+      pts.push({
+        cx,
+        cy,
+        r: 2.2 + (i / count) * 1.8,
+        fill: i % 2 === 0 ? '#0ea5e9' : '#6366f1',
+      });
+    }
+    return pts;
+  }
+
+  get fibFormulaTex(): string {
+    return 'F_n = F_{n-1} + F_{n-2}, \\quad \\lim_{n\\to\\infty}\\frac{F_{n+1}}{F_n} = \\varphi \\approx 1.61803';
+  }
+
   getConvergenceColor(): string {
     if (!this.result?.convergenceAnalysis) return '#6c757d';
-    
+
     const { isConverging, convergenceRate } = this.result.convergenceAnalysis;
-    
+
     if (!isConverging) return '#dc3545';
     if (convergenceRate > 80) return '#28a745';
     if (convergenceRate > 50) return '#ffc107';

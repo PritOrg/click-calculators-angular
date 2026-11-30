@@ -10,9 +10,8 @@ describe('ComplementaryAngleComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ComplementaryAngleComponent],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-    .compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ComplementaryAngleComponent);
     component = fixture.componentInstance;

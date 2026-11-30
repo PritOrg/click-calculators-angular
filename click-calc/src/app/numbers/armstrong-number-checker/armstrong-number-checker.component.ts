@@ -3,7 +3,7 @@ import { CalculationStep, BaseCalculationResult } from '../../shared/interfaces/
 
 /**
  * Armstrong Number Checker Component
- * 
+ *
  * Features:
  * - Check if numbers are Armstrong numbers
  * - Generate Armstrong numbers in range
@@ -11,9 +11,9 @@ import { CalculationStep, BaseCalculationResult } from '../../shared/interfaces/
  * - Mathematical explanation and visualization
  * - Bulk checking capabilities
  * - Export functionality
- * 
+ *
  * Mathematical Background:
- * An Armstrong number (narcissistic number) is a number that is the sum of its own digits 
+ * An Armstrong number (narcissistic number) is a number that is the sum of its own digits
  * each raised to the power of the number of digits.
  * Example: 153 = 1³ + 5³ + 3³ = 1 + 125 + 27 = 153
  */
@@ -21,7 +21,7 @@ import { CalculationStep, BaseCalculationResult } from '../../shared/interfaces/
   selector: 'app-armstrong-number-checker',
   standalone: false,
   templateUrl: './armstrong-number-checker.component.html',
-  styleUrl: './armstrong-number-checker.component.css'
+  styleUrl: './armstrong-number-checker.component.css',
 })
 export class ArmstrongNumberCheckerComponent implements OnInit {
   // Input Properties
@@ -52,8 +52,8 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
 
   // Known Armstrong Numbers for quick reference
   readonly knownArmstrongNumbers = [
-    1, 2, 3, 4, 5, 6, 7, 8, 9, 153, 371, 407, 1634, 8208, 9474,
-    54748, 92727, 93084, 548834, 1741725, 4210818, 9800817, 9926315
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 153, 371, 407, 1634, 8208, 9474, 54748, 92727, 93084, 548834, 1741725, 4210818, 9800817,
+    9926315,
   ];
 
   constructor() {}
@@ -94,16 +94,22 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
       number: num,
       isArmstrong,
       digitCount: num.toString().length,
-      digits: num.toString().split('').map(d => parseInt(d)),
+      digits: num
+        .toString()
+        .split('')
+        .map((d) => parseInt(d)),
       powers: [],
       sum: 0,
       calculation: {
-        digits: num.toString().split('').map(d => parseInt(d)),
+        digits: num
+          .toString()
+          .split('')
+          .map((d) => parseInt(d)),
         digitCount: num.toString().length,
         formula: calculation.formula,
-        sum: calculation.sum
+        sum: calculation.sum,
       },
-      executionTime: 0
+      executionTime: 0,
     };
 
     this.error = null;
@@ -142,13 +148,13 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
 
     const numbers = this.bulkInput
       .split(/[,\n]/)
-      .map(s => s.trim())
-      .filter(s => s.length > 0)
-      .map(s => parseInt(s))
-      .filter(n => !isNaN(n) && n >= 0)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0)
+      .map((s) => parseInt(s))
+      .filter((n) => !isNaN(n) && n >= 0)
       .slice(0, this.maxBulkItems);
 
-    this.bulkResults = numbers.map(num => {
+    this.bulkResults = numbers.map((num) => {
       const isArmstrong = this.isArmstrongNumber(num);
       const calculation = this.getArmstrongCalculation(num);
 
@@ -160,16 +166,22 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
         number: num,
         isArmstrong,
         digitCount: num.toString().length,
-        digits: num.toString().split('').map(d => parseInt(d)),
+        digits: num
+          .toString()
+          .split('')
+          .map((d) => parseInt(d)),
         powers: [],
         sum: 0,
         calculation: {
-          digits: num.toString().split('').map(d => parseInt(d)),
+          digits: num
+            .toString()
+            .split('')
+            .map((d) => parseInt(d)),
           digitCount: num.toString().length,
           formula: calculation.formula,
-          sum: calculation.sum
+          sum: calculation.sum,
         },
-        executionTime: 0
+        executionTime: 0,
       };
     });
 
@@ -186,18 +198,18 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
 
       if (format === 'csv') {
         const headers = ['Number', 'Is Armstrong', 'Digit Count', 'Sum'];
-        const rows = this.bulkResults.map(r => [
+        const rows = this.bulkResults.map((r) => [
           r.number,
           r.isArmstrong ? 'Yes' : 'No',
           r.digitCount,
-          r.calculation.sum
+          r.calculation.sum,
         ]);
-        content = [headers, ...rows].map(row => row.join(',')).join('\n');
+        content = [headers, ...rows].map((row) => row.join(',')).join('\n');
         filename = 'armstrong_results.csv';
       } else {
-        content = this.bulkResults.map(r => 
-          `${r.number}: ${r.isArmstrong ? 'Armstrong' : 'Not Armstrong'} (Sum: ${r.calculation.sum})`
-        ).join('\n');
+        content = this.bulkResults
+          .map((r) => `${r.number}: ${r.isArmstrong ? 'Armstrong' : 'Not Armstrong'} (Sum: ${r.calculation.sum})`)
+          .join('\n');
         filename = 'armstrong_results.txt';
       }
 
@@ -289,7 +301,6 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
       if (this.result) {
         this.result.executionTime = executionTime;
       }
-
     } catch (error) {
       this.error = `Calculation failed: ${error}`;
       this.result = null;
@@ -326,7 +337,7 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
       powers: digitBreakdown.powers,
       sum: digitBreakdown.sum,
       calculation: calculation,
-      executionTime: 0
+      executionTime: 0,
     };
 
     this.generateStepsForSingle(num);
@@ -337,7 +348,7 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
    */
   private generateArmstrongNumbers(): void {
     this.generatedNumbers = [];
-    
+
     for (let num = this.rangeStart; num <= this.rangeEnd; num++) {
       if (this.isArmstrongNumber(num)) {
         this.generatedNumbers.push(num);
@@ -351,14 +362,15 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
    * Process bulk checking
    */
   private processBulkCheck(): void {
-    const numbers = this.bulkInput.split('\n')
-      .map(line => line.trim())
-      .filter(line => line.length > 0)
-      .map(line => parseInt(line))
-      .filter(num => !isNaN(num) && num >= 0)
+    const numbers = this.bulkInput
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0)
+      .map((line) => parseInt(line))
+      .filter((num) => !isNaN(num) && num >= 0)
       .slice(0, this.maxBulkItems);
 
-    this.bulkResults = numbers.map(num => {
+    this.bulkResults = numbers.map((num) => {
       const isArmstrong = this.isArmstrongNumber(num);
       const digitBreakdown = this.getDigitBreakdown(num);
       const calculation = this.getArmstrongCalculation(num);
@@ -375,7 +387,7 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
         powers: digitBreakdown.powers,
         sum: digitBreakdown.sum,
         calculation: calculation,
-        executionTime: 0
+        executionTime: 0,
       };
     });
   }
@@ -384,7 +396,10 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
    * Check if a number is an Armstrong number
    */
   private isArmstrongNumber(num: number): boolean {
-    const digits = num.toString().split('').map(d => parseInt(d));
+    const digits = num
+      .toString()
+      .split('')
+      .map((d) => parseInt(d));
     const power = digits.length;
     const sum = digits.reduce((acc, digit) => acc + Math.pow(digit, power), 0);
     return sum === num;
@@ -394,9 +409,12 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
    * Get digit breakdown for a number
    */
   private getDigitBreakdown(num: number): DigitBreakdown {
-    const digits = num.toString().split('').map(d => parseInt(d));
+    const digits = num
+      .toString()
+      .split('')
+      .map((d) => parseInt(d));
     const power = digits.length;
-    const powers = digits.map(digit => Math.pow(digit, power));
+    const powers = digits.map((digit) => Math.pow(digit, power));
     const sum = powers.reduce((acc, val) => acc + val, 0);
 
     return { digits, powers, sum };
@@ -406,17 +424,20 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
    * Get formatted calculation structure
    */
   private getArmstrongCalculation(num: number): { digits: number[]; digitCount: number; formula: string; sum: number } {
-    const digits = num.toString().split('').map(d => parseInt(d));
+    const digits = num
+      .toString()
+      .split('')
+      .map((d) => parseInt(d));
     const power = digits.length;
-    const calculations = digits.map(digit => `${digit}^${power}`);
-    const values = digits.map(digit => Math.pow(digit, power));
+    const calculations = digits.map((digit) => `${digit}^${power}`);
+    const values = digits.map((digit) => Math.pow(digit, power));
     const sum = values.reduce((a, b) => a + b, 0);
-    
+
     return {
       digits,
       digitCount: power,
       formula: `${calculations.join(' + ')} = ${values.join(' + ')} = ${sum}`,
-      sum: sum
+      sum: sum,
     };
   }
 
@@ -461,14 +482,14 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
           this.error = 'Please enter numbers to check (one per line)';
           return false;
         }
-        const items = this.bulkInput.split('\n').filter(line => line.trim());
+        const items = this.bulkInput.split('\n').filter((line) => line.trim());
         if (items.length > this.maxBulkItems) {
           this.error = `Too many items. Maximum ${this.maxBulkItems} allowed.`;
           return false;
         }
         break;
     }
-    
+
     return true;
   }
 
@@ -476,7 +497,10 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
    * Generate steps for single number check
    */
   private generateStepsForSingle(num: number): void {
-    const digits = num.toString().split('').map(d => parseInt(d));
+    const digits = num
+      .toString()
+      .split('')
+      .map((d) => parseInt(d));
     const power = digits.length;
     const digitBreakdown = this.getDigitBreakdown(num);
 
@@ -486,38 +510,39 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
         title: 'Number Analysis',
         description: `Analyzing number: ${num}`,
         result: `Number of digits: ${power}`,
-        explanation: 'First, count the digits in the number to determine the power'
+        explanation: 'First, count the digits in the number to determine the power',
       },
       {
         stepNumber: 2,
         title: 'Digit Extraction',
         description: 'Extract individual digits',
         result: `Digits: [${digits.join(', ')}]`,
-        explanation: 'Break down the number into its individual digits'
+        explanation: 'Break down the number into its individual digits',
       },
       {
         stepNumber: 3,
         title: 'Power Calculation',
         description: `Raise each digit to the power of ${power}`,
         result: digitBreakdown.powers.map((p, i) => `${digits[i]}^${power} = ${p}`).join(', '),
-        explanation: 'Calculate each digit raised to the power equal to the number of digits'
+        explanation: 'Calculate each digit raised to the power equal to the number of digits',
       },
       {
         stepNumber: 4,
         title: 'Sum Calculation',
         description: 'Add all the powered digits',
         result: `Sum: ${digitBreakdown.powers.join(' + ')} = ${digitBreakdown.sum}`,
-        explanation: 'Add all the calculated powers together'
+        explanation: 'Add all the calculated powers together',
       },
       {
         stepNumber: 5,
         title: 'Armstrong Check',
         description: `Compare sum (${digitBreakdown.sum}) with original number (${num})`,
         result: `${num === digitBreakdown.sum ? 'IS ARMSTRONG NUMBER' : 'NOT ARMSTRONG NUMBER'}`,
-        explanation: num === digitBreakdown.sum ? 
-          'The sum equals the original number, so it is an Armstrong number' :
-          'The sum does not equal the original number, so it is not an Armstrong number'
-      }
+        explanation:
+          num === digitBreakdown.sum
+            ? 'The sum equals the original number, so it is an Armstrong number'
+            : 'The sum does not equal the original number, so it is not an Armstrong number',
+      },
     ];
   }
 
@@ -531,22 +556,22 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
         title: 'Range Definition',
         description: `Search range: ${this.rangeStart} to ${this.rangeEnd}`,
         result: `Total numbers to check: ${this.rangeEnd - this.rangeStart + 1}`,
-        explanation: 'Define the range of numbers to search for Armstrong numbers'
+        explanation: 'Define the range of numbers to search for Armstrong numbers',
       },
       {
         stepNumber: 2,
         title: 'Systematic Check',
         description: 'Check each number in the range using Armstrong formula',
         result: `Armstrong numbers found: ${this.generatedNumbers.length}`,
-        explanation: 'Apply the Armstrong number test to each number in the range'
+        explanation: 'Apply the Armstrong number test to each number in the range',
       },
       {
         stepNumber: 3,
         title: 'Results Collection',
         description: 'Collect all Armstrong numbers found',
         result: `Found: [${this.generatedNumbers.join(', ')}]`,
-        explanation: 'List all numbers that satisfied the Armstrong number condition'
-      }
+        explanation: 'List all numbers that satisfied the Armstrong number condition',
+      },
     ];
   }
 
@@ -573,7 +598,7 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
   async copyResults(): Promise<void> {
     try {
       let textToCopy = '';
-      
+
       switch (this.mode) {
         case 'check':
           if (this.result) {
@@ -584,12 +609,12 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
           textToCopy = `Armstrong numbers in range ${this.rangeStart}-${this.rangeEnd}:\n${this.generatedNumbers.join(', ')}`;
           break;
         case 'bulk':
-          textToCopy = this.bulkResults.map(r => 
-            `${r.inputNumber}: ${r.isArmstrong ? 'ARMSTRONG' : 'NOT ARMSTRONG'}`
-          ).join('\n');
+          textToCopy = this.bulkResults
+            .map((r) => `${r.inputNumber}: ${r.isArmstrong ? 'ARMSTRONG' : 'NOT ARMSTRONG'}`)
+            .join('\n');
           break;
       }
-      
+
       await navigator.clipboard.writeText(textToCopy);
       console.log('Armstrong results copied to clipboard');
     } catch (err) {
@@ -604,35 +629,37 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
     try {
       const headers = ['Number', 'Is Armstrong', 'Digit Count', 'Calculation', 'Sum'];
       const rows = [];
-      
+
       if (this.mode === 'check' && this.result) {
         rows.push([
           this.result.inputNumber,
           this.result.isArmstrong,
           this.result.digitCount,
           this.result.calculation,
-          this.result.sum
+          this.result.sum,
         ]);
       } else if (this.mode === 'generate') {
-        rows.push(...this.generatedNumbers.map(num => {
-          const breakdown = this.getDigitBreakdown(num);
-          const calculation = this.getArmstrongCalculation(num);
-          return [num, true, breakdown.digits.length, calculation, breakdown.sum];
-        }));
+        rows.push(
+          ...this.generatedNumbers.map((num) => {
+            const breakdown = this.getDigitBreakdown(num);
+            const calculation = this.getArmstrongCalculation(num);
+            return [num, true, breakdown.digits.length, calculation, breakdown.sum];
+          })
+        );
       } else if (this.mode === 'bulk') {
-        rows.push(...this.bulkResults.map(result => [
-          result.inputNumber,
-          result.isArmstrong,
-          result.digitCount,
-          result.calculation,
-          result.sum
-        ]));
+        rows.push(
+          ...this.bulkResults.map((result) => [
+            result.inputNumber,
+            result.isArmstrong,
+            result.digitCount,
+            result.calculation,
+            result.sum,
+          ])
+        );
       }
-      
-      const csvContent = [headers, ...rows]
-        .map(row => row.map(cell => `"${cell}"`).join(','))
-        .join('\n');
-      
+
+      const csvContent = [headers, ...rows].map((row) => row.map((cell) => `"${cell}"`).join(',')).join('\n');
+
       const blob = new Blob([csvContent], { type: 'text/csv' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
@@ -661,14 +688,14 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
    * Get Armstrong count from bulk results
    */
   getArmstrongCount(): number {
-    return this.bulkResults.filter(r => r.isArmstrong).length;
+    return this.bulkResults.filter((r) => r.isArmstrong).length;
   }
 
   /**
    * Get non-Armstrong count from bulk results
    */
   getNonArmstrongCount(): number {
-    return this.bulkResults.filter(r => !r.isArmstrong).length;
+    return this.bulkResults.filter((r) => !r.isArmstrong).length;
   }
 }
 

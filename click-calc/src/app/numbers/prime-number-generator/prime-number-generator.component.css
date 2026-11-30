@@ -28,7 +28,7 @@
   right: -50%;
   width: 200%;
   height: 200%;
-  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
   animation: float 6s ease-in-out infinite;
 }
 
@@ -171,7 +171,7 @@
   left: -100%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(0,123,255,0.1), transparent);
+  background: linear-gradient(90deg, transparent, rgba(0, 123, 255, 0.1), transparent);
   transition: left 0.5s ease;
 }
 
@@ -183,7 +183,7 @@
   border-color: #007bff;
   background: #f8f9ff;
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(0,123,255,0.15);
+  box-shadow: 0 8px 25px rgba(0, 123, 255, 0.15);
 }
 
 .preset-btn mat-icon {
@@ -213,7 +213,7 @@
   padding: 24px;
   margin-bottom: 24px;
   border: 1px solid #e9ecef;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 .input-grid {
@@ -285,7 +285,7 @@
   left: -100%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
   transition: left 0.5s ease;
 }
 
@@ -378,7 +378,7 @@
   padding: 24px;
   margin-bottom: 24px;
   border: 1px solid #e9ecef;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .primes-container {
@@ -441,7 +441,7 @@
   padding: 24px;
   margin-bottom: 24px;
   border: 1px solid #e9ecef;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .gaps-data-table {
@@ -497,7 +497,7 @@
 
 .step-panel {
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 .step-header {
@@ -569,7 +569,8 @@
 }
 
 @keyframes float {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate(-50%, -50%) rotate(0deg);
   }
   50% {
@@ -578,7 +579,8 @@
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
     transform: scale(1);
   }
@@ -709,7 +711,7 @@ input:focus-visible {
   .summary-item {
     border: 2px solid currentColor;
   }
-  
+
   .prime-number {
     border: 1px solid #000;
   }

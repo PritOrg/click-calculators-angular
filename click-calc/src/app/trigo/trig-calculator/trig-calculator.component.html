@@ -1,105 +1,113 @@
-<div class="converter-container fade-in">
-    <div class="calculator-header">
-      <h1 class="title">Trigonometric Calculator</h1>
-      <div class="description">
-        <mat-icon>info</mat-icon>
-        <span>Calculate trigonometric values of a given angle using functions such as sin, cos, tan, etc.</span>
+<calc-shell
+  title="Trigonometry & Unit Circle"
+  subtitle="Explore sin, cos, tan and reciprocals with a live unit circle"
+  icon="timeline"
+  category="Trigonometry"
+  methodName="Unit Circle Projection"
+  methodComplexity="O(1)"
+  [formulaTex]="formulaTex"
+  [substitutedTex]="substitutedTex"
+  methodExplanation="On the unit circle (radius = 1), any angle θ from the positive x-axis lands at point (cos θ, sin θ). The horizontal projection is cosine and the vertical projection is sine."
+  [copyText]="copyText"
+  [hasResult]="result !== null"
+  [showSteps]="result !== null"
+  (onCalculate)="calculateTrig()"
+  (onReset)="reset()"
+>
+  <ng-template #input>
+    <div class="space-y-4">
+      <mat-button-toggle-group [(ngModel)]="mode" (change)="onModeChange()" class="w-full">
+        <mat-button-toggle value="degree" class="flex-1">Degrees (°)</mat-button-toggle>
+        <mat-button-toggle value="radian" class="flex-1">Radians (rad)</mat-button-toggle>
+      </mat-button-toggle-group>
+
+      <div>
+        <div class="mb-1 flex justify-between text-xs font-medium">
+          <span>Angle (θ)</span>
+          <span class="mono-num text-sky-600 dark:text-sky-400">{{ angle }}{{ mode === 'degree' ? '°' : ' rad' }}</span>
+        </div>
+        <input
+          type="range"
+          [min]="mode === 'degree' ? 0 : 0"
+          [max]="mode === 'degree' ? 360 : 6.283"
+          [step]="mode === 'degree' ? 1 : 0.05"
+          [(ngModel)]="angle"
+          (input)="onAngleChange()"
+          class="w-full accent-sky-500"
+          aria-label="Angle slider"
+        />
+        <mat-form-field appearance="outline" class="mt-2 w-full">
+          <mat-label>Angle</mat-label>
+          <input matInput type="number" [(ngModel)]="angle" (input)="onAngleChange()" />
+        </mat-form-field>
       </div>
-    </div>
-  
-    <div class="input-section">
-      <mat-form-field appearance="outline" class="input-field">
-        <mat-label>Angle</mat-label>
-        <input matInput type="number" [(ngModel)]="angle" (input)="onAngleChange()" placeholder="Enter angle" />
-      </mat-form-field>
-  
-      <mat-form-field appearance="outline" class="input-field">
-        <mat-label>Trigonometric Function</mat-label>
+
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Function</mat-label>
         <mat-select [(ngModel)]="trigFunction" (selectionChange)="onFunctionChange()">
-          <mat-option value="sin">Sin</mat-option>
-          <mat-option value="cos">Cos</mat-option>
-          <mat-option value="tan">Tan</mat-option>
-          <mat-option value="cot">Cot</mat-option>
-          <mat-option value="sec">Sec</mat-option>
-          <mat-option value="cosec">Cosec</mat-option>
+          <mat-option value="sin">sin(θ)</mat-option>
+          <mat-option value="cos">cos(θ)</mat-option>
+          <mat-option value="tan">tan(θ)</mat-option>
+          <mat-option value="cot">cot(θ)</mat-option>
+          <mat-option value="sec">sec(θ)</mat-option>
+          <mat-option value="cosec">csc(θ)</mat-option>
         </mat-select>
       </mat-form-field>
-  
-      <mat-radio-group [(ngModel)]="mode" (change)="onModeChange()" class="mode-selector">
-        <mat-radio-button value="degree">Degree</mat-radio-button>
-        <mat-radio-button value="radian">Radian</mat-radio-button>
-      </mat-radio-group>
-  
-      <button mat-raised-button color="primary" (click)="calculateTrig()" class="calculate-button">
-        <mat-icon>calculate</mat-icon> Calculate
-      </button>
     </div>
-  
-    <div class="result-section" *ngIf="result !== null">
-      <mat-card class="result-card">
-        <mat-card-header>
-          <mat-icon>check_circle</mat-icon>
-          <mat-card-title>Result</mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
-          <div class="result-formula">
-            <p>{{ trigFunction | uppercase }}({{ angle }}°) = <strong class="final-value">{{ result | number:'1.4-4' }}</strong></p>
-          </div>
-        </mat-card-content>
-      </mat-card>
+  </ng-template>
+
+  <ng-template #shellResult>
+    <div class="mb-4">
+      <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">{{ trigFunction }}(θ)</div>
+      <div class="mt-1 text-3xl font-extrabold text-sky-600 sm:text-4xl dark:text-sky-400">
+        <app-number-ticker [value]="result ?? 0" [decimals]="5"></app-number-ticker>
+      </div>
     </div>
-  
-    <mat-expansion-panel class="steps-panel">
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <mat-icon>table_view</mat-icon>
-          Trigonometric Table
-        </mat-panel-title>
-      </mat-expansion-panel-header>
-  
-      <table mat-table [dataSource]="generateTrigTable()" class="mat-elevation-z8 trig-table">
-        <ng-container matColumnDef="degree">
-          <th mat-header-cell *matHeaderCellDef>Degree</th>
-          <td mat-cell *matCellDef="let element">{{ element.degree }}°</td>
-        </ng-container>
-  
-        <ng-container matColumnDef="radian">
-          <th mat-header-cell *matHeaderCellDef>Radian</th>
-          <td mat-cell *matCellDef="let element">{{ element.radian }}</td>
-        </ng-container>
-  
-        <ng-container matColumnDef="sin">
-          <th mat-header-cell *matHeaderCellDef>Sin</th>
-          <td mat-cell *matCellDef="let element">{{ element.sin }}</td>
-        </ng-container>
-  
-        <ng-container matColumnDef="cos">
-          <th mat-header-cell *matHeaderCellDef>Cos</th>
-          <td mat-cell *matCellDef="let element">{{ element.cos }}</td>
-        </ng-container>
-  
-        <ng-container matColumnDef="tan">
-          <th mat-header-cell *matHeaderCellDef>Tan</th>
-          <td mat-cell *matCellDef="let element">{{ element.tan }}</td>
-        </ng-container>
-  
-        <ng-container matColumnDef="cot">
-          <th mat-header-cell *matHeaderCellDef>Cot</th>
-          <td mat-cell *matCellDef="let element">{{ element.cot }}</td>
-        </ng-container>
-  
-        <ng-container matColumnDef="sec">
-          <th mat-header-cell *matHeaderCellDef>Sec</th>
-          <td mat-cell *matCellDef="let element">{{ element.sec }}</td>
-        </ng-container>
-  
-        <ng-container matColumnDef="cosec">
-          <th mat-header-cell *matHeaderCellDef>Cosec</th>
-          <td mat-cell *matCellDef="let element">{{ element.cosec }}</td>
-        </ng-container>
-  
-        <tr mat-header-row *matHeaderRowDef="['degree', 'radian', 'sin', 'cos', 'tan', 'cot', 'sec', 'cosec']"></tr>
-        <tr mat-row *matRowDef="let row; columns: ['degree', 'radian', 'sin', 'cos', 'tan', 'cot', 'sec', 'cosec']"></tr>
-      </table>
-    </mat-expansion-panel>
-  </div>
+
+    <div class="grid grid-cols-3 gap-3">
+      <div class="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30">
+        <div class="text-xs text-emerald-700 dark:text-emerald-300">sin(θ)</div>
+        <div class="mt-1 text-sm font-bold">
+          <app-number-ticker [value]="sinVal" [decimals]="4"></app-number-ticker>
+        </div>
+      </div>
+      <div class="rounded-xl bg-sky-50 p-3 dark:bg-sky-950/30">
+        <div class="text-xs text-sky-700 dark:text-sky-300">cos(θ)</div>
+        <div class="mt-1 text-sm font-bold">
+          <app-number-ticker [value]="cosVal" [decimals]="4"></app-number-ticker>
+        </div>
+      </div>
+      <div class="rounded-xl bg-amber-50 p-3 dark:bg-amber-950/30">
+        <div class="text-xs text-amber-700 dark:text-amber-300">tan(θ)</div>
+        <div class="mt-1 text-sm font-bold">
+          <app-number-ticker [value]="tanVal" [decimals]="4"></app-number-ticker>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #visual>
+    <h3 class="mb-2 text-sm font-semibold">Interactive Unit Circle (r = 1)</h3>
+    <div class="flex justify-center rounded-xl bg-slate-50/70 p-4 dark:bg-slate-900/40">
+      <svg width="260" height="260" viewBox="0 0 260 260" aria-label="Unit circle diagram">
+        <line x1="20" y1="130" x2="240" y2="130" stroke="rgba(148,163,184,0.5)" stroke-width="1" />
+        <line x1="130" y1="20" x2="130" y2="240" stroke="rgba(148,163,184,0.5)" stroke-width="1" />
+        <circle cx="130" cy="130" r="90" fill="none" stroke="rgba(148,163,184,0.45)" stroke-width="1.5" />
+        <!-- cos projection (x) -->
+        <line x1="130" y1="130" [attr.x2]="pointX" y2="130" stroke="#0ea5e9" stroke-width="2.5" />
+        <!-- sin projection (y) -->
+        <line [attr.x1]="pointX" y1="130" [attr.x2]="pointX" [attr.y2]="pointY" stroke="#10b981" stroke-width="2.5" />
+        <!-- radius vector -->
+        <line x1="130" y1="130" [attr.x2]="pointX" [attr.y2]="pointY" stroke="#6366f1" stroke-width="2.5" />
+        <circle [attr.cx]="pointX" [attr.cy]="pointY" r="5.5" fill="#6366f1" />
+      </svg>
+    </div>
+  </ng-template>
+
+  <ng-template #steps>
+    <p class="text-sm text-slate-600 dark:text-slate-300">
+      Unit circle coordinates at {{ angle }}{{ mode === 'degree' ? '°' : ' rad' }}:
+      <span class="mono-num">({{ cosVal | number: '1.4-4' }}, {{ sinVal | number: '1.4-4' }})</span>
+    </p>
+  </ng-template>
+</calc-shell>

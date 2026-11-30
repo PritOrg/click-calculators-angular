@@ -4,7 +4,7 @@ import { CalculationStep, BaseCalculationResult } from '../../shared/interfaces/
 
 /**
  * Palindrome Checker Component
- * 
+ *
  * Features:
  * - Check if numbers or text are palindromes
  * - Case sensitivity options
@@ -12,7 +12,7 @@ import { CalculationStep, BaseCalculationResult } from '../../shared/interfaces/
  * - Bulk palindrome checking
  * - Visual step-by-step analysis
  * - Export functionality
- * 
+ *
  * Mathematical Background:
  * A palindrome reads the same forwards and backwards
  * For numbers: 121, 1331, 9009
@@ -22,7 +22,7 @@ import { CalculationStep, BaseCalculationResult } from '../../shared/interfaces/
   selector: 'app-palindrome-checker',
   standalone: false,
   templateUrl: './palindrome-checker.component.html',
-  styleUrl: './palindrome-checker.component.css'
+  styleUrl: './palindrome-checker.component.css',
 })
 export class PalindromeCheckerComponent implements OnInit {
   // Input Properties
@@ -164,7 +164,7 @@ export class PalindromeCheckerComponent implements OnInit {
       ignoreSpaces: this.ignoreSpaces,
       ignorePunctuation: this.ignorePunctuation,
       length: processed.length,
-      executionTime: 0
+      executionTime: 0,
     };
   }
 
@@ -172,12 +172,13 @@ export class PalindromeCheckerComponent implements OnInit {
    * Process bulk input for multiple palindrome checks
    */
   private processBulkInput(): PalindromeResult[] {
-    const items = this.bulkInput.split('\n')
-      .map(item => item.trim())
-      .filter(item => item.length > 0)
+    const items = this.bulkInput
+      .split('\n')
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0)
       .slice(0, this.maxBulkItems);
 
-    return items.map(item => this.processSingleInput(item));
+    return items.map((item) => this.processSingleInput(item));
   }
 
   /**
@@ -206,7 +207,7 @@ export class PalindromeCheckerComponent implements OnInit {
    */
   private generateSteps(): void {
     this.steps = [];
-    
+
     if (!this.result && this.bulkResults.length === 0) return;
 
     const currentResult = this.result || this.bulkResults[0];
@@ -217,31 +218,31 @@ export class PalindromeCheckerComponent implements OnInit {
         title: 'Input Processing',
         description: `Original input: "${currentResult.originalInput}"`,
         result: `Type: ${currentResult.inputType}`,
-        explanation: 'Starting with the user-provided input'
+        explanation: 'Starting with the user-provided input',
       },
       {
         stepNumber: 2,
         title: 'Text Preprocessing',
         description: `Applied filtering options`,
         result: `Processed: "${currentResult.processedInput}"`,
-        explanation: `Case sensitive: ${currentResult.caseSensitive}, Ignore spaces: ${currentResult.ignoreSpaces}, Ignore punctuation: ${currentResult.ignorePunctuation}`
+        explanation: `Case sensitive: ${currentResult.caseSensitive}, Ignore spaces: ${currentResult.ignoreSpaces}, Ignore punctuation: ${currentResult.ignorePunctuation}`,
       },
       {
         stepNumber: 3,
         title: 'Reverse Generation',
         description: 'Created reversed version of processed text',
         result: `Reversed: "${currentResult.reversedInput}"`,
-        explanation: 'Reversing character order to compare with original'
+        explanation: 'Reversing character order to compare with original',
       },
       {
         stepNumber: 4,
         title: 'Palindrome Check',
         description: 'Compare processed text with its reverse',
         result: `Result: ${currentResult.isPalindrome ? 'IS PALINDROME' : 'NOT PALINDROME'}`,
-        explanation: currentResult.isPalindrome ? 
-          'The processed text reads the same forwards and backwards' :
-          'The processed text differs when reversed'
-      }
+        explanation: currentResult.isPalindrome
+          ? 'The processed text reads the same forwards and backwards'
+          : 'The processed text differs when reversed',
+      },
     ];
   }
 
@@ -254,8 +255,8 @@ export class PalindromeCheckerComponent implements OnInit {
         this.error = 'Please enter items to check (one per line)';
         return false;
       }
-      
-      const items = this.bulkInput.split('\n').filter(item => item.trim());
+
+      const items = this.bulkInput.split('\n').filter((item) => item.trim());
       if (items.length > this.maxBulkItems) {
         this.error = `Too many items. Maximum ${this.maxBulkItems} allowed.`;
         return false;
@@ -265,18 +266,18 @@ export class PalindromeCheckerComponent implements OnInit {
         this.error = 'Please enter text or number to check';
         return false;
       }
-      
+
       if (this.inputText.length > this.maxInputLength) {
         this.error = `Input too long. Maximum ${this.maxInputLength} characters allowed.`;
         return false;
       }
-      
+
       if (this.checkType === 'number' && !this.validationService.validateNumber(this.inputText, 'Input').valid) {
         this.error = 'Please enter a valid number';
         return false;
       }
     }
-    
+
     return true;
   }
 
@@ -304,15 +305,15 @@ export class PalindromeCheckerComponent implements OnInit {
   async copyResults(): Promise<void> {
     try {
       let textToCopy = '';
-      
+
       if (this.bulkMode && this.bulkResults.length > 0) {
-        textToCopy = this.bulkResults.map(result => 
-          `${result.originalInput}: ${result.isPalindrome ? 'PALINDROME' : 'NOT PALINDROME'}`
-        ).join('\n');
+        textToCopy = this.bulkResults
+          .map((result) => `${result.originalInput}: ${result.isPalindrome ? 'PALINDROME' : 'NOT PALINDROME'}`)
+          .join('\n');
       } else if (this.result) {
         textToCopy = `${this.result.originalInput}: ${this.result.isPalindrome ? 'PALINDROME' : 'NOT PALINDROME'}`;
       }
-      
+
       await navigator.clipboard.writeText(textToCopy);
       console.log('Palindrome results copied to clipboard');
     } catch (err) {
@@ -327,29 +328,29 @@ export class PalindromeCheckerComponent implements OnInit {
     try {
       const headers = ['Input', 'Processed', 'Reversed', 'Is Palindrome', 'Type'];
       const rows = [];
-      
+
       if (this.bulkMode && this.bulkResults.length > 0) {
-        rows.push(...this.bulkResults.map(result => [
-          result.originalInput,
-          result.processedInput,
-          result.reversedInput,
-          result.isPalindrome,
-          result.inputType
-        ]));
+        rows.push(
+          ...this.bulkResults.map((result) => [
+            result.originalInput,
+            result.processedInput,
+            result.reversedInput,
+            result.isPalindrome,
+            result.inputType,
+          ])
+        );
       } else if (this.result) {
         rows.push([
           this.result.originalInput,
           this.result.processedInput,
           this.result.reversedInput,
           this.result.isPalindrome,
-          this.result.inputType
+          this.result.inputType,
         ]);
       }
-      
-      const csvContent = [headers, ...rows]
-        .map(row => row.map(cell => `"${cell}"`).join(','))
-        .join('\n');
-      
+
+      const csvContent = [headers, ...rows].map((row) => row.map((cell) => `"${cell}"`).join(',')).join('\n');
+
       const blob = new Blob([csvContent], { type: 'text/csv' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
@@ -378,14 +379,14 @@ export class PalindromeCheckerComponent implements OnInit {
    * Get count of palindromes in bulk results
    */
   getPalindromeCount(): number {
-    return this.bulkResults.filter(r => r.isPalindrome).length;
+    return this.bulkResults.filter((r) => r.isPalindrome).length;
   }
 
   /**
    * Get count of non-palindromes in bulk results
    */
   getNonPalindromeCount(): number {
-    return this.bulkResults.filter(r => !r.isPalindrome).length;
+    return this.bulkResults.filter((r) => !r.isPalindrome).length;
   }
 }
 

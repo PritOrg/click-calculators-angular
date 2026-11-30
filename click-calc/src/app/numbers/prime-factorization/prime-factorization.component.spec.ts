@@ -10,9 +10,8 @@ describe('PrimeFactorizationComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [PrimeFactorizationComponent],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-    .compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(PrimeFactorizationComponent);
     component = fixture.componentInstance;
