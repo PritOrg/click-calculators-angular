@@ -65,14 +65,7 @@ describe('TaxEngineService', () => {
   });
 
   it('should recommend the regime with lower tax', () => {
-    const { old, new: newRegime, recommended } = service.calculateIndiaIncomeTax(
-      1000000,
-      150000,
-      25000,
-      0,
-      0,
-      0,
-    );
+    const { old, new: newRegime, recommended } = service.calculateIndiaIncomeTax(1000000, 150000, 25000, 0, 0, 0);
     expect(recommended).toBe(old.totalTax <= newRegime.totalTax ? 'old' : 'new');
   });
 

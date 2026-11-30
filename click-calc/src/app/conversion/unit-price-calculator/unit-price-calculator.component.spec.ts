@@ -69,9 +69,7 @@ describe('UnitPriceCalculatorComponent', () => {
   });
 
   it('should handle invalid product inputs gracefully', () => {
-    component.products = [
-      { name: 'A', price: 0, quantity: 500, unit: 'g', unitPrice: 0, bestValue: false },
-    ];
+    component.products = [{ name: 'A', price: 0, quantity: 500, unit: 'g', unitPrice: 0, bestValue: false }];
     component.calculate(false);
 
     expect(component.products[0].unitPrice).toBe(0);

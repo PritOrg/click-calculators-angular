@@ -95,7 +95,10 @@ export class ArmstrongNumberCheckerComponent implements OnInit {
       number: num,
       isArmstrong,
       digitCount: num.toString().length,
-      digits: num.toString().split('').map((d) => parseInt(d)),
+      digits: num
+        .toString()
+        .split('')
+        .map((d) => parseInt(d)),
       powers: [],
       sum: calculation.sum,
       calculation: calculation,

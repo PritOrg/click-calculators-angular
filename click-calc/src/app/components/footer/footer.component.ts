@@ -14,5 +14,5 @@ export class FooterComponent {
   readonly githubUrl = 'https://github.com/PritOrg';
   readonly repoUrl = 'https://github.com/PritOrg/click-calculators-angular';
   readonly expertise =
-    "Masters in Flutter App & Web Development, ASP.NET Technology, MEAN & MERN Stack Development. Your one-stop solution for all development needs.";
+    'Masters in Flutter App & Web Development, ASP.NET Technology, MEAN & MERN Stack Development. Your one-stop solution for all development needs.';
 }
